@@ -1077,9 +1077,10 @@
     '<circle cx="8.3" cy="11.6" r=".7" fill="currentColor" stroke="none"/>' +
     '</svg>';
 
-  var MEMO_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
-    '<rect x="4" y="4" width="16" height="16" rx="2.4"/>' +
-    '<path d="M8 9.1h8M8 12.5h8M8 15.9h5"/>' +
+  var NEMO_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M12 3.6v9.8"/>' +
+    '<path d="M8.2 9.9 12 13.7l3.8-3.8"/>' +
+    '<path d="M5 15.4v2.8A1.8 1.8 0 0 0 6.8 20h10.4a1.8 1.8 0 0 0 1.8-1.8v-2.8"/>' +
     '</svg>';
 
   /* ---------------- rendering helpers ---------------- */
@@ -1549,7 +1550,7 @@
       '<div class="ractions">' +
         '<button class="btn btn--primary" type="button" id="nextPatient">다음 환자분 · 처음으로</button>' +
         '<button class="btn btn--ghost btn--print" type="button" id="printReceipt">' + PRINT_ICO + '접수표 출력</button>' +
-        '<button class="btn btn--ghost btn--print" type="button" id="shareNemonic">' + MEMO_ICO + '네모닉 공유</button>' +
+        '<button class="btn btn--ghost btn--print" type="button" id="saveNemonic">' + NEMO_ICO + '네모닉 저장</button>' +
         '<button class="btn btn--ghost" type="button" id="seeChat">상담 다시 보기</button>' +
         '<button class="btn btn--ghost" type="button" id="copySummary">요약 복사</button>' +
       '</div>' +
@@ -1861,9 +1862,17 @@
     });
   }
 
-  var NEMO_NAME = 'iv-receipt-80x80.png';
+  /* 네모닉 안드로이드 앱은 공유 시트 대상이 아니라서, 공유 대신 파일로 바로 저장한다.
+     같은 분에 여러 번 저장해도 덮어쓰지 않도록 시각(HHMM)을 파일명에 붙인다. */
+  var NEMO_BASE = 'iv-receipt-80x80';
 
-  async function shareNemonic(){
+  function nemoFileName(){
+    var d = new Date();
+    function p2(n){ return (n < 10 ? '0' : '') + n; }
+    return NEMO_BASE + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.png';
+  }
+
+  async function saveNemonic(){
     if (!st.plan) return;
     var cv, blob;
     try { cv = nemonicCanvas(st.plan); }
@@ -1871,28 +1880,13 @@
     blob = await canvasToBlob(cv);
     if (!blob){ toast('이미지를 만들지 못했어요'); return; }
 
-    var file = null;
-    try { file = new File([blob], NEMO_NAME, { type: 'image/png' }); } catch (e){ file = null; }
-
-    var can = false;
-    if (file && navigator.canShare){
-      try { can = !!navigator.canShare({ files: [file] }); } catch (e){ can = false; }
-    }
-    if (can && navigator.share){
-      try {
-        await navigator.share({ files: [file], title: '수액 사전 상담 접수표' });
-        return;
-      } catch (e){
-        if (e && e.name === 'AbortError') return;
-      }
-    }
-
-    /* 공유가 안 되는 화면(PC·태블릿 브라우저)에서는 PNG로 저장 */
+    var name = nemoFileName();
     try {
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
-      a.download = NEMO_NAME;
+      a.download = name;
+      a.rel = 'noopener';
       a.style.display = 'none';
       document.body.appendChild(a);
       a.click();
@@ -1900,7 +1894,7 @@
         if (a.parentNode) a.parentNode.removeChild(a);
         try { URL.revokeObjectURL(url); } catch (e) {}
       }, 4000);
-      toast('PNG로 저장했어요 · 네모닉 앱에서 불러와 주세요');
+      toast('80×80 이미지 저장 완료! 네모닉 앱에서 불러와 출력하세요');
     } catch (e){
       toast('이 화면에서는 저장이 안 돼요 · 크롬에서 열어 주세요');
     }
@@ -2113,7 +2107,7 @@
     }
     if (t.closest('#copySummary')){ openSummary(); return; }
     if (t.closest('#printReceipt')){ printReceipt(); return; }
-    if (t.closest('#shareNemonic')){ shareNemonic(); return; }
+    if (t.closest('#saveNemonic')){ saveNemonic(); return; }
   });
 
   /* ---------------- summary modal ---------------- */

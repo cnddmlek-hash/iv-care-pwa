@@ -1,8 +1,8 @@
-"""인쇄(80mm) · 네모닉 80×80mm 공유 이미지를 headless Chromium으로 검증한다.
+"""인쇄(80mm) · 네모닉 80×80mm 저장 이미지를 headless Chromium으로 검증한다.
 
 1) 다크모드(color_scheme=dark) + @media print 에서 접수표가 흰 바탕·검정 글자로만 나오는지
 2) 80mm / A4 용지에서 좌우가 잘리지 않는지 (PDF 픽셀 여백 측정)
-3) 「네모닉 공유」 버튼이 640×640 흰 바탕 PNG를 만들어 저장(다운로드)하는지 + 콘솔 에러 0
+3) 「네모닉 저장」 버튼이 640×640 흰 바탕 PNG를 파일로 저장(다운로드)하는지 + 콘솔 에러 0
 
 usage: LD_LIBRARY_PATH=/workspace/.local/browser-libs/usr/lib/x86_64-linux-gnu \
        python3 tools/verify-print-nemonic.py [out_dir]
@@ -141,12 +141,12 @@ def main():
         doc = pymupdf.open(p80)
         doc[0].get_pixmap(dpi=300).save(str(OUT / f"print-80mm-dark-{CASE}.png"))
 
-        # ---- 2. 네모닉 80×80mm 공유
+        # ---- 2. 네모닉 80×80mm 저장(바로 다운로드)
         page.emulate_media(media="screen", color_scheme="light")
         page.wait_for_timeout(120)
         png_path = OUT / f"nemonic-80x80-{CASE}.png"
         with page.expect_download(timeout=15000) as dl:
-            page.click("#shareNemonic")
+            page.click("#saveNemonic")
         download = dl.value
         download.save_as(str(png_path))
         results.append(("nemonic-download-name", download.suggested_filename))
