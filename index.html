@@ -379,9 +379,6 @@
   .btn--print{background:#fff;border-color:#2E2A26;color:var(--ink);box-shadow:var(--shadow-s);flex:none}
   .btn--print svg{width:17px;height:17px;flex:none}
   .btn--print:active{background:#F4ECE3}
-  .cfg-ticket{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#FFFDFB;border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;margin:0 0 10px}
-  .cfg-ticket__now{flex:1 1 150px;font-size:12.4px;font-weight:700;color:var(--ink-2);line-height:1.45}
-  .cfg-ticket .btn{font-size:12.2px;padding:9px 12px}
   #receiptOut{display:none}
 
   @media print{
@@ -397,10 +394,7 @@
     .rc-clinic{font-size:11.5px;font-weight:800;text-align:center;letter-spacing:.01em}
     .rc-title{margin:2px 0 0;font-size:14px;font-weight:800;text-align:center;letter-spacing:.06em}
     .rc-when{margin:3px 0 0;font-size:9.5px;text-align:center;font-variant-numeric:tabular-nums}
-    .rc-no{display:flex;align-items:baseline;justify-content:center;gap:5px;margin:5px 0 0;padding:4px 0 5px;border-top:2.5px solid #000;border-bottom:2.5px solid #000}
-    .rc-no__k{font-size:9.5px;font-weight:800;letter-spacing:.16em}
-    .rc-no__v{font-size:26px;font-weight:800;line-height:1;letter-spacing:.03em;font-variant-numeric:tabular-nums}
-    .rc-rows{margin:6px 0 0;padding:0}
+    .rc-rows{margin:8px 0 0;padding:0}
     .rc-row{display:grid;grid-template-columns:13mm 1fr;gap:2mm;padding:1.6mm 0;border-bottom:1px solid #000}
     .rc-row:last-child{border-bottom:0}
     .rc-row__k{font-size:9.5px;font-weight:800;letter-spacing:.1em}
@@ -506,14 +500,6 @@
     </label>
 
     <div id="courseFields"></div>
-
-    <hr class="cfg-sep">
-    <span class="field__k">접수표 번호</span>
-    <div class="cfg-ticket">
-      <span class="cfg-ticket__now" id="ticketNow">오늘 접수표 없음 (001부터 시작)</span>
-      <button class="btn btn--ghost" id="cfgTicketReset" type="button">오늘 번호 초기화</button>
-    </div>
-    <span class="field__d" style="margin:-4px 0 14px;display:block">상담이 끝날 때마다 오늘 날짜 기준 001부터 차례로 올라가요. 날이 바뀌면 자동으로 001부터 다시 시작해요.</span>
 
     <hr class="cfg-sep">
     <label class="field">
@@ -1053,7 +1039,6 @@
     safetyUnknown: false,
     intensity: null,
     plan: null,
-    ticket: 0,
     gemini: null
   };
 
@@ -1422,7 +1407,6 @@
       intensity: st.intensity,
       safetyUnknown: st.safetyUnknown
     }, cfg);
-    st.ticket = takeTicket();
 
     await say('정리됐어요. 원장님께 보여 드릴 요약과 함께 아래에 정리해 두었어요.', { force:true });
     await wait(300);
@@ -1590,43 +1574,6 @@
   }
 
   /* ---------------- 접수표 (80mm 감열지) ---------------- */
-  var TICKET_KEY = 'ivc.ticket';
-
-  function p2(n){ return (n < 10 ? '0' : '') + n; }
-  function todayKey(){
-    var d = new Date();
-    return d.getFullYear() + '-' + p2(d.getMonth()+1) + '-' + p2(d.getDate());
-  }
-  function readTicket(){
-    try {
-      var o = JSON.parse(LS.get(TICKET_KEY) || 'null');
-      return { d: String((o && o.d) || ''), n: Number(o && o.n) || 0 };
-    } catch (e){ return { d:'', n:0 }; }
-  }
-  function writeTicket(o){ LS.set(TICKET_KEY, JSON.stringify(o)); }
-  function takeTicket(){
-    var today = todayKey();
-    var old = readTicket();
-    var n = (old.d === today) ? old.n + 1 : 1;
-    writeTicket({ d: today, n: n });
-    return n;
-  }
-  function todayTicketNo(){
-    var old = readTicket();
-    return old.d === todayKey() ? old.n : 0;
-  }
-  function ticketLabel(n){
-    return ('00' + (Number(n) || 0)).slice(-3);
-  }
-  function paintTicketNow(){
-    var el = $('#ticketNow');
-    if (!el) return;
-    var n = todayTicketNo();
-    el.textContent = n
-      ? '오늘 ' + ticketLabel(n) + '번까지 발행했어요'
-      : '오늘 발행한 접수표가 없어요 (001부터 시작)';
-  }
-
   function rcRows(plan){
     var rows = [
       ['주 증상', plan.tags.join(' · ') || '-'],
@@ -1675,7 +1622,6 @@
       '<div class="rc-clinic">' + esc(cfg.clinic) + '</div>' +
       '<h1 class="rc-title">수액 사전 상담 접수표</h1>' +
       '<p class="rc-when">' + esc(plan.atFull || plan.at) + '</p>' +
-      '<div class="rc-no"><span class="rc-no__k">접수번호</span><span class="rc-no__v">' + ticketLabel(st.ticket) + '</span></div>' +
       '<div class="rc-rows">' + rcRows(plan) + '</div>' +
       '<div class="rc-sec"><div class="rc-k">안전 확인</div>' + rcSafety(plan) + '</div>' +
       rcNotes(plan) +
@@ -1694,7 +1640,6 @@
 
   function printReceipt(){
     if (!st.plan) return;
-    if (!st.ticket) st.ticket = takeTicket();
     var host = $('#receiptOut');
     if (!host) return;
     host.innerHTML = renderReceipt(st.plan);
@@ -1862,7 +1807,6 @@
     st.safetyUnknown = false;
     st.intensity = null;
     st.plan = null;
-    st.ticket = 0;
     st.gemini = null;
     thread.innerHTML = '';
     $('#resultInner').innerHTML = '';
@@ -1972,7 +1916,6 @@
     $('#cfgKey').value = cfg.key || '';
     $('#cfgStatus').textContent = '';
     $('#cfgStatus').className = 'cfg-status';
-    paintTicketNow();
     renderCourseFields();
     modal.hidden = false;
   }
@@ -2034,12 +1977,6 @@
     $('#clinicLabel').textContent = cfg.clinic;
     if (!resultView.hidden && st.plan) paintResult();
     toast('샘플 기본값으로 되돌렸어요');
-  });
-
-  $('#cfgTicketReset').addEventListener('click', function (){
-    writeTicket({ d: todayKey(), n: 0 });
-    paintTicketNow();
-    toast('오늘 접수번호를 001부터로 돌렸어요');
   });
 
   $('#cfgTest').addEventListener('click', function (){
