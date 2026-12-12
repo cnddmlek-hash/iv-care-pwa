@@ -15,6 +15,7 @@ from playwright.sync_api import sync_playwright
 
 src = sys.argv[1]
 out = pathlib.Path(sys.argv[2])
+case = sys.argv[3] if len(sys.argv) > 3 else "normal"  # normal | warning
 out.parent.mkdir(parents=True, exist_ok=True)
 url = pathlib.Path(src).resolve().as_uri() if not src.startswith("http") else src
 
@@ -55,7 +56,7 @@ def run():
         page.click("#bundleBtn")
         pick(page, "2~3일")
         pick(page, "수면 부족")
-        pick(page, "해당 사항 없음")
+        pick(page, "임신" if case == "warning" else "해당 사항 없음")
         page.wait_for_selector("#bundleBtn", state="visible", timeout=15000)
         page.wait_for_function(IDLE, timeout=15000)
         page.click("#bundleBtn")
