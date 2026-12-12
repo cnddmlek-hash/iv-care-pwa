@@ -1863,13 +1863,13 @@
   }
 
   /* 네모닉 안드로이드 앱은 공유 시트 대상이 아니라서, 공유 대신 파일로 바로 저장한다.
-     같은 분에 여러 번 저장해도 덮어쓰지 않도록 시각(HHMM)을 파일명에 붙인다. */
+     같은 분에 여러 번 저장해도 이름이 겹치지 않도록 시각(HHMMSS)을 파일명에 붙인다. */
   var NEMO_BASE = 'iv-receipt-80x80';
 
   function nemoFileName(){
     var d = new Date();
     function p2(n){ return (n < 10 ? '0' : '') + n; }
-    return NEMO_BASE + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.png';
+    return NEMO_BASE + '-' + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds()) + '.png';
   }
 
   async function saveNemonic(){
