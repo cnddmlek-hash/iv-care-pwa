@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#FBF7F2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="수액상담 관리자">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="수액 AI 사전 상담 · 관리자 설정 (병원명·제품·코스·패키지 편집, 구글 시트 원격 저장)">
+<meta name="robots" content="noindex,nofollow">
+<title>수액 AI 사전 상담 · 관리자</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root{
+    --bg:#FBF7F2;
+    --bg-2:#F4ECE3;
+    --card:#FFFFFF;
+    --ink:#2E2A26;
+    --ink-2:#6E655D;
+    --ink-3:#9C928A;
+    --line:#EDE3D8;
+    --coral:#E8766A;
+    --coral-d:#D35F53;
+    --coral-1:#FDEDE8;
+    --peach:#F9D2C2;
+    --mint:#59B7A2;
+    --mint-d:#23735F;
+    --mint-1:#E7F5F0;
+    --amber:#B8781F;
+    --amber-1:#FBF1DF;
+    --rose:#B8483F;
+    --rose-1:#FBEAE7;
+    --shadow:0 12px 28px rgba(120,98,76,.10);
+    --shadow-s:0 2px 8px rgba(120,98,76,.07);
+    --r-l:24px;
+    --r-m:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{color-scheme:only light;-webkit-text-size-adjust:100%}
+  body{
+    background:
+      radial-gradient(900px 420px at 8% -12%, rgba(232,118,106,.13), transparent 62%),
+      radial-gradient(760px 420px at 100% 0%, rgba(89,183,162,.12), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,-apple-system,sans-serif;
+    font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  [hidden]{display:none !important}
+  button{font-family:inherit}
+  a{color:inherit}
+
+  .topbar{display:flex;align-items:center;gap:11px;padding:12px 16px 8px;width:100%;max-width:1020px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+  .logo{
+    width:38px;height:38px;border-radius:13px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(150deg,#F59A88,#D9604F);box-shadow:0 6px 14px rgba(211,95,83,.26);
+  }
+  .logo svg{width:21px;height:21px;display:block}
+  .brand__txt{min-width:0}
+  .clinic{margin:0 0 1px;font-size:11.5px;font-weight:800;color:var(--mint-d);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .clinic::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--mint);flex:none}
+  .brand h1{margin:0;font-size:clamp(16px,3.2vw,19px);font-weight:800;letter-spacing:-.02em;line-height:1.25;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .adm-tag{display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#fff;background:var(--coral);border-radius:99px;padding:3px 9px}
+  .topbar__act{display:flex;gap:7px;flex:none;align-items:center}
+  .ghost-btn{
+    display:inline-flex;align-items:center;gap:5px;text-decoration:none;
+    font-size:12px;font-weight:700;color:var(--ink-2);background:rgba(255,255,255,.9);
+    border:1px solid var(--line);border-radius:99px;padding:9px 12px;cursor:pointer;
+    white-space:nowrap;box-shadow:var(--shadow-s);transition:transform .12s,color .15s;
+  }
+  .ghost-btn:hover{color:var(--ink)}
+  .ghost-btn:active{transform:scale(.96)}
+  .ghost-btn:disabled{opacity:.5;cursor:not-allowed}
+  @media (max-width:520px){
+    .topbar{gap:8px;padding:10px 12px 8px}
+    .logo{width:34px;height:34px;border-radius:12px}
+    .ghost-btn{padding:8px 10px;font-size:11.5px}
+  }
+
+  .wrap{width:100%;max-width:1020px;margin:0 auto;padding:4px 16px 120px}
+
+  .banner{
+    display:flex;gap:9px;align-items:flex-start;margin:4px 0 12px;padding:12px 14px;border-radius:16px;
+    background:var(--amber-1);color:#7A5312;font-size:12.8px;line-height:1.55;word-break:keep-all;
+  }
+  .banner b{font-weight:800}
+  .banner--ok{background:var(--mint-1);color:var(--mint-d)}
+
+  .card{background:var(--card);border-radius:var(--r-l);padding:18px;box-shadow:var(--shadow);border:1px solid rgba(237,227,216,.85)}
+  .card + .card{margin-top:13px}
+
+  /* ---------- login ---------- */
+  .login{max-width:420px;margin:6vh auto 0}
+  .login h2{margin:2px 0 6px;font-size:22px;font-weight:800;letter-spacing:-.01em}
+  .login p{margin:0 0 16px;font-size:13px;color:var(--ink-2);line-height:1.6}
+  .login .field{margin-bottom:12px}
+  .login__err{margin:10px 0 0;min-height:1.2em;font-size:12.5px;line-height:1.5;color:var(--rose)}
+  .login__btn{width:100%;margin-top:4px}
+
+  /* ---------- editor ---------- */
+  .sec__lead{margin:0 0 14px;font-size:12.8px;color:var(--ink-2);line-height:1.6;word-break:keep-all}
+  .field{display:block;margin:0 0 13px}
+  .field__k{display:block;font-size:12.2px;font-weight:800;color:var(--ink-2);margin-bottom:6px}
+  .field__d{display:block;font-size:11.4px;color:var(--ink-3);margin-top:5px;line-height:1.5}
+  input[type="text"],input[type="password"]{
+    width:100%;font-family:inherit;font-size:14.5px;color:var(--ink);background:#FFFDFB;
+    border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;
+  }
+  input[type="text"]:focus,input[type="password"]:focus{outline:none;border-color:var(--coral);box-shadow:0 0 0 4px rgba(232,118,106,.13)}
+  .switch{display:flex;align-items:center;gap:11px;background:#FFFDFB;border:1.5px solid var(--line);border-radius:14px;padding:12px 13px;margin:0 0 10px;cursor:pointer}
+  .switch input{position:absolute;opacity:0;width:0;height:0}
+  .switch__ui{flex:none;width:44px;height:26px;border-radius:99px;background:#E3DAD0;position:relative;transition:background .18s}
+  .switch__ui::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .18s}
+  .switch input:checked + .switch__ui{background:var(--mint)}
+  .switch input:checked + .switch__ui::after{transform:translateX(18px)}
+  .switch__t{font-size:13.6px;font-weight:700;color:var(--ink)}
+  .switch__d{display:block;font-size:11.4px;font-weight:500;color:var(--ink-3);margin-top:2px;line-height:1.45}
+  .cfg-sep{margin:16px 0 12px;border:0;border-top:1px dashed var(--line)}
+  .cfg-h{margin:20px 0 8px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:7px}
+  .cfg-h small{font-size:11.5px;font-weight:600;color:var(--ink-3)}
+  .cfg-course{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 9px;background:#FFFDFB}
+  .cfg-course summary{cursor:pointer;font-weight:800;padding:4px 0;font-size:13.8px;word-break:keep-all}
+  .cfg-row{display:grid;grid-template-columns:74px 1fr;gap:8px;align-items:center;margin-top:6px}
+  .cfg-row span{font-size:11.6px;font-weight:600;color:var(--ink-3)}
+  .cfg-row input{font-size:13.6px;padding:9px 11px}
+  .cfg-sub{margin:10px 0 4px;font-size:12px;font-weight:800;color:var(--ink-2)}
+  .cfg-checks{display:flex;flex-wrap:wrap;gap:6px}
+  .cfg-checks label{display:inline-flex;align-items:center;gap:5px;font-size:12.8px;border:1px solid var(--line);border-radius:99px;padding:6px 10px;background:#fff;cursor:pointer}
+  .cfg-tools{display:flex;gap:7px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap;align-items:center}
+  .cfg-add{width:100%;margin-top:6px}
+  .cfg-status{margin:6px 0 0;font-size:12px;line-height:1.5;min-height:1em}
+  .cfg-status.is-ok{color:var(--mint-d)}
+  .cfg-status.is-err{color:var(--rose)}
+
+  .btn{
+    font-size:14px;font-weight:800;border-radius:14px;border:1.5px solid transparent;padding:12px 16px;
+    cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    transition:transform .12s,box-shadow .15s,background .15s,color .15s;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn--primary{background:linear-gradient(135deg,#EE8779,var(--coral-d));color:#fff;box-shadow:0 10px 22px rgba(211,95,83,.24)}
+  .btn--ghost{background:#fff;border-color:var(--line);color:var(--ink-2);box-shadow:var(--shadow-s)}
+  .btn--sm{font-size:12px;padding:8px 11px;border-radius:99px}
+
+  /* sticky save bar */
+  .savebar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:rgba(255,253,250,.94);backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);box-shadow:0 -8px 22px rgba(120,98,76,.08);
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+  .savebar__in{max-width:1020px;margin:0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .savebar .spacer{flex:1}
+  .savebar .hint{font-size:11.8px;font-weight:700;color:var(--ink-3);white-space:nowrap}
+  .save-status{max-width:1020px;margin:6px auto 0;font-size:12px;line-height:1.45;min-height:1em;color:var(--ink-2)}
+  .save-status.is-ok{color:var(--mint-d);font-weight:700}
+  .save-status.is-err{color:var(--rose);font-weight:700}
+  @media (max-width:560px){
+    .savebar__in{gap:6px}
+    .savebar .hint{order:-1;flex:1 1 100%;white-space:normal}
+    .savebar .spacer{display:none}
+    .savebar .btn{flex:1 1 calc(50% - 6px)}
+    .wrap{padding:4px 12px 170px}
+  }
+
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));z-index:80;
+    background:#2E2A26;color:#fff;font-size:13px;font-weight:600;padding:11px 17px;border-radius:18px;
+    max-width:min(92vw,440px);width:max-content;text-align:center;line-height:1.45;
+    word-break:keep-all;overflow-wrap:anywhere;
+    box-shadow:0 12px 28px rgba(0,0,0,.24);animation:toastIn .22s ease;
+  }
+  @keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+  @media (min-width:860px){
+    .wrap,.topbar{padding-left:26px;padding-right:26px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{animation:none !important;transition:none !important} }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 2.6c3.4 4.3 5.7 7 5.7 9.8A5.7 5.7 0 1 1 6.3 12.4c0-2.8 2.3-5.5 5.7-9.8z" fill="#fff"/><path d="M9.4 14.6a2.9 2.9 0 0 0 2.6 3" stroke="#E8766A" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".75"/></svg>
+    </span>
+    <div class="brand__txt">
+      <p class="clinic" id="clinicLabel">수메디 클리닉 (샘플)</p>
+      <h1>수액 AI 사전 상담 <span class="adm-tag">관리자</span></h1>
+    </div>
+  </div>
+  <div class="topbar__act">
+    <a class="ghost-btn" id="openPatient" href="./">← 환자 화면 열기</a>
+    <button class="ghost-btn" id="logoutBtn" type="button" hidden>로그아웃</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ 로그인 (syncUrl 설정 시) ============ -->
+  <section id="loginView" hidden>
+    <div class="card login">
+      <h2>관리자 로그인</h2>
+      <p>구글 시트에 저장된 병원 설정을 불러오고 원격 저장하려면 관리자 비밀번호가 필요해요. 비밀번호는 Apps Script의 스크립트 속성 <b>ADMIN_PASSWORD</b>에만 들어 있어요.</p>
+      <form id="loginForm" autocomplete="off">
+        <label class="field">
+          <span class="field__k">관리자 비밀번호</span>
+          <input type="password" id="loginPassword" placeholder="비밀번호 입력" autocomplete="current-password">
+        </label>
+        <button class="btn btn--primary login__btn" id="loginBtn" type="submit">로그인</button>
+      </form>
+      <p class="login__err" id="loginError" role="alert"></p>
+    </div>
+  </section>
+
+  <!-- ============ 로컬 모드 안내 ============ -->
+  <div class="banner" id="localBanner" hidden>
+    <span aria-hidden="true">📴</span>
+    <span><b>로컬 모드</b> — 구글 시트 연동이 아직 설정되지 않아 이 태블릿에만 저장돼요. <b>config.js</b>의 <b>syncUrl</b>에 Apps Script 웹앱 주소를 넣으면 전체 기기 원격 저장이 켜져요.</span>
+  </div>
+
+  <!-- ============ 편집기 ============ -->
+  <section id="editorView" hidden>
+    <div class="card">
+      <h2 style="margin:0 0 4px;font-size:19px;font-weight:800">병원 설정</h2>
+      <p class="sec__lead">환자 화면(상담·결과·접수표·패키지 메뉴판)에 쓰이는 설정이에요. 저장을 눌러야 적용돼요.</p>
+
+      <label class="field">
+        <span class="field__k">병원명 (환자 화면 상단에 표시)</span>
+        <input type="text" id="cfgClinic" maxlength="40" placeholder="예: 수메디 클리닉 (샘플)">
+      </label>
+
+      <label class="switch">
+        <input type="checkbox" id="cfgShowPrice">
+        <span class="switch__ui" aria-hidden="true"></span>
+        <span>
+          <span class="switch__t">코스 가격 표시</span>
+          <span class="switch__d">끄면 결과 화면과 패키지 메뉴판에 금액이 나오지 않아요. (기본: 표시 안 함)</span>
+        </span>
+      </label>
+
+      <hr class="cfg-sep">
+
+      <label class="field" style="margin-bottom:4px">
+        <span class="field__k">Gemini API 키 (선택 · 이 기기 전용)</span>
+        <input type="password" id="cfgKey" placeholder="비워 두면 기본 상담 엔진으로만 동작해요" autocomplete="off">
+        <span class="field__d">키를 넣으면 결과 화면의 AI 소견 문장을 한 번 더 다듬어요. 키는 이 태블릿 브라우저(localStorage)에만 저장되고, 시트로는 <b>전송·저장되지 않아요</b>. 상담 내용 일부가 구글 서버로 전송돼요.</span>
+      </label>
+      <div class="cfg-tools" style="justify-content:flex-start">
+        <button class="btn btn--ghost btn--sm" id="cfgTest" type="button">연결 테스트</button>
+      </div>
+      <p class="cfg-status" id="cfgStatus"></p>
+    </div>
+
+    <div class="card">
+      <div id="courseFields"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ 하단 저장 바 ============ -->
+<div class="savebar" id="savebar" hidden>
+  <div class="savebar__in">
+    <button class="btn btn--ghost btn--sm" id="cfgReset" type="button">기본값으로</button>
+    <span class="spacer"></span>
+    <span class="hint" id="remoteHint">시트 연동 대기</span>
+    <button class="btn btn--ghost" id="cfgSaveRemote" type="button">원격 저장 (전체 기기 반영)</button>
+    <button class="btn btn--primary" id="cfgSaveLocal" type="button">이 기기에 저장</button>
+  </div>
+  <p class="save-status" id="saveStatus" role="status"></p>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="./config.js"></script>
+<script src="./core.js"></script>
+<script id="iv-admin">
+(function () {
+  'use strict';
+
+  var CORE = window.IVCORE;
+  var $ = function (s, r){ return (r || document).querySelector(s); };
+  var $$ = function (s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+
+  /* ---------------- storage ---------------- */
+  var LS = {
+    get: function (k){ try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v){ try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k){ try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  var SS = {
+    get: function (k){ try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v){ try { sessionStorage.setItem(k, v); } catch (e) {} },
+    del: function (k){ try { sessionStorage.removeItem(k); } catch (e) {} }
+  };
+
+  var DEFAULT_CLINIC = '수메디 클리닉 (샘플)';
+  var AUTH_KEY = 'ivc.admin.pw';
+  var SYNC_URL = '';
+  try { SYNC_URL = String((window.IVC_CONFIG && window.IVC_CONFIG.syncUrl) || '').trim(); } catch (e) {}
+
+  var FLAG_OPTS = [['pregnant','임신·수유'],['diabetes','당뇨'],['heart','신장·심장'],['allergy','알레르기']];
+
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function timeLabel(d){
+    d = d || new Date();
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+  function fullTimeLabel(d){
+    d = d || new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' +
+      pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('#toast');
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function (){ el.hidden = true; }, 2400);
+  }
+
+  /* ---------------- data ---------------- */
+  function defaultConfig(){
+    return clone({ clinic: DEFAULT_CLINIC, showPrice: false, products: CORE.PRODUCTS, courses: CORE.COURSES, packages: CORE.PACKAGES });
+  }
+
+  function validData(d){
+    return !!d && Array.isArray(d.products) && Array.isArray(d.courses) && Array.isArray(d.packages) &&
+      d.courses.length > 0 &&
+      d.products.every(function (p){ return p && p.id && p.name && Array.isArray(p.exclude); }) &&
+      d.courses.every(function (c){ return c && c.id && c.name && Array.isArray(c.components) && c.cw && c.pw; }) &&
+      d.packages.every(function (k){ return k && k.no && Array.isArray(k.items) && Array.isArray(k.plans) && k.plans.length; });
+  }
+
+  function normalizeConfig(d, fallback){
+    fallback = fallback || defaultConfig();
+    if (!validData(d)) return null;
+    var out = clone(d);
+    out.clinic = (out.clinic && String(out.clinic).trim()) ? String(out.clinic) : fallback.clinic;
+    out.showPrice = !!out.showPrice;
+    return out;
+  }
+
+  function loadLocal(){
+    var saved = null;
+    try { saved = JSON.parse(LS.get('ivc.data')); } catch (e) {}
+    if (validData(saved)){
+      var cfg = normalizeConfig(saved);
+      if (saved.clinic === undefined){
+        var c = LS.get('ivc.clinic');
+        if (c && c.trim()) cfg.clinic = c;
+      }
+      if (saved.showPrice === undefined) cfg.showPrice = LS.get('ivc.showPrice') === '1';
+      return cfg;
+    }
+    var base = defaultConfig();
+    var c2 = LS.get('ivc.clinic');
+    if (c2 && c2.trim()) base.clinic = c2;
+    base.showPrice = LS.get('ivc.showPrice') === '1';
+    return base;
+  }
+
+  function snapshot(){
+    return clone({
+      clinic: String(draft.clinic || '').trim() || DEFAULT_CLINIC,
+      showPrice: !!draft.showPrice,
+      products: draft.products,
+      courses: draft.courses,
+      packages: draft.packages
+    });
+  }
+
+  function validate(){
+    var bad = draft.products.some(function (p){ return !String(p.name || '').trim(); }) ||
+      draft.courses.some(function (c){ return !String(c.name || '').trim() || !c.components.length; });
+    if (bad){ toast('제품명·코스명을 입력하고, 코스마다 제품을 1개 이상 골라 주세요'); return false; }
+    return true;
+  }
+
+  function persistLocal(){
+    var snap = snapshot();
+    LS.set('ivc.data', JSON.stringify(snap));
+    LS.set('ivc.clinic', snap.clinic);
+    LS.set('ivc.showPrice', snap.showPrice ? '1' : '0');
+    draft.clinic = snap.clinic;
+    draft.showPrice = snap.showPrice;
+    $('#clinicLabel').textContent = snap.clinic;
+  }
+
+  function saveGeminiKey(){
+    var key = $('#cfgKey').value.trim();
+    if (key) LS.set('ivc.geminiKey', key); else LS.del('ivc.geminiKey');
+  }
+
+  /* ---------------- views ---------------- */
+  function setRemoteHint(text){
+    $('#remoteHint').textContent = text || '';
+  }
+  function setSaveStatus(text, cls){
+    var el = $('#saveStatus');
+    el.textContent = text || '';
+    el.className = 'save-status' + (cls ? ' is-' + cls : '');
+  }
+  function showLogin(msg){
+    $('#loginView').hidden = false;
+    $('#editorView').hidden = true;
+    $('#savebar').hidden = true;
+    $('#logoutBtn').hidden = true;
+    $('#localBanner').hidden = true;
+    $('#loginError').textContent = msg || '';
+    try { $('#loginPassword').focus(); } catch (e) {}
+  }
+  function showEditor(){
+    $('#loginView').hidden = true;
+    $('#editorView').hidden = false;
+    $('#savebar').hidden = false;
+    $('#logoutBtn').hidden = !SYNC_URL;
+    $('#localBanner').hidden = true;
+  }
+
+  /* ---------------- editor render ---------------- */
+  function txt(path, label, val){
+    return '<div class="cfg-row"><span>' + label + '</span><input type="text" data-f="' + path + '" value="' + esc(val || '') + '"></div>';
+  }
+  function checks(path, opts, on){
+    return '<div class="cfg-checks">' + opts.map(function (o){
+      return '<label><input type="checkbox" data-c="' + path + '" value="' + esc(o[0]) + '"' +
+        (on.indexOf(o[0]) > -1 ? ' checked' : '') + '>' + esc(o[1]) + '</label>';
+    }).join('') + '</div>';
+  }
+  function card(title, list, i, body){
+    return '<details class="cfg-course" data-key="' + list + i + '"><summary>' + esc(title || '(이름 없음)') + '</summary>' + body +
+      '<div class="cfg-tools">' +
+      (i > 0 ? '<button type="button" class="ghost-btn" data-up="' + list + '" data-i="' + i + '">↑ 위로</button>' : '') +
+      '<button type="button" class="ghost-btn" data-del="' + list + '" data-i="' + i + '">삭제</button></div></details>';
+  }
+  function section(title, sub, list, addLabel, cards){
+    return '<h3 class="cfg-h">' + title + (sub ? ' <small>' + sub + '</small>' : '') + '</h3>' + cards.join('') +
+      '<button type="button" class="btn btn--ghost cfg-add" data-add="' + list + '">' + addLabel + '</button>';
+  }
+
+  function renderCourseFields(openKey){
+    var box = $('#courseFields');
+    var open = $$('details[open]', box).map(function (d){ return d.dataset.key; });
+    if (openKey) open.push(openKey);
+    var prodOpts = draft.products.map(function (p){ return [p.id, p.name]; });
+    var condOpts = CORE.CONDITIONS.map(function (c){ return [c.id, c.chip]; });
+    var patOpts = CORE.PATTERNS.map(function (c){ return [c.id, c.label]; });
+
+    box.innerHTML =
+      section('수액 제품', draft.products.length + '종', 'products', '+ 제품 추가', draft.products.map(function (p, i){
+        return card(p.name, 'products', i,
+          txt('products.' + i + '.name', '제품명', p.name) +
+          '<p class="cfg-sub">해당 환자에게는 추천에서 제외</p>' +
+          checks('products.' + i + '.exclude', FLAG_OPTS, p.exclude));
+      })) +
+      section('추천 코스', '위에 있을수록 우선 · ' + draft.courses.length + '개', 'courses', '+ 코스 추가', draft.courses.map(function (c, i){
+        var k = 'courses.' + i + '.';
+        return card(c.name, 'courses', i,
+          txt(k + 'name', '코스명', c.name) + txt(k + 'price', '가격 문구', c.price) +
+          txt(k + 'time', '소요 시간', c.time) + txt(k + 'base', '기반 수액', c.base) +
+          txt(k + 'blurb', '설명', c.blurb) +
+          '<p class="cfg-sub">포함 제품</p>' + checks(k + 'components', prodOpts, c.components) +
+          '<p class="cfg-sub">추천할 증상</p>' + checks(k + 'cw', condOpts, Object.keys(c.cw)) +
+          '<p class="cfg-sub">추천할 생활 패턴</p>' + checks(k + 'pw', patOpts, Object.keys(c.pw)));
+      })) +
+      section('메뉴판 패키지', draft.packages.length + '개', 'packages', '+ 패키지 추가', draft.packages.map(function (g, i){
+        var k = 'packages.' + i + '.';
+        return card(g.name, 'packages', i,
+          txt(k + 'name', '패키지명', g.name) + txt(k + 'desc', '설명', g.desc) +
+          '<p class="cfg-sub">포함 제품</p>' + checks(k + 'items', prodOpts, g.items) +
+          g.plans.map(function (pl, n){
+            return txt(k + 'plans.' + n + '.label', '횟수 ' + (n + 1), pl.label) +
+              txt(k + 'plans.' + n + '.price', '가격 ' + (n + 1), pl.price);
+          }).join(''));
+      })) +
+      '<h3 class="cfg-h">백업</h3><div class="cfg-tools">' +
+        '<button type="button" class="ghost-btn" id="cfgExport">JSON 파일로 내보내기</button>' +
+        '<label class="ghost-btn">JSON 파일 가져오기<input type="file" id="cfgImport" accept=".json,application/json" hidden></label></div>';
+
+    $$('details', box).forEach(function (d){ d.open = open.indexOf(d.dataset.key) > -1; });
+  }
+
+  function renderAll(){
+    $('#clinicLabel').textContent = draft.clinic || DEFAULT_CLINIC;
+    $('#cfgClinic').value = draft.clinic || '';
+    $('#cfgShowPrice').checked = !!draft.showPrice;
+    $('#cfgKey').value = LS.get('ivc.geminiKey') || '';
+    renderCourseFields();
+  }
+
+  function newId(prefix){ return prefix + Date.now().toString(36) + Math.floor(Math.random() * 100); }
+
+  function setPath(path, value){
+    var keys = path.split('.'), o = draft;
+    while (keys.length > 1) o = o[keys.shift()];
+    o[keys[0]] = value;
+  }
+
+  /* ---------------- editor events ---------------- */
+  $('#cfgClinic').addEventListener('input', function (){
+    draft.clinic = this.value;
+    $('#clinicLabel').textContent = (this.value || '').trim() || DEFAULT_CLINIC;
+  });
+  $('#cfgShowPrice').addEventListener('change', function (){
+    draft.showPrice = this.checked;
+  });
+
+  $('#courseFields').addEventListener('input', function (e){
+    var f = e.target.dataset.f;
+    if (!f) return;
+    setPath(f, e.target.value);
+    if (/\.name$/.test(f)) e.target.closest('details').querySelector('summary').textContent = e.target.value || '(이름 없음)';
+  });
+
+  $('#courseFields').addEventListener('change', function (e){
+    var el = e.target;
+    if (el.id === 'cfgImport'){
+      var file = el.files[0];
+      if (!file) return;
+      file.text().then(function (t){
+        var d = JSON.parse(t);
+        if (!validData(d)) throw new Error('bad');
+        var next = normalizeConfig(d, draft);
+        draft = next;
+        renderAll();
+        toast('가져왔어요. 저장을 눌러야 적용돼요');
+      }).catch(function (){ toast('이 앱에서 내보낸 파일이 아니에요'); });
+      el.value = '';
+      return;
+    }
+    var path = el.dataset.c;
+    if (!path) return;
+    var keys = path.split('.'), item = draft[keys[0]][keys[1]], field = keys[2];
+    if (field === 'cw' || field === 'pw'){
+      if (el.checked) item[field][el.value] = 3; else delete item[field][el.value];
+    } else {
+      item[field] = item[field].filter(function (v){ return v !== el.value; });
+      if (el.checked) item[field].push(el.value);
+    }
+  });
+
+  $('#courseFields').addEventListener('click', function (e){
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.id === 'cfgExport'){
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(snapshot(), null, 2)], { type:'application/json' }));
+      a.download = 'iv-menu-backup.json';
+      a.click();
+      setTimeout(function (){ try { URL.revokeObjectURL(a.href); } catch (err) {} }, 4000);
+      return;
+    }
+    var list = b.dataset.add || b.dataset.del || b.dataset.up;
+    var i = Number(b.dataset.i);
+    if (!list) return;
+    var arr = draft[list], openKey = null;
+    if (b.dataset.add){
+      if (list === 'products') arr.push({ id:newId('p'), name:'새 제품', exclude:[] });
+      if (list === 'courses') arr.push({ id:Date.now(), name:'새 코스', price:'별도 문의', time:'약 30분',
+        base:'생리식염수 0.9% 기반', blurb:'', mood:'', components:[], cw:{}, pw:{} });
+      if (list === 'packages') arr.push({ no:newId('k'), name:'새 패키지', desc:'', items:[], plans:[{ label:'선택 10회', price:'별도 문의' }] });
+      openKey = list + (arr.length - 1);
+    } else {
+      if (b.dataset.del){
+        if (list === 'courses' && arr.length <= 1){ toast('추천 코스는 1개 이상 필요해요'); return; }
+        if (!confirm('삭제할까요?')) return;
+        var gone = arr.splice(i, 1)[0];
+        if (list === 'products'){
+          draft.courses.forEach(function (c){ c.components = c.components.filter(function (v){ return v !== gone.id; }); });
+          draft.packages.forEach(function (g){ g.items = g.items.filter(function (v){ return v !== gone.id; }); });
+        }
+      } else {
+        arr.splice(i - 1, 0, arr.splice(i, 1)[0]);
+      }
+      $$('#courseFields details').forEach(function (d){ d.open = false; });
+    }
+    renderCourseFields(openKey);
+  });
+
+  /* ---------------- 저장 ---------------- */
+  $('#cfgSaveLocal').addEventListener('click', function (){
+    if (!validate()) return;
+    persistLocal();
+    saveGeminiKey();
+    setSaveStatus('이 기기에 저장했어요 · ' + fullTimeLabel(), 'ok');
+    toast('이 기기에 저장했어요');
+  });
+
+  $('#cfgReset').addEventListener('click', function (){
+    if (!confirm('추가한 제품·코스·패키지가 모두 지워져요. 기본값으로 되돌릴까요?')) return;
+    ['ivc.data', 'ivc.clinic', 'ivc.showPrice', 'ivc.geminiKey', 'ivc.version', 'ivc.updatedAt'].forEach(LS.del);
+    CORE.COURSES.forEach(function (c){
+      LS.del('ivc.c' + c.id + '.name');
+      LS.del('ivc.c' + c.id + '.price');
+    });
+    draft = defaultConfig();
+    renderAll();
+    setSaveStatus('기본값으로 되돌렸어요 · ' + fullTimeLabel(), 'ok');
+    toast(SYNC_URL ? '기본값으로 되돌렸어요 · 원격에도 반영하려면 원격 저장을 눌러 주세요' : '기본값으로 되돌렸어요');
+  });
+
+  /* ---------------- 원격 (Apps Script) ---------------- */
+  function authErrorText(res){
+    if (!res) return '연결하지 못했어요. 네트워크를 확인하고 잠시 후 다시 시도해 주세요.';
+    if (res.error === 'NO_PASSWORD') return 'Apps Script에 ADMIN_PASSWORD 스크립트 속성이 아직 없어요. 속성을 추가한 뒤 다시 시도해 주세요.';
+    if (res.error === 'INVALID_PASSWORD') return '비밀번호가 맞지 않아요.';
+    return '처리하지 못했어요 (' + (res.error || 'ERROR') + ')';
+  }
+
+  function apiGet(){
+    var url = SYNC_URL + (SYNC_URL.indexOf('?') > -1 ? '&' : '?') + 'action=getConfig&_=' + Date.now();
+    return fetch(url, { method:'GET', cache:'no-store' }).then(function (r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  function apiPost(payload){
+    return fetch(SYNC_URL, {
+      method: 'POST',
+      /* text/plain 으로 보내 CORS preflight(OPTIONS)를 피한다 — Apps Script doPost 가 e.postData.contents 로 읽는다 */
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function (r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  function applyRemote(d, version, updatedAt){
+    var next = normalizeConfig(d, defaultConfig());
+    if (!next) return false;
+    draft = next;
+    persistLocal();
+    if (version != null) LS.set('ivc.version', String(version));
+    if (updatedAt) LS.set('ivc.updatedAt', String(updatedAt));
+    renderAll();
+    updateRemoteInfo(version, updatedAt);
+    return true;
+  }
+
+  function updateRemoteInfo(version, updatedAt){
+    var v = (version != null ? version : LS.get('ivc.version'));
+    var at = (updatedAt != null ? updatedAt : LS.get('ivc.updatedAt'));
+    if (v != null && v !== ''){
+      setRemoteHint('연결됨 · v' + v + (at ? ' · ' + at : ''));
+    } else {
+      setRemoteHint('연결됨 · 아직 저장된 설정 없음');
+    }
+  }
+
+  function pullRemoteIntoEditor(silent){
+    return apiGet().then(function (j){
+      if (!j || !j.ok) throw new Error('BAD_RESPONSE');
+      if (j.data != null){
+        var d = j.data;
+        if (typeof d === 'string') d = JSON.parse(d);
+        if (validData(d)) applyRemote(d, j.version, j.updatedAt ? String(j.updatedAt) : '');
+        else updateRemoteInfo(j.version, j.updatedAt ? String(j.updatedAt) : '');
+      } else {
+        updateRemoteInfo(j.version, j.updatedAt ? String(j.updatedAt) : '');
+      }
+      if (!silent) toast('시트의 최신 설정을 불러왔어요');
+      return true;
+    }).catch(function (err){
+      if (!silent) setRemoteHint('시트에서 불러오지 못했어요');
+      else setRemoteHint('시트 연결 확인 필요');
+      return false;
+    });
+  }
+
+  $('#loginForm').addEventListener('submit', function (e){
+    e.preventDefault();
+    var pw = $('#loginPassword').value;
+    if (!pw){ $('#loginError').textContent = '비밀번호를 입력해 주세요.'; return; }
+    var btn = $('#loginBtn');
+    btn.disabled = true;
+    $('#loginError').textContent = '';
+    apiPost({ action:'login', password:pw }).then(function (res){
+      if (res && res.ok){
+        SS.set(AUTH_KEY, pw);
+        $('#loginPassword').value = '';
+        showEditor();
+        return pullRemoteIntoEditor(true).then(function (){
+          toast('로그인했어요');
+        });
+      }
+      $('#loginError').textContent = authErrorText(res);
+      return null;
+    }).catch(function (){
+      $('#loginError').textContent = authErrorText(null);
+    }).then(function (){ btn.disabled = false; });
+  });
+
+  $('#logoutBtn').addEventListener('click', function (){
+    SS.del(AUTH_KEY);
+    draft = loadLocal();
+    renderAll();
+    showLogin('');
+  });
+
+  $('#cfgSaveRemote').addEventListener('click', function (){
+    if (!SYNC_URL) return;
+    if (!validate()) return;
+    var pw = SS.get(AUTH_KEY);
+    if (!pw){ showLogin('다시 로그인해 주세요.'); return; }
+    var btn = this;
+    btn.disabled = true;
+    setSaveStatus('원격 저장 중…', '');
+    apiPost({ action:'saveConfig', password:pw, data:snapshot() }).then(function (res){
+      if (res && res.ok){
+        persistLocal();
+        saveGeminiKey();
+        LS.set('ivc.version', String(res.version));
+        LS.set('ivc.updatedAt', String(res.updatedAt || ''));
+        updateRemoteInfo(res.version, res.updatedAt || '');
+        setSaveStatus('원격 저장 완료 · ' + (res.updatedAt || fullTimeLabel()) + ' (v' + res.version + ')', 'ok');
+        toast('전체 기기에 반영할 설정을 저장했어요');
+      } else if (res && res.error === 'INVALID_PASSWORD'){
+        SS.del(AUTH_KEY);
+        showLogin('비밀번호가 바뀐 것 같아요. 다시 로그인해 주세요.');
+      } else {
+        setSaveStatus(authErrorText(res), 'err');
+        toast('원격 저장에 실패했어요');
+      }
+    }).catch(function (){
+      setSaveStatus('원격 저장에 실패했어요 · 네트워크를 확인해 주세요', 'err');
+      toast('원격 저장에 실패했어요');
+    }).then(function (){ btn.disabled = false; });
+  });
+
+  /* Gemini 연결 테스트 (선택 키) */
+  $('#cfgTest').addEventListener('click', function (){
+    var key = $('#cfgKey').value.trim();
+    var status = $('#cfgStatus');
+    if (!key){
+      status.className = 'cfg-status is-err';
+      status.textContent = '키를 먼저 입력해 주세요.';
+      return;
+    }
+    status.className = 'cfg-status';
+    status.textContent = '연결 확인 중…';
+    var body = {
+      contents: [{ parts: [{ text:'병원 대기실 상담 도우미 연결 확인용이야. "원장님이 확인합니다" 한 문장만 써.' }] }],
+      generationConfig: { temperature: 0.6, maxOutputTokens: 40 }
+    };
+    var timed = new Promise(function (resolve){ setTimeout(function (){ resolve(null); }, 6000); });
+    var call = fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r){ return r.ok ? r.json() : null; }).then(function (j){
+      if (!j || !j.candidates || !j.candidates[0]) return null;
+      var c = j.candidates[0];
+      if (!c.content || !c.content.parts || !c.content.parts[0]) return null;
+      var t = String(c.content.parts[0].text || '').trim();
+      return t ? t.replace(/\s+/g, ' ').slice(0, 120) : null;
+    }).catch(function (){ return null; });
+    Promise.race([call, timed]).then(function (line){
+      if (line){
+        status.className = 'cfg-status is-ok';
+        status.textContent = '연결됐어요: “' + line + '”';
+      } else {
+        status.className = 'cfg-status is-err';
+        status.textContent = '연결되지 않았어요. 키를 확인하거나 비워 두세요. (기본 엔진은 그대로 동작해요)';
+      }
+    });
+  });
+
+  /* ---------------- PWA ---------------- */
+  if ('serviceWorker' in navigator && location.protocol === 'https:'){
+    window.addEventListener('load', function (){ navigator.serviceWorker.register('sw.js').catch(function (){}); });
+  }
+
+  /* ---------------- init ---------------- */
+  var draft = loadLocal();
+  renderAll();
+
+  if (!SYNC_URL){
+    /* 로컬 모드: 바로 이 태블릿 localStorage 에서 편집·테스트 */
+    $('#loginView').hidden = true;
+    $('#editorView').hidden = false;
+    $('#savebar').hidden = false;
+    $('#logoutBtn').hidden = true;
+    $('#localBanner').hidden = false;
+    $('#cfgSaveRemote').disabled = true;
+    $('#cfgSaveRemote').title = '시트 연동 대기 · config.js 의 syncUrl 을 채우면 켜져요';
+    setRemoteHint('시트 연동 대기');
+  } else if (SS.get(AUTH_KEY)){
+    showEditor();
+    pullRemoteIntoEditor(true);
+  } else {
+    showLogin('');
+  }
+})();
+</script>
+</body>
+</html>

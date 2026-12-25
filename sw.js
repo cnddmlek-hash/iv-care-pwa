@@ -1,8 +1,11 @@
-/* 수액 AI 사전 상담 — Service Worker (offline-first app shell) */
-var CACHE = 'iv-care-v12';
+/* 수액 AI 사전 상담 — Service Worker (offline-first app shell, v13) */
+var CACHE = 'iv-care-v13';
 var ASSETS = [
   './',
   './index.html',
+  './admin.html',
+  './config.js',
+  './core.js',
   './manifest.json',
   './icon.svg',
   './icon-192.png',
@@ -39,18 +42,39 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url;
   try { url = new URL(req.url); } catch (err) { return; }
+  /* 외부 도메인(script.google.com 등 Apps Script 동기화, Gemini API)은 캐시하지 않고 네트워크로 통과 */
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
+    var key = url.origin + url.pathname;
     e.respondWith(
       fetch(req).then(function (res) {
         var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+        caches.open(CACHE).then(function (c) { c.put(key, copy); });
         return res;
       }).catch(function () {
-        return caches.match('./index.html').then(function (hit) {
-          return hit || caches.match('./');
+        return caches.match(key, { ignoreSearch: true }).then(function (hit) {
+          if (hit) return hit;
+          return caches.match('./index.html').then(function (h) {
+            return h || caches.match('./');
+          });
         });
+      })
+    );
+    return;
+  }
+
+  /* config.js 는 syncUrl(Apps Script 주소)이 바뀔 수 있으니 네트워크 우선 — 오프라인이면 캐시 */
+  if (/\/config\.js$/.test(url.pathname)) {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(req);
       })
     );
     return;

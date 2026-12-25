@@ -32,15 +32,34 @@ def check(cond, msg):
 
 def run():
     url = SRC.as_uri()
+    admin_url = (ROOT / "admin.html").as_uri()
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         errors = []
 
+        # v13: 설정은 admin.html 로 분리 — 같은 컨텍스트(같은 기기)라야 localStorage 를 공유한다
+        tablet_ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+        phone_ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+
         def new_page(w, h, dsf=1):
-            page = browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=dsf)
+            c = phone_ctx if w < 600 else tablet_ctx
+            page = c.new_page()
             page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
             page.on("pageerror", lambda e: errors.append(str(e)))
             return page
+
+        def admin_toggle_price(on):
+            """admin.html 의 「코스 가격 표시」 스위치를 맞추고 「이 기기에 저장」."""
+            adm = tablet_ctx.new_page()
+            adm.on("dialog", lambda d: d.accept())
+            adm.goto(admin_url)
+            adm.wait_for_selector("#editorView:not([hidden])", timeout=15000)
+            if adm.locator("#cfgShowPrice").is_checked() != on:
+                adm.locator("label.switch").click()
+                adm.wait_for_timeout(100)
+            adm.click("#cfgSaveLocal")
+            adm.wait_for_timeout(200)
+            adm.close()
 
         # ---------- tablet 1280×800 ----------
         page = new_page(1280, 800)
@@ -60,9 +79,9 @@ def run():
         modal_txt = page.locator("#packagesModal").inner_text()
         full_txt = page.locator("body").inner_text()
         for word in ["01", "내맘대로 10", "02", "프리미엄 내맘대로", "03", "안 아파요 10",
-                     "백옥(글루타치온)", "신데렐라(치옥트산)", "비타민B", "비타민C", "비타민D",
+                     "글루타치온 [백옥]", "티옥트산 [신데렐라]", "비타민 B군", "비타민 C", "비타민D",
                      "미네랄5", "지질수액", "은행엽추출물 외", "ATP",
-                     "싸이모신알파1", "마이어스칵테일", "더블 태반", "미네랄9", "셀레늄",
+                     "싸이모신알파1", "마이어스 칵테일", "더블 태반", "미네랄9", "셀레늄",
                      "비타민D(IM)", "싸이모신알파1(SC)", "더블 태반(SC)",
                      "수액 없이 빠른 IM·SC 주사", "배합금기", "분리해 단독으로 투여"]:
             check(word in modal_txt, f"메뉴판에 '{word}' 포함")
@@ -89,14 +108,12 @@ def run():
         page.wait_for_timeout(150)
         check(page.locator("#packagesModal").is_hidden(), "닫기 버튼으로 모달 닫힘")
 
-        # 설정에서 가격 표시 ON
-        page.locator("#openSettings").click()
-        page.wait_for_selector("#settingsModal:not([hidden])", timeout=5000)
-        page.locator("label.switch").click()
-        page.wait_for_timeout(100)
-        check(page.locator("#cfgShowPrice").is_checked(), "가격 표시 스위치 ON")
-        page.locator("#cfgSave").click()
-        page.wait_for_timeout(150)
+        # 관리자 페이지(admin.html)에서 가격 표시 ON → 이 기기에 저장
+        admin_toggle_price(True)
+        page.reload()
+        page.wait_for_selector("#chips .chip", state="visible", timeout=20000)
+        page.wait_for_function(IDLE, timeout=20000)
+        page.wait_for_timeout(200)
 
         page.locator("#openPackages").click()
         page.wait_for_selector("#packagesModal:not([hidden])", timeout=5000)
@@ -106,6 +123,11 @@ def run():
             check(p in modal_txt2, f"가격 표시 ON: '{p}' 노출")
         check("150만원" not in modal_txt2, "가격 역전 수정: '150만원' 없음")
         check("15회" in modal_txt2 and "30회" in modal_txt2, "02 회차 15회·30회 표시")
+        # 새 페이지(reload)라 선택이 비어 있으니 02·30회를 다시 선택해 하단 바 금액 확인
+        page.locator('.pkg-card[data-no="02"]').click()
+        page.wait_for_timeout(120)
+        page.locator('.pkg-card[data-no="02"] .pkg-plan').nth(1).click()
+        page.wait_for_timeout(120)
         bar2 = page.locator("#pkgBar").inner_text()
         check("130만원" in bar2, "선택 바에 선택 회차 금액(130만원) 표시")
         page.screenshot(path=str(OUT / "tablet-modal-price.png"))
@@ -122,13 +144,19 @@ def run():
         page.wait_for_timeout(150)
         check(page.locator("#packagesModal").is_hidden(), "Esc로 모달 닫힘")
 
-        # 기본값으로 되돌리기 (가격 숨김 복구)
-        page.locator("#openSettings").click()
-        page.wait_for_selector("#settingsModal:not([hidden])", timeout=5000)
-        page.locator("#cfgReset").click()
-        page.wait_for_timeout(100)
-        page.locator("#cfgCancel").click()
-        page.wait_for_timeout(100)
+        # 기본값으로 되돌리기 (가격 숨김 복구) — admin.html 의 「기본값으로」
+        adm = tablet_ctx.new_page()
+        adm.on("dialog", lambda d: d.accept())
+        adm.goto(admin_url)
+        adm.wait_for_selector("#editorView:not([hidden])", timeout=15000)
+        adm.click("#cfgReset")
+        adm.wait_for_timeout(200)
+        adm.close()
+        page.reload()
+        page.wait_for_selector("#chips .chip", state="visible", timeout=20000)
+        page.wait_for_function(IDLE, timeout=20000)
+        page.wait_for_timeout(200)
+        check(page.locator("#openSettings").count() == 0, "v13: 환자 화면에 설정(⚙️) 버튼 0개")
 
         # 결과 화면 버튼 확인(상담 끝까지 진행)
         def pick(text):
