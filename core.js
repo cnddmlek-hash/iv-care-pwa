@@ -111,6 +111,28 @@
     c.price = '별도 문의';
   });
   function productById(id){ return byId(PRODUCTS, id); }
+  /* 병원별 테마 색 · 마크 */
+  function applyTheme(d){
+    if (typeof document === 'undefined') return;
+    var root = document.documentElement.style;
+    var vars = ['--coral','--coral-rgb','--coral-d','--coral-1','--peach','--bg','--bg-2','--line'];
+    vars.forEach(function (v){ root.removeProperty(v); });
+    var hex = d && d.themeColor;
+    if (/^#[0-9a-f]{6}$/i.test(hex || '')){
+      var c = [1,3,5].map(function (i){ return parseInt(hex.substr(i,2),16); });
+      /* 흰 글씨가 읽히도록 너무 밝은 색은 어둡게 */
+      while (.299*c[0] + .587*c[1] + .114*c[2] > 150) c = c.map(function (n){ return Math.round(n * .92); });
+      var mix = function (to, t){ return 'rgb(' + c.map(function (n){ return Math.round(n + (to - n) * t); }).join(',') + ')'; };
+      [mix(0,0), c.join(','), mix(0,.12), mix(255,.88), mix(255,.68), mix(255,.96), mix(255,.91), mix(255,.86)]
+        .forEach(function (val, i){ root.setProperty(vars[i], val); });
+    }
+    var el = document.querySelector('.topbar .logo');
+    if (!el) return;
+    if (el.dataset.orig === undefined) el.dataset.orig = el.innerHTML;
+    if (/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+\/=]+$/.test((d && d.logo) || '')){
+      el.innerHTML = '<img alt="" src="' + d.logo + '" style="width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#fff">';
+    } else el.innerHTML = el.dataset.orig;
+  }
   function setData(d){
     PRODUCTS.splice.apply(PRODUCTS, [0, PRODUCTS.length].concat(d.products));
     COURSES.splice.apply(COURSES, [0, COURSES.length].concat(d.courses));
@@ -447,6 +469,7 @@
     PRODUCTS: PRODUCTS,
     PACKAGES: PACKAGES,
     setData: setData,
+    applyTheme: applyTheme,
     NOTES: NOTES,
     FLAG_SAY: FLAG_SAY,
     TOP_SAY: TOP_SAY,

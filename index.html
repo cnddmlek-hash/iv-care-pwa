@@ -12,7 +12,57 @@
 <meta name="description" content="병의원 대기실용 AI 사전 컨디션 상담 · 원장님·간호사 확인용 요약">
 <meta name="robots" content="noindex,nofollow">
 <title>수액 AI 사전 상담</title>
-<link rel="manifest" href="manifest.json">
+<script>
+(function(){
+  var params=new URLSearchParams(location.search), raw=params.get('clinic');
+  var standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+  var valid=function(x){return typeof x==='string' && /^[a-z0-9][a-z0-9_-]{0,31}$/.test(x) && x!=='all';};
+  var root=new URL('./',location.href), key='ivc.launch24.'+root.pathname;
+  var id=raw===null?'default':raw.trim().toLowerCase();
+  function block(){
+    window.invalidClinic24=true;
+    document.addEventListener('DOMContentLoaded',function(){
+      document.body.innerHTML='<main style="margin:12vh auto;padding:24px;max-width:480px"><h2>병원 주소를 확인해 주세요</h2><p>관리자가 전달한 병원 전용 주소를 다시 열어 주세요. 주소 끝의 clinic 값이 필요합니다.</p></main>';
+    });
+  }
+  if(standalone && raw===null){
+    var saved;
+    try{saved=localStorage.getItem(key);}catch(e){}
+    if(!valid(saved))return block();
+    params.set('clinic',saved);history.replaceState(null,'',location.pathname+'?'+params+location.hash);id=saved;
+  }
+  if(!valid(id)||params.getAll('clinic').length>1)return block();
+  window.rememberLaunch24=function(){
+    if(raw===null)return;
+    try{
+      var old=localStorage.getItem(key);
+      localStorage.setItem(key,!old||old===id?id:'*');
+    }catch(e){}
+  };
+  var path='./?clinic='+encodeURIComponent(id), title=id==='default'?'수액상담':'수액상담 · '+id;
+  document.querySelector('meta[name="apple-mobile-web-app-title"]').content=title;
+  var link=document.createElement('link');link.rel='manifest';
+  var m={"name": "수액 AI 사전 상담", "short_name": "수액상담", "description": "병의원 대기실용 AI 사전 컨디션 상담 · 원장님·간호사 확인용 요약", "lang": "ko", "dir": "ltr", "start_url": "./", "scope": "./", "display": "standalone", "display_override": ["standalone", "fullscreen", "minimal-ui"], "orientation": "any", "background_color": "#FBF7F2", "theme_color": "#FBF7F2", "categories": ["medical", "health", "productivity"], "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}, {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]};
+  m.start_url=new URL(path,root).href;m.id=m.start_url;m.scope=root.href;
+  m.name=m.short_name=title;
+  m.icons.forEach(function(i){i.src=new URL(i.src,root).href;});
+  link.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(m));
+  document.head.appendChild(link);
+  if('serviceWorker' in navigator && window.isSecureContext){
+    var href=new URL('manifest.json?clinic='+id,root).href;
+    async function update(){
+      if(!navigator.serviceWorker.controller)return;
+      try{
+        var response=await fetch(href,{cache:'no-store'}), obj=await response.json();
+        if(obj.start_url===path && obj.id===path)link.href=href;
+      }catch(e){}
+    }
+    navigator.serviceWorker.addEventListener('controllerchange',update);
+    navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(update).catch(function(){});
+  }
+})();
+</script>
+
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
@@ -25,6 +75,7 @@
     --ink-3:#9C928A;
     --line:#EDE3D8;
     --coral:#E8766A;
+    --coral-rgb:232,118,106;
     --coral-d:#D35F53;
     --coral-1:#FDEDE8;
     --peach:#F9D2C2;
@@ -45,7 +96,7 @@
   html{color-scheme:only light;-webkit-text-size-adjust:100%}
   body{
     background:
-      radial-gradient(900px 420px at 8% -12%, rgba(232,118,106,.13), transparent 62%),
+      radial-gradient(900px 420px at 8% -12%, rgba(var(--coral-rgb),.13), transparent 62%),
       radial-gradient(760px 420px at 100% 0%, rgba(89,183,162,.12), transparent 60%),
       var(--bg);
     color:var(--ink);
@@ -58,12 +109,16 @@
   button{font-family:inherit}
   .shell{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
 
+  .shell.on-main.has-photo{
+    background:linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.32) 28%,rgba(255,255,255,.18) 70%,var(--bg)),var(--main-photo) center/cover no-repeat;
+  }
+
   /* ---------- top bar ---------- */
   .topbar{display:flex;align-items:center;gap:11px;padding:12px 16px 8px;flex:none;width:100%;max-width:1020px;margin:0 auto}
   .brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
   .logo{
     width:38px;height:38px;border-radius:13px;flex:none;display:grid;place-items:center;
-    background:linear-gradient(150deg,#F59A88,#D9604F);
+    background:linear-gradient(150deg,var(--coral),var(--coral));
     box-shadow:0 6px 14px rgba(211,95,83,.26);
   }
   .logo svg{width:21px;height:21px;display:block}
@@ -83,7 +138,7 @@
   .ghost-btn:active{transform:scale(.95)}
   .ghost-btn:hover{color:var(--ink)}
   .ghost-btn--icon{padding:9px 11px}
-  .ghost-btn--pkg{color:var(--coral-d);border-color:rgba(232,118,106,.4);background:var(--coral-1)}
+  .ghost-btn--pkg{color:var(--coral-d);border-color:rgba(var(--coral-rgb),.4);background:var(--coral-1)}
   .ghost-btn--pkg:hover{color:var(--coral-d)}
   .topbar__act .gb-short{display:none}
   .langtoggle{display:inline-flex;flex:none;align-items:center;gap:2px;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:99px;padding:3px;box-shadow:var(--shadow-s)}
@@ -109,7 +164,7 @@
   .rail__track{height:5px;border-radius:99px;background:var(--bg-2);overflow:hidden}
   .rail__fill{
     display:block;height:100%;width:6%;border-radius:99px;
-    background:linear-gradient(90deg,var(--coral),#F5A793);
+    background:linear-gradient(90deg,var(--coral),var(--coral));
     transition:width .5s cubic-bezier(.2,.8,.2,1);
   }
   .rail__steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0 0;padding:0}
@@ -120,7 +175,7 @@
   }
   .rail__steps span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .rail__steps li.is-active{color:var(--ink)}
-  .rail__steps li.is-active b{background:var(--coral);color:#fff;box-shadow:0 3px 8px rgba(232,118,106,.36)}
+  .rail__steps li.is-active b{background:var(--coral);color:#fff;box-shadow:0 3px 8px rgba(var(--coral-rgb),.36)}
   .rail__steps li.is-done b{background:var(--mint-1);color:var(--mint-d)}
 
   /* ---------- chat ---------- */
@@ -132,12 +187,12 @@
   .msg--me{flex-direction:row-reverse}
   .av{
     width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;
-    background:linear-gradient(150deg,#F7A08F,#E06B5C);box-shadow:0 5px 12px rgba(232,118,106,.28);
+    background:linear-gradient(150deg,var(--coral),var(--coral));box-shadow:0 5px 12px rgba(var(--coral-rgb),.28);
   }
   .av svg{width:19px;height:19px;display:block}
   .av::after{
     content:'';position:absolute;inset:-3px;border-radius:50%;
-    border:2px solid rgba(232,118,106,.26);animation:ring 2.6s ease-out infinite;
+    border:2px solid rgba(var(--coral-rgb),.26);animation:ring 2.6s ease-out infinite;
   }
   @keyframes ring{0%{transform:scale(.86);opacity:.9}70%{transform:scale(1.14);opacity:0}100%{opacity:0}}
   .bubble{
@@ -147,7 +202,7 @@
   }
   .bubble b.hl{color:var(--coral-d);font-weight:800}
   .msg--me .bubble{
-    background:linear-gradient(135deg,#EE8779,#D9604F);color:#fff;border:0;
+    background:linear-gradient(135deg,var(--coral),var(--coral));color:#fff;border:0;
     border-radius:18px 18px 6px 18px;box-shadow:0 8px 18px rgba(217,96,79,.24);
   }
   .msg--me .bubble b.hl{color:#FFF3EF}
@@ -165,7 +220,7 @@
   .msg--ai .ana{flex:1 1 auto;min-width:0;max-width:600px}
   .ana{
     background:linear-gradient(180deg,#FFF9F6,#FFFFFF 58%);
-    border:1.5px solid rgba(232,118,106,.26);border-radius:var(--r-l);
+    border:1.5px solid rgba(var(--coral-rgb),.26);border-radius:var(--r-l);
     padding:16px 16px 13px;box-shadow:var(--shadow);max-width:560px;
   }
   .ana__head{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:800;color:var(--coral-d)}
@@ -175,7 +230,7 @@
   }
   .spin{
     width:15px;height:15px;border-radius:50%;flex:none;
-    border:2px solid rgba(232,118,106,.28);border-top-color:var(--coral);
+    border:2px solid rgba(var(--coral-rgb),.28);border-top-color:var(--coral);
     animation:sp .8s linear infinite;
   }
   @keyframes sp{to{transform:rotate(360deg)}}
@@ -210,7 +265,7 @@
 
   .bundle{
     width:100%;margin:0 0 9px;border:0;border-radius:16px;padding:13px;cursor:pointer;
-    background:linear-gradient(135deg,#EE8779,var(--coral-d));color:#fff;
+    background:linear-gradient(135deg,var(--coral),var(--coral-d));color:#fff;
     font-size:14.5px;font-weight:800;box-shadow:0 10px 22px rgba(211,95,83,.24);
     display:flex;align-items:center;justify-content:center;gap:7px;
   }
@@ -219,7 +274,7 @@
     display:flex;gap:8px;align-items:flex-end;background:#fff;border:1.5px solid var(--line);
     border-radius:20px;padding:7px 7px 7px 15px;box-shadow:var(--shadow);
   }
-  .inputrow:focus-within{border-color:var(--coral);box-shadow:0 0 0 4px rgba(232,118,106,.12),var(--shadow)}
+  .inputrow:focus-within{border-color:var(--coral);box-shadow:0 0 0 4px rgba(var(--coral-rgb),.12),var(--shadow)}
   #inp{
     flex:1;border:0;outline:none;resize:none;background:transparent;color:var(--ink);
     font-family:inherit;font-size:15px;line-height:1.5;max-height:104px;padding:8px 0;min-height:20px;
@@ -227,7 +282,7 @@
   #inp::placeholder{color:var(--ink-3)}
   .send{
     width:42px;height:42px;flex:none;border:0;border-radius:15px;cursor:pointer;
-    background:linear-gradient(135deg,#EE8779,var(--coral-d));color:#fff;font-size:17px;
+    background:linear-gradient(135deg,var(--coral),var(--coral-d));color:#fff;font-size:17px;
     display:grid;place-items:center;box-shadow:0 6px 14px rgba(211,95,83,.3);
     transition:transform .12s,opacity .15s;
   }
@@ -262,13 +317,13 @@
   .op__ai{margin:11px 0 0;padding:11px 13px;border-radius:14px;background:#FFFDFA;border:1px dashed var(--line);font-size:13.2px;color:var(--ink-2);line-height:1.6}
 
   .card--primary{
-    border:1.5px solid rgba(232,118,106,.3);
+    border:1.5px solid rgba(var(--coral-rgb),.3);
     background:linear-gradient(180deg,#FFF9F6 0%,#FFFFFF 46%);
     position:relative;overflow:hidden;
   }
   .card--primary::after{
     content:'';position:absolute;right:-44px;top:-44px;width:150px;height:150px;border-radius:50%;
-    background:radial-gradient(circle,rgba(232,118,106,.14),transparent 68%);
+    background:radial-gradient(circle,rgba(var(--coral-rgb),.14),transparent 68%);
   }
   .badge-1{
     display:inline-flex;align-items:center;gap:6px;background:var(--coral);color:#fff;
@@ -324,7 +379,7 @@
     transition:transform .12s,box-shadow .15s,background .15s,color .15s;
   }
   .btn:active{transform:scale(.985)}
-  .btn--primary{background:linear-gradient(135deg,#EE8779,var(--coral-d));color:#fff;box-shadow:0 12px 24px rgba(211,95,83,.26);flex:1 1 220px}
+  .btn--primary{background:linear-gradient(135deg,var(--coral),var(--coral-d));color:#fff;box-shadow:0 12px 24px rgba(211,95,83,.26);flex:1 1 220px}
   .btn--ghost{background:#fff;border-color:var(--line);color:var(--ink-2);box-shadow:var(--shadow-s);flex:none}
   .legal{margin:16px 2px 0;font-size:11.4px;line-height:1.65;color:var(--ink-3)}
 
@@ -356,6 +411,11 @@
   .modal--pkg .modal__panel{width:min(1040px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:20px 18px 16px;margin:auto}
   .pkg-kicker{margin:0 0 3px;font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--mint-d)}
   .pkg-lead{margin:4px 0 14px;font-size:13px;color:var(--ink-2);line-height:1.6;word-break:keep-all}
+  .menu-list{display:flex;gap:8px;overflow-x:auto;flex:none;padding:6px 2px}
+  .menu-list button{flex:none;white-space:nowrap}
+  #menuList{width:100%;max-width:1020px;margin:0 auto;padding:4px 16px 8px}
+  #menuTabs{flex-wrap:wrap}
+  #menuTabs button,.pkg-card__t,#pkgTitle{overflow-wrap:anywhere;white-space:normal;max-width:100%}
   .pkg-grid{display:grid;gap:12px;grid-template-columns:1fr}
   @media (min-width:700px){.pkg-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
   .pkg-card{
@@ -365,10 +425,10 @@
   }
   .pkg-card:hover{border-color:#E3C9BC}
   .pkg-card:active{transform:scale(.99)}
-  .pkg-card:focus-visible{outline:3px solid rgba(232,118,106,.42);outline-offset:2px}
+  .pkg-card:focus-visible{outline:3px solid rgba(var(--coral-rgb),.42);outline-offset:2px}
   .pkg-card[aria-checked="true"]{
     border-color:var(--coral);background:linear-gradient(180deg,#FFF7F4,#FFFFFF 62%);
-    box-shadow:0 12px 26px rgba(232,118,106,.18);
+    box-shadow:0 12px 26px rgba(var(--coral-rgb),.18);
   }
   .pkg-card__head{padding:14px 15px 10px;display:flex;flex-direction:column;gap:6px}
   .pkg-card__top{display:flex;align-items:center;gap:8px}
@@ -428,7 +488,7 @@
     border:1px solid var(--line);background:#fff;color:var(--ink-2);box-shadow:var(--shadow-s);white-space:nowrap;
   }
   .pkg-bar__btn:active{transform:scale(.96)}
-  .pkg-bar__btn--clear{color:var(--coral-d);border-color:rgba(232,118,106,.4);background:var(--coral-1)}
+  .pkg-bar__btn--clear{color:var(--coral-d);border-color:rgba(var(--coral-rgb),.4);background:var(--coral-1)}
   .pkg-safe{
     display:flex;gap:9px;margin-top:12px;padding:12px 13px;border-radius:14px;
     background:var(--amber-1);color:#7A5312;font-size:12.8px;line-height:1.6;word-break:keep-all;
@@ -530,7 +590,7 @@
   .consent__form .field{display:block;margin:6px 0 0}
   .field__k{display:block;font-size:12.2px;font-weight:800;color:var(--ink-2);margin-bottom:6px}
   .consent__form input[type="text"]{width:100%;font-family:inherit;font-size:14.5px;color:var(--ink);background:#FFFDFB;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px}
-  .consent__form input[type="text"]:focus{outline:none;border-color:var(--coral);box-shadow:0 0 0 4px rgba(232,118,106,.13)}
+  .consent__form input[type="text"]:focus{outline:none;border-color:var(--coral);box-shadow:0 0 0 4px rgba(var(--coral-rgb),.13)}
   .consent__h{margin:0 0 9px;font-size:15px;font-weight:800}
   .check-row{margin:0 0 8px}
   .check-row label{display:flex;gap:8px;align-items:flex-start;cursor:pointer;font-size:13.2px;font-weight:700;line-height:1.5;color:var(--ink)}
@@ -538,12 +598,12 @@
   .consent__hint{margin:5px 0 10px;font-size:11.4px;color:var(--ink-3);line-height:1.5}
   .consent__sigwrap{margin:4px 0 0}
   .consent__sighead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
-  .sigpad{position:relative;border:1.5px dashed rgba(232,118,106,.55);border-radius:14px;background:#FFFDFB;overflow:hidden}
+  .sigpad{position:relative;border:1.5px dashed rgba(var(--coral-rgb),.55);border-radius:14px;background:#FFFDFB;overflow:hidden}
   .sigpad canvas{display:block;width:100%;height:150px;touch-action:none;cursor:crosshair}
   .sigpad__hint{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:13px;font-weight:700;color:var(--ink-3)}
   .consent__acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
   .consent__acts .btn{font-size:13px;padding:12px 13px;border-radius:14px;flex:1 1 auto}
-  .consent__acts .btn--print{background:var(--coral-1);border-color:rgba(232,118,106,.5);color:var(--coral-d)}
+  .consent__acts .btn--print{background:var(--coral-1);border-color:rgba(var(--coral-rgb),.5);color:var(--coral-d)}
   @media (max-width:560px){
     .modal--consent{padding:6px}
     .modal--consent .modal__panel{padding:14px 12px 12px;border-radius:20px}
@@ -551,9 +611,20 @@
     .sigpad canvas{height:150px}
     .consent__acts .btn{flex:1 1 100%}
   }
+
+  @media (min-width:700px){.pkg-grid:has(> .pkg-card:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .pkg-image{width:100%;height:auto;max-height:38vh;flex:none;display:block;object-fit:contain;background:var(--bg)}
+  #idle22{position:fixed;inset:0;z-index:300;background:#10201f;border:0;padding:0;width:100%;height:100%;cursor:pointer}
+  #slide22{width:100%;height:100%;object-fit:contain;display:block}
+  #slideLabel,#warning22{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border:0;border-radius:28px;padding:14px 24px;font-size:16px;font-weight:700;color:white;background:rgba(31,44,43,.89);width:max-content;max-width:94vw;z-index:301;box-shadow:var(--shadow)}
+  #warning22{cursor:pointer}
+  @media print{#warning22,#idle22{display:none!important}}
 </style>
 </head>
 <body>
+<button id="idle22" type="button" hidden><img id="slide22" alt=""><span id="slideLabel"></span></button>
+<button id="warning22" type="button" role="alert" hidden></button>
+<div hidden id="loadingClinic" style="max-width:520px;margin:18vh auto;padding:28px;text-align:center">병원 설정을 불러오고 있습니다…</div>
 <div class="shell">
 
   <header class="topbar">
@@ -578,6 +649,7 @@
     </div>
   </header>
 
+  <div class="menu-list" id="menuList" hidden></div>
   <div class="rail">
     <div class="rail__track"><span class="rail__fill" id="railFill"></span></div>
     <ol class="rail__steps" id="railSteps">
@@ -645,6 +717,7 @@
       </div>
       <button class="x-btn" id="pkgClose" type="button" aria-label="닫기">✕</button>
     </div>
+    <div class="menu-list" id="menuTabs" hidden></div>
     <p class="pkg-lead" id="pkgLead">받고 싶은 패키지를 눌러 선택해 보세요. 회차 안에 원하는 항목을 골라 받는 구성이에요.</p>
     <div class="pkg-grid" id="pkgGrid" role="radiogroup" aria-label="선택별 패키지"></div>
     <div class="pkg-bar" id="pkgBar"></div>
@@ -688,6 +761,7 @@
 <!-- ================= shared modules ================= -->
 <script src="./config.js"></script>
 <script src="./core.js"></script>
+<script src="./photos.js"></script>
 <script src="./qrcode-mini.js"></script>
 <script src="./i18n.js"></script>
 <script src="./consent-doc.js"></script>
@@ -736,6 +810,7 @@
     s = String(s == null ? '' : s).trim().toLowerCase();
     return /^[a-z0-9][a-z0-9_-]{0,31}$/.test(s) ? s : 'default';
   }
+  if(window.invalidClinic24)return;
   var CLINIC = normClinic(QS.get('clinic'));
   /* 기본(default)은 기존 키(ivc.data 등) 그대로, 다른 병원은 ivc.data.<clinic> 처럼 분리 */
   function lsKey(base){ return CLINIC === 'default' ? base : base + '.' + CLINIC; }
@@ -755,7 +830,7 @@
     var clinic = LS.get(lsKey('ivc.clinic'));
     base.clinic = (clinic && clinic.trim()) ? clinic : DEFAULT_CLINIC;
     base.showPrice = LS.get(lsKey('ivc.showPrice')) === '1';
-    base.key = LS.get('ivc.geminiKey') || '';
+    base.key = LS.get(lsKey('ivc.geminiKey')) || '';
     return base;
   }
 
@@ -807,6 +882,63 @@
 
   /* ---------------- 패키지 메뉴판 ---------------- */
   var PACKAGES = clone(CORE.PACKAGES);
+  var defaultMenus = [{id:'main',name:'맞춤 수액 프로그램'}];
+  var menus = defaultMenus, activeMenu = 'main';
+  var display22={idle:180,interval:8,slides:[]};
+  function validPhoto(src){return Photos.valid(src);}
+  function day22(){return new Date(Date.now()+32400000).toISOString().slice(0,10);}
+  function available(x){
+    var today=day22();
+    return !x.hidden && (!x.start||x.start<=today) && (!x.end||x.end>=today);
+  }
+  function translated(o,key){
+    return LANG==='ko'?'':String(o[LANG+key]||'').trim();
+  }
+  function packageText(p){
+    var base=I18N.pkg(LANG,p);
+    return {name:translated(p,'Name')||base.name,desc:translated(p,'Desc')||base.desc,legend:base.legend};
+  }
+  function menuName(m){
+    if(translated(m,'Name'))return translated(m,'Name');
+    return m.id==='main' && m.name===defaultMenus[0].name ? T('pkgBtn') : m.name;
+  }
+  function visibleMenus(){
+    return menus.filter(function(m){return available(m) && PACKAGES.some(function(g){return available(g) && (g.menuId || 'main')===m.id;});});
+  }
+  function packageNumber(g){
+    return String(PACKAGES.indexOf(g)+1).padStart(2,'0');
+  }
+  function menuButtons(list,tabs){
+    return list.map(function(m,i){
+      var on=m.id===activeMenu;
+      return '<button type="button" class="ghost-btn'+(!tabs || on?' ghost-btn--pkg':'')+'" data-menu="'+i+'"'+
+        (tabs?' aria-pressed="'+on+'"':'')+'>'+esc(menuName(m))+'</button>';
+    }).join('');
+  }
+  function refreshMenus(){
+    var list=visibleMenus(), row=$('#menuList');
+    if(pkgSel){
+      var g=pkgById(pkgSel.no);
+      if(!g || !available(g) || !list.some(function(m){return m.id===(g.menuId||'main');})){
+        pkgSel=null;
+        if(st.plan){
+          var wasOpen=!consentModal.hidden;
+          resetConsentForm();
+          if(wasOpen)openConsent();
+        }
+      }
+    }
+    var standard=list.length===1 && !translated(list[0],'Name') && list[0].id==='main' && list[0].name===defaultMenus[0].name;
+    $('#openPackages').hidden=!standard;
+    row.hidden=standard || !list.length;
+    row.innerHTML=row.hidden?'':menuButtons(list,false);
+    if (!list.length) $('#packagesModal').hidden=true;
+  }
+  function resultMenu(){
+    var list=visibleMenus();
+    if (!list.length) return '';
+    return '<button class="btn btn--ghost" type="button" id="openPackagesResult"><span aria-hidden="true">📋</span> '+esc(list.length===1?menuName(list[0]):T('pkgKicker'))+'</button>';
+  }
 
   var DEFAULT_DATA = clone({ clinic: DEFAULT_CLINIC, showPrice: false, products: CORE.PRODUCTS, courses: CORE.COURSES, packages: PACKAGES });
 
@@ -819,8 +951,23 @@
   }
 
   function applyData(d){
+    display22=Object.assign({idle:180,interval:8,slides:[]},d.display||{});
+    if(!Array.isArray(display22.slides))display22.slides=[];
+    if(resting)wake22();
     CORE.setData(clone(d));
+    CORE.applyTheme(d);
+    var shell = $('.shell');
+    var photo = d.mainBackground || '';
+    Photos.logo(d);
+    Photos.bind(shell,photo,true);
+    if (pkgSel && JSON.stringify(PACKAGES) !== JSON.stringify(d.packages)){
+      pkgSel = null;
+      if(st.plan){var reopen=!consentModal.hidden;resetConsentForm();}
+    }
     PACKAGES = clone(d.packages);
+    menus = Array.isArray(d.menus) ? d.menus : defaultMenus;
+    refreshMenus();
+    if(reopen)openConsent();
   }
 
   (function loadData(){
@@ -853,10 +1000,17 @@
     var bar = $('#pkgBar');
     if (!grid || !bar) return;
 
-    grid.innerHTML = PACKAGES.map(function (p){
+    var list=visibleMenus();
+    if (!list.length) return;
+    var current=list.find(function(m){return m.id===activeMenu;}) || list[0];
+    activeMenu=current.id;
+    $('#pkgTitle').textContent=menuName(current);
+    $('#menuTabs').hidden=list.length<2;
+    $('#menuTabs').innerHTML=list.length>1?menuButtons(list,true):'';
+    grid.innerHTML = PACKAGES.filter(function(g){return available(g) && (g.menuId || 'main')===activeMenu;}).map(function (p){
       var checked = !!(pkgSel && pkgSel.no === p.no);
       var onPlan = checked ? pkgSel.plan : -1;
-      var pi = I18N.pkg(LANG, p);
+      var pi = packageText(p);
       var items = p.items.map(function (id){
         var x = CORE.PRODUCTS.filter(function (q){ return q.id === id; })[0];
         return x ? '<li class="pkg-item">' + esc(I18N.product(LANG, x.name)) + '</li>' : '';
@@ -868,8 +1022,9 @@
         '</div>';
       }).join('');
       return '<div class="pkg-card" role="radio" tabindex="0" aria-checked="' + (checked ? 'true' : 'false') + '" data-no="' + esc(p.no) + '">' +
+        (validPhoto(p.photo)?'<img class="pkg-image" alt="" data-original="'+p.photo+'">':'') +
         '<div class="pkg-card__head">' +
-          '<div class="pkg-card__top"><span class="pkg-no">' + esc(p.no) + '</span><span class="pkg-check">' + esc(T('pkgChecked')) + '</span></div>' +
+          '<div class="pkg-card__top"><span class="pkg-no">' + packageNumber(p) + '</span><span class="pkg-check">' + esc(T('pkgChecked')) + '</span></div>' +
           '<h3 class="pkg-card__t">' + esc(pi.name) + '</h3>' +
           '<p class="pkg-card__d">' + esc(pi.desc) + '</p>' +
         '</div>' +
@@ -879,12 +1034,13 @@
       '</div>';
     }).join('');
 
+    Photos.images(grid);
     var pick = pkgSel ? pkgById(pkgSel.no) : null;
     var barHtml = '';
     if (pick){
       var pl = pick.plans[pkgSel.plan] || pick.plans[0];
-      var ppi = I18N.pkg(LANG, pick);
-      barHtml += '<span class="pkg-bar__pick"><b>' + esc(T('pkgSelectedVal', { no: pick.no, name: ppi.name })) + '</b> · ' + esc(I18N.label(LANG, pl.label)) +
+      var ppi = packageText(pick);
+      barHtml += '<span class="pkg-bar__pick"><b>' + esc(T('pkgSelectedVal', { no: packageNumber(pick), name: ppi.name })) + '</b> · ' + esc(I18N.label(LANG, pl.label)) +
         (cfg.showPrice ? ' · ' + esc(I18N.price(LANG, pl.price)) : '') + '</span>' +
         '<span class="pkg-bar__act">' +
           '<button class="pkg-bar__btn pkg-bar__btn--clear" id="pkgClear" type="button">' + esc(T('pkgClear')) + '</button>' +
@@ -899,7 +1055,7 @@
 
   function pickPackage(no, planIdx){
     var p = pkgById(no);
-    if (!p) return;
+    if (!p || !available(p) || !visibleMenus().some(function(m){return m.id===(p.menuId||'main');}))return;
     var i = (planIdx >= 0 && planIdx < p.plans.length) ? planIdx : 0;
     pkgSel = { no: p.no, plan: i };
     renderPackages();
@@ -908,7 +1064,23 @@
   var pkgModal = $('#packagesModal');
   var pkgReturnFocus = null;
 
-  function openPackages(){
+  var packageBeforeOpen;
+  $('#menuList').addEventListener('click',function(e){
+    var btn=e.target.closest('[data-menu]');
+    if (!btn) return;
+    pkgReturnFocus=btn;
+    openPackages(visibleMenus()[Number(btn.dataset.menu)]);
+  });
+  $('#menuTabs').addEventListener('click',function(e){
+    var btn=e.target.closest('[data-menu]');
+    if (!btn) return;
+    activeMenu=visibleMenus()[Number(btn.dataset.menu)].id;
+    renderPackages();
+  });
+  function openPackages(menu){
+    var selected=pkgSel && pkgById(pkgSel.no);
+    activeMenu=menu ? menu.id : (selected && selected.menuId || 'main');
+    packageBeforeOpen = JSON.stringify(pkgSel);
     renderPackages();
     pkgModal.hidden = false;
     try { $('#pkgClose').focus({ preventScroll: true }); } catch (e) {}
@@ -916,6 +1088,11 @@
   function closePackages(){
     if (!pkgModal || pkgModal.hidden) return;
     pkgModal.hidden = true;
+    if (st.plan && !resultView.hidden && packageBeforeOpen !== JSON.stringify(pkgSel)){
+      resetConsentForm();
+      openConsent();
+      return;
+    }
     if (pkgReturnFocus && pkgReturnFocus.focus){
       try { pkgReturnFocus.focus({ preventScroll: true }); } catch (e) {}
     }
@@ -1002,6 +1179,7 @@
 
   /* ---------------- rail ---------------- */
   function setRail(step){
+    $('.shell').classList.toggle('on-main', step <= 1);
     var fills = { 0:6, 1:14, 2:42, 3:68, 4:92, 5:100, 6:100 };
     $('#railFill').style.width = (fills[step] || 6) + '%';
     $$('#railSteps li').forEach(function (li){
@@ -1525,7 +1703,7 @@
         '<button class="btn btn--ghost btn--print" type="button" id="printReceipt">' + PRINT_ICO + esc(T('btnPrint')) + '</button>' +
         '<button class="btn btn--ghost btn--print" type="button" id="saveNemonic">' + NEMO_ICO + esc(T('btnNemo')) + '</button>' +
         '<button class="btn btn--ghost btn--consent" type="button" id="openConsent">' + esc(T('btnConsent')) + '</button>' +
-        '<button class="btn btn--ghost" type="button" id="openPackagesResult"><span aria-hidden="true">📋</span> ' + esc(T('btnPkg')) + '</button>' +
+        resultMenu() +
         '<button class="btn btn--ghost" type="button" id="seeChat">' + esc(T('btnSeeChat')) + '</button>' +
         '<button class="btn btn--ghost" type="button" id="copySummary">' + esc(T('btnCopySummary')) + '</button>' +
       '</div>' +
@@ -1546,6 +1724,9 @@
     setRail(6);
     paintResult();
     try { resultView.scrollTop = 0; } catch (e) {}
+
+    if (!pkgModal.hidden) closePackages();
+    openConsent();
 
     /* 익명 통계 1건 — 개인정보·성명·서명은 절대 포함하지 않는다 */
     if (!st.statLogged){
@@ -1973,9 +2154,9 @@
     var pname = '';
     var amount = '';
     if (pkg){
-      var pi = I18N.pkg(LANG, pkg);
+      var pi = packageText(pkg);
       var pl = pkg.plans[pkgSel.plan] || pkg.plans[0];
-      pname = pkg.no + ' ' + pi.name + ' · ' + I18N.label(LANG, pl.label);
+      pname = packageNumber(pkg) + ' ' + pi.name + ' · ' + I18N.label(LANG, pl.label);
       if (cfg.showPrice){
         amount = I18N.price(LANG, pl.price || '');
         var cp = I18N.price(LANG, p.price || '');
@@ -2131,6 +2312,10 @@
     if (!st.plan) return;
     renderConsentStatic();
     consentModal.hidden = false;
+    updateConsentPreview();
+    $('#consentDoc').scrollTop = 0;
+    $('#consentModal .modal__panel').scrollTop = 0;
+    $('#consentClose').focus({preventScroll:true});
     setTimeout(function (){
       sizeSigPad();
       if (sigHasInk && consentState.sigDataUrl){
@@ -2385,6 +2570,7 @@
       $('#pkgGrid').setAttribute('aria-label', T('pkgAria'));
     }
 
+    refreshMenus();
     if (st.stage >= 1 && st.stage <= 4 && !st.busy) redrawChipsForStage();
     inp.placeholder = placeholderFor(st.stage);
     updateBundle();
@@ -2446,7 +2632,7 @@
     st.busy = false;
     inp.disabled = false;
     sendBtn.disabled = false;
-    inp.focus();
+    if(!resting)inp.focus();
   }
 
   function nextPatient(){
@@ -2567,7 +2753,6 @@
       : ((LS.get(lsKey('ivc.clinic')) && LS.get(lsKey('ivc.clinic')).trim()) ? LS.get(lsKey('ivc.clinic')) : DEFAULT_CLINIC);
     cfg.showPrice = (d.showPrice !== undefined) ? !!d.showPrice : (LS.get(lsKey('ivc.showPrice')) === '1');
     applyData(clone(d));
-    pkgSel = null;
     LS.set(lsKey('ivc.data'), JSON.stringify(d));
     LS.set(lsKey('ivc.clinic'), cfg.clinic);
     LS.set(lsKey('ivc.showPrice'), cfg.showPrice ? '1' : '0');
@@ -2586,10 +2771,11 @@
     fetch(reqUrl, { method: 'GET', cache: 'no-store' }).then(function (r){
       return r.ok ? r.json() : null;
     }).then(function (j){
-      if (!j || !j.ok || j.data == null) return;
+      if (!j || !j.ok || j.data == null || j.clinic!==CLINIC){clinicError24();return;}
       var d = j.data;
       if (typeof d === 'string'){ try { d = JSON.parse(d); } catch (e) { return; } }
       if (!validData(d)) return;
+      clinicReady24();
       var remoteVer = Number(j.version) || 0;
       var localVer = Number(LS.get(lsKey('ivc.version'))) || 0;
       var prev = LS.get(lsKey('ivc.data')) || '';
@@ -2600,7 +2786,7 @@
         LS.set(lsKey('ivc.version'), String(remoteVer));
         if (j.updatedAt) LS.set(lsKey('ivc.updatedAt'), String(j.updatedAt));
       }
-    }).catch(function () {});
+    }).catch(clinicError24);
   }
 
   /* 같은 기기의 관리자 페이지(다른 탭)에서 저장하면 환자 화면도 바로 갱신 */
@@ -2615,7 +2801,6 @@
       applyData(clone(saved));
       if (saved.clinic !== undefined) cfg.clinic = (saved.clinic && String(saved.clinic).trim()) ? String(saved.clinic) : DEFAULT_CLINIC;
       if (saved.showPrice !== undefined) cfg.showPrice = !!saved.showPrice;
-      pkgSel = null;
     }
     refreshAfterDataChange();
   });
@@ -2626,17 +2811,92 @@
     if (e.key === 'Escape' && consentModal && !consentModal.hidden) closeConsent();
   });
 
-  /* ---------------- PWA ---------------- */
-  if ('serviceWorker' in navigator && location.protocol === 'https:'){
-    window.addEventListener('load', function (){
-      navigator.serviceWorker.register('sw.js').catch(function () {});
-    });
+  var idlePanel=$('#idle22'),lastUse=Date.now(),slideAt=0,slideNo=0,resting=false;
+  var warning=$('#warning22'),daySeen=day22();
+  function idleText(){
+    return ({ko:['화면을 터치해 상담을 시작하세요','초 후 상담이 초기화됩니다. 터치하여 계속하세요.'],
+      en:['Tap to start',' seconds until reset. Tap to continue.'],
+      ja:['タップして相談を開始','秒後にリセットします。タップして続けてください。'],
+      zh:['轻触开始咨询','秒后将重置。轻触继续。']})[LANG];
   }
+  function resetPrivate(){
+    document.activeElement.blur();
+    pkgModal.hidden=true;sumModal.hidden=true;consentModal.hidden=true;
+    $('#sumText').value='';inp.value='';$('#consentDoc').textContent='';
+    $('#pkgGrid').textContent='';$('#pkgBar').textContent='';
+    $('#toast').hidden=true;pkgReturnFocus=null;
+    nextPatient();
+  }
+  function showSlide(){
+    var pictures=(display22.slides||[]).filter(validPhoto);
+    if(!pictures.length){wake22();return;}
+    Photos.bind($('#slide22'),pictures[slideNo%pictures.length]);
+    var upcoming=pictures[(slideNo+1)%pictures.length];
+    if(Photos.remote(upcoming))Photos.read(upcoming).catch(function(){});
+    $('#slideLabel').textContent=idleText()[0];
+    idlePanel.hidden=false;
+    $('.shell').inert=true;
+    idlePanel.focus({preventScroll:true});
+    slideAt=Date.now();
+  }
+  function wake22(){
+    lastUse=Date.now();resting=false;
+    warning.hidden=true;idlePanel.hidden=true;$('.shell').inert=false;
+  }
+  function idleTick(){
+    var today=day22();
+    if(today!==daySeen){
+      daySeen=today;
+      refreshMenus();
+      if(!pkgModal.hidden)renderPackages();
+      if(st.plan)paintResult();
+    }
+    var limit=Number(display22.idle);
+    if(!limit){if(resting||!warning.hidden)wake22();return;}
+    if(resting){
+      if(Date.now()-slideAt>=1000*Number(display22.interval||8)){slideNo++;showSlide();}
+      return;
+    }
+    var left=Math.ceil(limit-(Date.now()-lastUse)/1000);
+    if(left<=0){
+      warning.hidden=true;
+      var ads=Array.isArray(display22.slides)&&display22.slides.some(validPhoto);
+      if(ads||st.stage!==1||inp.value||st.selConds.length||pkgSel||!pkgModal.hidden||!consentModal.hidden||!sumModal.hidden)resetPrivate();
+      lastUse=Date.now();
+      if(ads){resting=true;slideNo=0;showSlide();}
+    } else if(left<=10 && (st.plan||st.stage>1||inp.value||st.selConds.length||pkgSel||!pkgModal.hidden)){
+      warning.textContent=String(left)+idleText()[1];warning.hidden=false;
+    }
+  }
+  ['pointerdown','keydown','input','wheel','touchstart','pointermove','scroll'].forEach(function(type){
+    document.addEventListener(type,function(e){
+      if(resting || (type==='pointermove'&&!e.buttons) || type==='scroll' && !e.isTrusted)return;
+      if(type==='scroll' && st.busy)return;
+      if(display22.idle && Date.now()-lastUse>=display22.idle*1000){idleTick();return;}
+      lastUse=Date.now();warning.hidden=true;
+    },true);
+  });
+  idlePanel.onclick=wake22;
+  warning.onclick=wake22;
+  document.addEventListener('visibilitychange',idleTick);
+  window.addEventListener('pageshow',idleTick);
+  setInterval(idleTick,500);
 
+  function clinicReady24(){
+    window.rememberLaunch24();
+    $('#loadingClinic').hidden=true;$('.shell').hidden=false;
+  }
+  function clinicError24(){
+    if(!$('#loadingClinic').hidden)$('#loadingClinic').textContent='병원 설정을 찾을 수 없습니다. 네트워크와 전용 주소를 확인하고 새로고침해 주세요.';
+  }
   /* ---------------- init ---------------- */
   $('#clinicLabel').textContent = cfg.clinic;
   applyLang();
   setRail(0);
+  if(CLINIC!=='default' && !LS.get(lsKey('ivc.data'))){
+    $('#loadingClinic').hidden=false;$('.shell').hidden=true;
+    setTimeout(clinicError24,15000);
+  }else clinicReady24();
   boot();
   pullRemoteConfig();
 })();

@@ -1,5 +1,5 @@
-/* 수액 AI 사전 상담 — Service Worker (offline-first app shell, v18) */
-var CACHE = 'iv-care-v18';
+/* 수액 AI 사전 상담 — Service Worker (offline-first app shell, v24) */
+var CACHE = 'iv-care-v24';
 var ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ var ASSETS = [
   './care.html',
   './config.js',
   './core.js',
+  './photos.js',
   './i18n.js',
   './qrcode-mini.js',
   './consent-doc.js',
@@ -33,7 +34,7 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (k) {
-        if (k !== CACHE) return caches.delete(k);
+        if (k.indexOf('iv-care-')===0 && k !== CACHE) return caches.delete(k);
         return null;
       }));
     }).then(function () {
@@ -50,6 +51,18 @@ self.addEventListener('fetch', function (e) {
   /* 외부 도메인(script.google.com 등 Apps Script 동기화, Gemini API)은 캐시하지 않고 네트워크로 통과 */
   if (url.origin !== self.location.origin) return;
 
+  if(url.pathname===new URL('manifest.json',self.registration.scope).pathname && url.searchParams.has('clinic')){
+    var id=url.searchParams.get('clinic');
+    if(!/^[a-z0-9][a-z0-9_-]{0,31}$/.test(id)||id==='all'){e.respondWith(new Response('',{status:400}));return;}
+    e.respondWith(caches.open(CACHE).then(function(cache){return cache.match('./manifest.json');}).then(function(res){
+      return res ? res.json() : fetch('./manifest.json').then(function(r){return r.json();});
+    }).then(function(m){
+      m.id=m.start_url='./?clinic='+id;
+      if(id!=='default')m.name=m.short_name='수액상담 · '+id;
+      return new Response(JSON.stringify(m),{headers:{'Content-Type':'application/manifest+json','Cache-Control':'no-store'}});
+    }));
+    return;
+  }
   if (req.mode === 'navigate') {
     var key = url.origin + url.pathname;
     e.respondWith(
