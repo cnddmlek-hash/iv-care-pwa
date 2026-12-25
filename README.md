@@ -10,11 +10,22 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
 
 - 환자 화면: **https://cnddmlek-hash.github.io/iv-care-pwa/**
 - 병원별 주소: **`…/iv-care-pwa/?clinic=<병원ID>`** (예: `?clinic=house`) — 병원마다 설정·메뉴·가격·병원명이 완전히 분리됩니다.
-- 수액 후 주의사항(QR 목적지): **`…/iv-care-pwa/care.html?lang=ko&c=<병원명>`** (KO / JA / ZH)
+- 수액 후 주의사항(QR 목적지): **`…/iv-care-pwa/care.html?lang=ko&c=<병원명>`** (KO / EN / JA / ZH)
 - 관리자 화면: **https://cnddmlek-hash.github.io/iv-care-pwa/admin.html**
 - 태블릿 **홈 화면에 추가**하면 주소창 없는 전체 화면 앱으로 실행됩니다.
   - iPad(Safari): 공유 → 홈 화면에 추가
   - Android(Chrome): ⋮ → 앱 설치 / 홈 화면에 추가
+
+## v16 — English (EN) 추가 (KO · EN · JA · ZH 4개 국어)
+
+| 항목 | 내용 |
+| --- | --- |
+| 언어 토글 | 상단 `KO · EN · JA · ZH` (index.html · care.html), `?lang=en` 쿼리 부팅 지원 |
+| `i18n.js` EN 사전 | 부팅 인사·문진 질문/선택지·기간·생활·금기 안내·분석 연출·추천 결과·패키지 메뉴판(01/02/03)·80mm 접수표·네모닉·요약·동의서 UI·care.html 주의사항 4카드 + 즉시 호출 안내 100% (ko 키 152개 UI + 데이터 전부) |
+| EN 비급여 동의서 | `Self-Pay IV Therapy Consent Form` — 문서 문구 전체 영문, PNG 파일명 `YYYY-MM-DD_Consent.png`, A4 PNG 영문 줄바꿈·행 간격 보정 |
+| care.html EN | `care.html?lang=en` · 접수표/네모닉 QR `care.html?lang=en&c=<병원명>` |
+| 관리자 통계 | `📊 상담 통계` 언어별 비율에 `English (EN)` 라벨 · 보관함 EN 동의서 라벨 |
+| 검증 | 금지어(한·영·일·중) 0건 · 키 누락 0건 · 모바일 360px 토글 한 줄·가로 넘침 0px · 콘솔 에러 0건 (`tools/verify-v16.py`) · `sw.js` 캐시 `iv-care-v16` |
 
 ## v15 — 추가된 기능 5종
 
@@ -22,7 +33,7 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
 | --- | --- |
 | 1. 병원별 멀티 모드 | `?clinic=<slug>`(미지정 시 `default`). localStorage 키 `ivc.data.<clinic>`(default 는 기존 `ivc.data` 그대로). 관리자 상단에서 병원 선택 / 새 병원 추가 → 같은 시트·같은 Apps Script URL 로 여러 거래처 운영 |
 | 2. 익명 상담 통계 | 결과 화면 도달 시 **개인정보 0건**의 무기명 이벤트만 `POST logStat` → 시트 `통계` 탭. 관리자 `📊 상담 통계` — 총 상담·금기 안내·증상 TOP·코스 TOP·패키지 TOP·언어별 비율·금기 항목 (CSS 바 차트) |
-| 3. 주의사항 QR + care.html | 80mm 접수표 인쇄 영역과 네모닉 640×640 PNG 하단에 **오프라인 QR**(`qrcode-mini.js`, 외부 CDN 없음) 자동 삽입 → `care.html?lang=<lang>&c=<병원명>` (수분 섭취·주사 부위·이상 증상·일상 복귀, KO/JA/ZH) |
+| 3. 주의사항 QR + care.html | 80mm 접수표 인쇄 영역과 네모닉 640×640 PNG 하단에 **오프라인 QR**(`qrcode-mini.js`, 외부 CDN 없음) 자동 삽입 → `care.html?lang=<lang>&c=<병원명>` (수분 섭취·주사 부위·이상 증상·일상 복귀, KO/JA/ZH → v16에서 EN 추가) |
 | 4. 다국어 KO / JA / ZH | 상단 `KO · JA · ZH` 토글. 문진 질문·선택지·금기 안내·결과·패키지 메뉴판·접수표·네모닉·동의서·care.html 전부 3개 국어(오프라인 로컬 사전 `i18n.js`). 관리자가 직접 바꾼 코스·제품명은 입력값 그대로 노출 |
 | 5. 비급여 수액 시술 동의서 | 결과 화면 `✍️ 비급여 동의서 작성` → 미리보기 + 필수 동의 체크 2개 + 환자 성명 + **터치/마우스 서명 패드** + `원내 보관용 인쇄 (A4/80mm)` · `태블릿 보관함에 저장` · `이미지로 저장 (PNG)` |
 
@@ -44,7 +55,7 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
 5. **AI 정리** — 증상 패턴 → 금기 성분 필터링 → 코스 도출 (3단계 연출)
 6. **결과** — 1순위 코스, 함께 볼 코스, 주의 사항, **접수처·원장님 확인용 요약**, 동의서 작성
 
-> 다국어(JA/ZH) 화면에서는 선택지 칩으로 답하면 됩니다. 자유 문장 해석은 한국어 문장 기준입니다.
+> 다국어(EN/JA/ZH) 화면에서는 선택지 칩으로 답하면 됩니다. 자유 문장 해석은 한국어 문장 기준입니다.
 
 ## 🖨️ 접수표 출력 (80mm 감열지)
 
@@ -136,18 +147,19 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
 | --- | --- |
 | `index.html` | 환자용 화면 (문진·결과·접수표·메뉴판·다국어·동의서·보관함 저장) |
 | `admin.html` | 관리자용 — 로그인, 병원 선택/추가, 편집, 상담 통계, 동의서 보관함 |
-| `care.html` | 수액 투여 후 주의사항 (QR 목적지, KO/JA/ZH, `?c=` 병원명) |
+| `care.html` | 수액 투여 후 주의사항 (QR 목적지, KO/EN/JA/ZH, `?c=` 병원명) |
 | `core.js` | 공용 코어 — 상담 로직 + 기본 시드(제품·코스·패키지) |
-| `i18n.js` | 다국어 사전 (KO/JA/ZH UI·증상·생활·금기·기간·코스·제품·패키지) |
+| `i18n.js` | 다국어 사전 (KO/EN/JA/ZH UI·증상·생활·금기·기간·코스·제품·패키지) |
 | `qrcode-mini.js` | 오프라인 QR 생성기 (표준 QR Byte 모드, ECC L/M/Q/H, 버전 1~20) |
-| `consent-doc.js` | 비급여 동의서 문서 텍스트(KO/JA/ZH) · 인쇄 HTML · A4 PNG 렌더 |
+| `consent-doc.js` | 비급여 동의서 문서 텍스트(KO/EN/JA/ZH) · 인쇄 HTML · A4 PNG 렌더 |
 | `consent-store.js` | 동의서 태블릿 보관함 (IndexedDB → localStorage fallback) |
 | `config.js` | `window.IVC_CONFIG = { syncUrl: '…/exec' }` 단일 설정 |
 | `Code.gs` | Apps Script 백엔드 (getConfig·listClinics·login·saveConfig·logStat·getStats) |
 | `manifest.json` | PWA 매니페스트 |
-| `sw.js` | 서비스 워커 — 오프라인 캐시 (`iv-care-v15`) |
+| `sw.js` | 서비스 워커 — 오프라인 캐시 (`iv-care-v16`) |
 | `icon-*.png`, `icon.svg` | 앱 아이콘 |
 | `.nojekyll` | GitHub Pages Jekyll 처리 생략 |
+| `tools/verify-v16.py` | v16 검증 — EN 추가(KO·EN·JA·ZH)·키 누락 0·금지어 0·QR lang=en·접수표/동의서 EN·관리자 EN 라벨·모바일 360px |
 | `tools/verify-v15.py` | v15 검증 — 다국어·멀티병원·QR 디코딩·동의서·보관함·개인정보 미전송·통계 |
 | `tools/verify-packages.py` | 패키지 메뉴판 회귀 (구성·가격 숨김/표시·선택·금지 문구 0건) |
 | `tools/verify-print-nemonic.py` | 인쇄(80mm)·네모닉 저장 회귀 검증 |

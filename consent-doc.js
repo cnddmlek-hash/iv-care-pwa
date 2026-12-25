@@ -1,4 +1,4 @@
-/* 비급여 수액 시술 동의서 — 문서 텍스트(KO/JA/ZH) · 인쇄(A4/80mm) · PNG 렌더 (index.html · admin.html 공용)
+/* 비급여 수액 시술 동의서 — 문서 텍스트(KO/EN/JA/ZH) · 인쇄(A4/80mm) · PNG 렌더 (index.html · admin.html 공용)
  * 환자 성명·서명은 이 파일의 어느 함수에서도 외부로 전송하지 않는다.
  * window.IVCONSENT = { text(lang), build(v), html(v), print(v), pngBlob(v), download(blob, name), fileBase(dateStr, lang) }
  */
@@ -80,12 +80,38 @@
       keepNote: '※ 填写的同意书请在院内打印或保存至院内设备（或医院专用云端硬盘）以便院内保管。',
       privacy: '输入的姓名与签名不会对外发送，点击「下一位患者」后会立即从输入界面清除。',
       footer: '本同意书仅供院内保管使用。'
+    },
+    en: {
+      title: 'Self-Pay IV Therapy Consent Form',
+      sub: 'Information and consent for self-pay IV therapy',
+      date: 'Date', patient: 'Patient name', signature: 'Signature',
+      course: 'Selected course', components: 'Included ingredients', pkg: 'Package', amount: 'Amount', none: '—',
+      sec1: '1. About the treatment (self-pay)',
+      sec1body: 'This treatment is self-pay (not covered). Whether it is performed is decided after the doctor’s examination. Even for the same treatment, responses and recovery time may vary by individual health status and constitution.',
+      sec2: '2. Main precautions and side effects',
+      sec2a: 'Bruising, swelling, or pain may occur at the injection site.',
+      sec2b: 'Rarely, allergic reactions such as dizziness, nausea, hives, rash, or trouble breathing may occur.',
+      sec2c: 'If any of these symptoms appear, please tell the medical staff immediately.',
+      sec2d: 'After the treatment, drink plenty of fluids and avoid alcohol and strenuous exercise on the same day.',
+      sec3: '3. Mixing caution and separate administration',
+      sec3a: 'Cinderella (thioctic acid) and vitamin C are not mixed in the same IV; they are administered separately on their own.',
+      sec3b: 'Before preparation, the doctor checks the patient’s health status and contraindications.',
+      sec4: '4. Consent',
+      agree1: 'I have been informed of and understand the treatment information and precautions above.',
+      agree2: 'I consent to receiving this self-pay IV therapy.',
+      agreed: 'Agreed',
+      signLabel: 'Patient name (signature)',
+      signDate: 'Date of signing',
+      keepNote: '※ For clinic records, please print or save the completed consent form to a clinic device (or a hospital-only drive).',
+      privacy: 'The name and signature you enter are not sent externally and are cleared from the form when “Next patient” is pressed.',
+      footer: 'This consent form is for clinic records.'
     }
   };
-  var FILE_SUFFIX = { ko: '동의서', ja: '同意書', zh: '同意书' };
+  var FILE_SUFFIX = { ko: '동의서', en: 'Consent', ja: '同意書', zh: '同意书' };
 
   function langNorm(l) {
     var s = String(l || '').toLowerCase();
+    if (s === 'en' || s === 'eng' || s === 'english' || s.indexOf('en-') === 0) return 'en';
     if (s.indexOf('ja') === 0 || s === 'jp') return 'ja';
     if (s.indexOf('zh') === 0 || s === 'cn') return 'zh';
     return 'ko';
@@ -260,6 +286,13 @@
       for (var i = 0; i < para.length; i++) {
         var ch = para[i];
         if (cur && ctx.measureText(cur + ch).width > maxW) {
+          /* 라틴 문자는 단어 중간에서 끊지 않고 마지막 공백에서 줄바꿈 */
+          var sp = cur.lastIndexOf(' ');
+          if (sp > 0 && /[A-Za-z0-9]/.test(ch)) {
+            var head = cur.slice(0, sp);
+            var tail = cur.slice(sp + 1) + ch;
+            if (head && tail.length < 40) { out.push(head); cur = tail; continue; }
+          }
           out.push(cur);
           cur = ch === ' ' ? '' : ch;
         } else cur += ch;
@@ -317,11 +350,9 @@
     rule(3); y += 30;
 
     /* 기본 정보 표 */
-    var labelW = 150, valX = M + labelW, valW = CW - labelW - 20;
+    var labelW = (d.lang === 'en') ? 236 : 150, valX = M + labelW, valW = CW - labelW - 20;
     function row(label, value) {
-      var y0 = y;
-      put(label, M, y + 24, { px: 22, w: 800 });
-      y = y0;
+      put(label, M, y, { px: 22, w: 800 });
       para(value || t.none, valX, valW, 22, 600, 32);
       ctx.fillStyle = '#bbb'; ctx.fillRect(valX, y - 8, valW, 1.5);
       y += 8;
@@ -334,7 +365,7 @@
     if (d.amount) row(t.amount, d.amount);
     y += 18;
 
-    function heading(str) { y += 10; put(str, M, y, { px: 26, w: 800 }); y += 16; }
+    function heading(str) { y += 14; put(str, M, y, { px: 26, w: 800 }); y += 34; }
     function bullet(str) {
       put('•', M + 4, y, { px: 22, w: 700 });
       para(str, M + 26, CW - 26, 22, 400, 33);

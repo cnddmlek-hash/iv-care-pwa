@@ -569,6 +569,7 @@
     <div class="topbar__act">
       <div class="langtoggle" id="langToggle" role="group" aria-label="언어">
         <button type="button" data-lang="ko" class="is-on" aria-pressed="true">KO</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
         <button type="button" data-lang="ja" aria-pressed="false">JA</button>
         <button type="button" data-lang="zh" aria-pressed="false">ZH</button>
       </div>
@@ -1086,6 +1087,13 @@
       if (flagItems.length) parts.push('安全確認で「' + safetyLabel + '」に該当するため、調合前に院長が必ず確認します。');
       else if (!raw.safetyUnknown) parts.push('安全確認では特に問題ありませんでした。');
       parts.push('このような時に院内でよく選ばれる組み合わせが「' + primary.name + '」です。');
+    } else if (LANG === 'en'){
+      parts.push('In short, “' + tags.join(' · ') + '” stands out most today.');
+      if (dur && dur.id !== 'unknown' && dur.say) parts.push(dur.say);
+      if (patternLabels.length) parts.push('For lifestyle, you mentioned “' + patternLabels.join(' · ') + '”.');
+      if (flagItems.length) parts.push('Your safety check includes “' + safetyLabel + '”, so the doctor will make sure to check it before preparation.');
+      else if (!raw.safetyUnknown) parts.push('There were no special findings on the safety check.');
+      parts.push('For times like this, the combination most often chosen here is “' + primary.name + '”.');
     } else {
       parts.push('综合您所说的内容，今天最突出的是「' + tags.join(' · ') + '」。');
       if (dur && dur.id !== 'unknown' && dur.say) parts.push(dur.say);
@@ -1095,6 +1103,12 @@
       parts.push('这种情况下院内最常选择的组合是「' + primary.name + '」。');
     }
 
+    function locAtFull(s){
+      if (LANG !== 'en' || !s) return s;
+      var WD = { '일':'Sun', '월':'Mon', '화':'Tue', '수':'Wed', '목':'Thu', '금':'Fri', '토':'Sat' };
+      return String(s).replace(/\((일|월|화|수|목|금|토)\)/, function (m, d){ return '(' + (WD[d] || d) + ')'; });
+    }
+
     return {
       conds: raw.conds, patterns: raw.patterns, duration: raw.duration, flags: raw.flags,
       flagItems: flagItems, safetyUnknown: raw.safetyUnknown, intensity: raw.intensity,
@@ -1102,7 +1116,7 @@
       safetyLabel: safetyLabel, notes: notes, primary: primary, secondary: secondary,
       hasStrong: (raw.notes || []).some(function (n){ return n.level === 'strong'; }),
       opinion: parts.join(' '),
-      at: raw.at, atFull: raw.atFull
+      at: raw.at, atFull: locAtFull(raw.atFull)
     };
   }
 
@@ -1572,6 +1586,16 @@
       lines.push('1位: ' + p.name + ' (' + p.components.join(', ') + ') · ' + p.base);
       lines.push('補助: ' + s.name);
       lines.push('※ 院長の診察後の最終確認が必要');
+    } else if (LANG === 'en'){
+      lines.push('[Pre-Consultation Summary] ' + cfg.clinic + ' · ' + plan.at);
+      lines.push('Main symptoms: ' + (plan.tags.join(' · ') || '-'));
+      lines.push('Duration: ' + (plan.durationLabel || '-'));
+      lines.push('Lifestyle: ' + (plan.patternLabels.join(' · ') || '-'));
+      lines.push('Safety check: ' + plan.safetyLabel);
+      if (plan.notes.length) lines.push('Notes: ' + plan.notes.map(function (n){ return n.title; }).join(' / '));
+      lines.push('Top: ' + p.name + ' (' + p.components.join(', ') + ') · ' + p.base);
+      lines.push('Alternative: ' + s.name);
+      lines.push('※ Final confirmation by the doctor is required');
     } else {
       lines.push('[预诊咨询摘要] ' + cfg.clinic + ' · ' + plan.at);
       lines.push('主要症状: ' + (plan.tags.join(' · ') || '-'));
@@ -1631,7 +1655,7 @@
     var removedTokens = p.removed.map(function (r){ return String(r).split(' ')[0]; });
     var badges = (p.badges || []).filter(function (b){
       if (!removedTokens.length) return true;
-      var isRemovedBadge = /제외|除外|去除/.test(String(b));
+      var isRemovedBadge = /제외|除外|去除|excluded/i.test(String(b));
       if (!isRemovedBadge) return true;
       return !removedTokens.some(function (t){ return t && String(b).indexOf(t) > -1; });
     }).join(' · ');
@@ -2178,9 +2202,10 @@
   function geminiLine(plan){
     var key = cfg.key;
     if (!key) return Promise.resolve(null);
-    var langName = LANG === 'ja' ? '일본어(日本語)' : (LANG === 'zh' ? '중국어(中文)' : '한국어');
+    var langName = LANG === 'ja' ? '일본어(日本語)' : (LANG === 'zh' ? '중국어(中文)' : (LANG === 'en' ? '영어(English)' : '한국어'));
+    var lenHint = LANG === 'en' ? '10~20 words' : '15~25자 정도의';
     var prompt = '너는 병원 대기실에서 환자의 사전 컨디션을 정리하는 ' + langName + ' 상담 도우미야. '
-      + '아래 상담 내용을 15~25자 정도의 다정한 한 문장으로만, 반드시 ' + langName + '로 요약해. 진단·처방·효과 보장 표현은 쓰지 말고, '
+      + '아래 상담 내용을 ' + lenHint + ' 다정한 한 문장으로만, 반드시 ' + langName + '로 요약해. 진단·처방·효과 보장 표현은 쓰지 말고, '
       + '\"원장님이 확인합니다\" 같은 안내 톤을 유지해.\n'
       + '증상: ' + plan.tags.join(', ') + '\n'
       + '기간: ' + (plan.durationLabel || '미확인') + '\n'

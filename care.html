@@ -45,7 +45,9 @@
   .hero b{color:var(--coral-d);font-weight:800}
   .grid{display:grid;gap:11px}
   @media (min-width:620px){.grid{grid-template-columns:1fr 1fr}}
-  .card{background:var(--card);border-radius:20px;padding:16px 16px 14px;box-shadow:var(--shadow-s);border:1px solid rgba(237,227,216,.9)}
+  .card{background:var(--card);border-radius:20px;padding:16px 16px 14px;box-shadow:var(--shadow-s);border:1px solid rgba(237,227,216,.9);min-width:0}
+  /* 360px 모바일에서 일본어(CJK) 긴 문장이 카드 밖으로 넘치지 않게 줄바꿈 허용 */
+  html:lang(ja) .wrap, html:lang(zh) .wrap{word-break:normal}
   .card__h{display:flex;align-items:center;gap:9px;margin:0 0 7px;font-size:15.6px;font-weight:800;letter-spacing:-.01em}
   .ico{width:34px;height:34px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:18px;background:var(--mint-1)}
   .card--warn .ico{background:var(--rose-1)}
@@ -129,9 +131,22 @@
       emgTitle: '出现这些情况请立即告知',
       emgBody: '如症状加重或有担心的地方，请不要忍着，<b>立即联系医院或前往就诊</b>。在院内输液的患者，请告知输液室护士。',
       foot: '本说明为一般注意事项，医生的诊查与说明优先。输液后请根据身体状况充分休息。'
+    },
+    en: {
+      title: 'After-IV Care Guide',
+      lead: 'You’ve received your IV treatment today. <b>Please follow the tips below and recover comfortably.</b>',
+      items: [
+        { icon: '💧', title: 'Stay well hydrated', body: 'After your IV, <b>drink water in small amounts, often</b>. On the day of treatment, it’s best to avoid alcohol and too much caffeine.' },
+        { icon: '🩹', title: 'Care for the injection site', body: 'You may see <b>bruising, slight swelling, or tenderness</b> at the injection site. Most cases settle within a few days. Remove the bandage after 1–2 hours.' },
+        { icon: '⚠️', title: 'Contact us if you notice', body: 'If you experience <b>dizziness, rash or hives, trouble breathing, or palpitations</b>, please tell the clinic immediately.' },
+        { icon: '🚶', title: 'Back to daily life', body: 'For <b>2–3 hours after treatment, avoid strenuous exercise, saunas, and alcohol</b> and take a light rest. Most people can return to normal activity right away.' }
+      ],
+      emgTitle: 'Please tell us right away if…',
+      emgBody: 'If symptoms worsen or anything worries you, don’t hold back — <b>contact the clinic or come in right away</b>. If you received the IV at this clinic, please tell the IV room staff.',
+      foot: 'This guide gives general precautions; the doctor’s examination and instructions take priority. Please rest well according to how you feel after your IV.'
     }
   };
-  var LANGS = [['ko', '한국어'], ['ja', '日本語'], ['zh', '中文']];
+  var LANGS = [['ko', 'KO', '한국어'], ['en', 'EN', 'English'], ['ja', 'JA', '日本語'], ['zh', 'ZH', '中文']];
 
   function qs() {
     var out = {};
@@ -143,6 +158,7 @@
   }
   function norm(l) {
     var s = String(l || '').toLowerCase();
+    if (s === 'en' || s === 'eng' || s === 'english' || s.indexOf('en-') === 0) return 'en';
     if (s.indexOf('ja') === 0 || s === 'jp') return 'ja';
     if (s.indexOf('zh') === 0 || s === 'cn') return 'zh';
     return 'ko';
@@ -175,7 +191,7 @@
   }
   var nav = document.getElementById('langNav');
   nav.innerHTML = LANGS.map(function (x) {
-    return '<a href="' + buildLink(x[0]) + '"' + (x[0] === LANG ? ' class="on" aria-current="true"' : '') + '>' + x[1] + '</a>';
+    return '<a href="' + buildLink(x[0]) + '" title="' + x[2] + '" aria-label="' + x[2] + '"' + (x[0] === LANG ? ' class="on" aria-current="true"' : '') + '>' + x[1] + '</a>';
   }).join('');
 
   /* 병원명: ?c= 우선, 없으면 ?clinic= 슬러그로 시트 설정에서 병원명 조회(실패 시 슬러그 표시) */

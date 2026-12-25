@@ -1,4 +1,4 @@
-/* 수액 AI 사전 상담 — 다국어 사전 (한국어 KO · 日本語 JA · 中文 ZH) · 100% 오프라인
+/* 수액 AI 사전 상담 — 다국어 사전 (한국어 KO · English EN · 日本語 JA · 中文 ZH) · 100% 오프라인
  * window.IVI18N = { norm(lang), t(lang, key, vars), pick(lang, group, id), product(lang, name),
  *                   course(lang, c), pkg(lang, p), translateLabel/Price/Time/Base, DATA, UI }
  * 한국어는 기존 문구를 그대로 유지한다(core.js 와 동일).
@@ -245,6 +245,86 @@
       csSaved: '已保存到平板保管箱（管理页面 → 📋 同意书保管箱）',
       csSaveFail: '保存到保管箱失败', csPngSaved: '已保存同意书图片', csPngFail: '无法生成图片',
       csPrintUnsupported: '此页面无法打开打印窗口 · 请用 Chrome 打开'
+    },
+    en: {
+      brandTitle: 'IV Therapy AI Pre-Consult',
+      pkgBtn: 'Package menu', pkgBtnShort: 'Menu', nextPatientAria: 'Next patient', nextPatientBtn: 'Next patient', langAria: 'Language', priceInquiry: 'Ask at reception', rcOk: 'None reported',
+      rail1: 'Symptoms', rail2: 'Duration', rail3: 'Lifestyle', rail4: 'Safety',
+      ph0: 'Tell us in your own words', ph1: 'e.g. I drank a lot yesterday', ph2: 'e.g. It has lasted three days',
+      ph3: 'e.g. I have been working late lately', ph4: 'e.g. I have no diabetes', ph5: 'Reviewing…', ph6: 'Reviewing…',
+      priv: 'Your answers are not saved on this tablet · This is a pre-consultation, not a diagnosis',
+      backToResult: '← Back to the summary', inpAria: 'Enter your message', sendAria: 'Send',
+      boot1: 'Hello :) Let’s look at how you’re feeling today together.',
+      boot2: 'This is a pre-consultation we prepare before the doctor sees you. Feel free to share anything.',
+      q1: 'Where do you feel worst today? Please tell us in your own words.',
+      q1ex: 'e.g. I drank a lot yesterday · I feel like I’m catching a cold · My skin feels dull and dry',
+      q2: 'When did this start? We look at it a little differently depending on how long it has been going on.',
+      q3: 'How has your daily life been lately? This affects how quickly you recover, so we ask.',
+      q4: 'One last thing we must check. This is a safety step before preparation. Does any of this apply to you?',
+      bundleFlag: 'Review {n} selected →', bundleCond: 'Start consultation with {n} symptom(s) →',
+      ackWellness: 'Thank you for sharing. Some days it’s hard to put into words. Today we’ll focus on gently supporting your general condition.',
+      ackTagsMulti: 'From what you told us, it looks like “{tags}” are showing together.',
+      ackTagsOne: 'From what you told us, “{tags}” stands out the most.',
+      ackIntensity: 'You said it feels very tough, so today please don’t push yourself and rest comfortably.',
+      durInMsg: 'You mentioned “{label}”, so we’ll go with that duration. {say}',
+      durUnknownInMsg: 'You’re not sure how long it has been, so we’ll go by how you feel today.',
+      patInMsg: 'I understand your lifestyle as “{labels}”. We’ll take that into account.',
+      durOk: 'You said “{label}”. {say}',
+      durUnknown: 'You don’t remember how long, so we’ll base this on how you feel today.',
+      patNone: 'No particular strain in your daily life, so basic condition care should be enough.',
+      patAck: 'You said “{label}”.',
+      safetyUnknownSay: 'If any items were not confirmed, the doctor will check them directly before preparation. We’ll note that here.',
+      anaHead: 'AI is reviewing your answers', anaDone: 'Consultation review complete',
+      ana1k: 'Analyzing symptom patterns', ana1d: 'Found {n} signal(s) for “{tags}”',
+      ana2k: 'Filtering safety and restricted ingredients',
+      ana3k: 'Matching your IV combination', ana3d: 'Ranked {n} courses by suitability',
+      anaFilterPregnant: 'Pregnancy·Breastfeeding — restricted ingredients excluded', anaFilterDiabetes: 'Diabetes — glucose solution excluded',
+      anaFilterHeart: 'Kidney·Heart — infusion rate and volume adjusted', anaFilterAllergy: 'Drug allergy — ingredients rechecked',
+      anaFilterUnknown: 'Safety check unanswered — doctor review needed', anaFilterNone: 'No contraindicated or caution ingredients',
+      anaDoneSay: 'All done. The summary to show the doctor is below.',
+      errRetry: 'The connection wavered for a moment. Please say that once more.',
+      rBadge: '✓ Pre-consultation complete', opK: 'AI consultation note', badgePrimary: 'Top recommended course', secK: 'Also worth considering',
+      priceLabel: 'Cost', removedFmt: '{name} excluded', notesK: 'Please check',
+      noticeB: 'This screen is not a diagnosis; it is a pre-consultation summary for the doctor.',
+      noticeRest: 'Please show this screen at reception. After the doctor’s examination, you’ll be guided to the IV room.',
+      hvTitle: 'Reception · Doctor review summary', hvSymptom: 'Main symptoms', hvDuration: 'Duration', hvPattern: 'Lifestyle',
+      hvSafety: 'Safety check', hvNotes: 'Notes', hvPrimary: 'Top', hvSecondary: 'Alternative',
+      hvNone: 'Not selected', hvNoIssue: 'No special notes', hvOkNone: '✓ None reported', hvUnknown: 'Not answered',
+      hvFoot1: 'Final confirmation by the doctor is required · {clinic}', hvFoot2: 'Please show this screen at reception.',
+      btnNext: 'Next patient · Start over', btnPrint: 'Print receipt', btnNemo: 'Save Nemonic image', btnPkg: 'Package menu',
+      btnSeeChat: 'View conversation', btnCopySummary: 'Copy summary', btnConsent: '✍️ Complete self-pay consent',
+      legal: 'This screen does not replace a doctor’s examination. AI only organizes your answers; the doctor decides the course and performs the treatment. Your answers are not saved.',
+      aiFallback: '💬 AI wording is not connected right now, so a standard note is shown.',
+      primaryExcludedNote: '(restricted ingredients excluded · doctor review)',
+      badgeDiabetes: 'Glucose solution excluded', badgeHeart: 'Infusion rate and volume adjusted (doctor review)', badgeAllergy: 'Ingredient allergy — check required',
+      badgeRemoved: '{flag} — {name} excluded',
+      rcTitle: 'IV Pre-Consultation Receipt', rcUnknown: 'Not confirmed', rcRequired: '■ Must check before taking or preparing — ',
+      rcCaution: '■ Caution — ', rcFoot: '※ Final confirmation by the doctor is required.',
+      rcFoot2: 'Pre-consultation summary, not a diagnosis · Please hand to the doctor at reception', rcExcluded: 'Excluded: ',
+      rcCareTitle: 'After-IV Care Guide', rcCareHint: 'Scan the QR code to view', rcCareQrAria: 'After-IV care guide QR code',
+      pkgKicker: 'In-clinic IV packages', pkgTitle: 'Choose-Your-Own Package Menu',
+      pkgLead: 'Tap a package you’d like. Within your sessions, you can choose the items you want.',
+      pkgChecked: '✓ Selected', pkgHint: 'Tap a package to select it', pkgClear: 'Clear selection', pkgDone: 'Close',
+      pkgSafeB: 'Mixing caution', pkgSafeT: 'Cinderella (thioctic acid) and vitamin C are not mixed in the same IV; they are given separately on their own. The doctor checks before preparation.',
+      pkgFine: 'Contents, sessions, and prices may be adjusted by clinic policy. Actual preparation and administration are decided after the doctor’s examination.',
+      pkgAria: 'Choose-your-own packages', pkgSelDone: 'Close', pkgSelectedVal: '✓ {no} {name}',
+      sumTitle: 'Consultation summary', sumLead: 'This summary is for reception and the doctor. You can also press and hold the text to copy it.',
+      sumCopy: 'Copy', sumDone: 'Close', sumAria: 'Consultation summary text', closeAria: 'Close',
+      toastCopied: 'Summary copied', toastCopyManual: 'Press the text to copy it manually',
+      toastPrintUnsupported: 'The print window can’t open on this screen · Please open in Chrome',
+      toastPrintFail: 'Couldn’t open the print window · Please open in Chrome',
+      toastImgFail: 'Couldn’t create the image', toastNemoSaved: '80×80 image saved! Open it in the Nemonic app to print',
+      toastSaveUnsupported: 'Saving is not supported on this screen · Please open in Chrome',
+      csPreviewNote: 'Please review the content below, enter your name and sign, then print or save.',
+      csFormTitle: 'Confirm and sign', csNamePlaceholder: 'Enter the patient’s name',
+      csNameHint: 'Your name and signature are not sent outside this tablet.',
+      csSignHint: 'Sign here', csSignLabel: 'Signature', csSignClear: 'Clear signature',
+      csBtnPrint: 'Print for clinic records (A4/80mm)', csBtnArchive: 'Save to tablet archive', csBtnPng: 'Save as image (PNG)', csBtnClose: 'Close',
+      csNeedAgree: 'Please tick the required consent items', csNeedName: 'Please enter the patient’s name', csNeedSign: 'Please sign on the signature pad',
+      csSaved: 'Saved to the tablet archive (Admin page → 📋 Consent archive)',
+      csSaveFail: 'Couldn’t save to the archive', csPngSaved: 'Consent image saved for records', csPngFail: 'Couldn’t create the image',
+      csPrintUnsupported: 'The print window can’t open on this screen · Please open in Chrome',
+      sumUnused: ''
     }
   };
 
@@ -478,11 +558,91 @@
         '프리미엄 내맘대로': { name: '高级自选', desc: '从高级成分中任选' },
         '안 아파요 10': { name: '无痛 10', desc: '无需输液，快速 IM·SC 注射轻松完成', legend: 'IM 肌肉注射 · SC 皮下注射' }
       }
+    },
+    en: {
+      cond: {
+        fatigue: { chip: 'Fatigue·Low energy', label: 'I feel tired and drained even after sleeping', tag: 'Chronic fatigue' },
+        cold: { chip: 'Catching a cold', label: 'I feel chilly and like I’m catching a cold', tag: 'Immunity·Recovery' },
+        hangover: { chip: 'Hangover·Headache', label: 'I drank too much yesterday, and my stomach is queasy and my head aches', tag: 'Hangover·Liver care' },
+        skin: { chip: 'Dull skin', label: 'My skin tone looks dull and feels rough', tag: 'Brightening·Antioxidant' },
+        muscle: { chip: 'Muscle soreness', label: 'After exercise or overtime, my muscles ache and I feel low on energy', tag: 'Energy·Vitality' },
+        wellness: { chip: 'No particular symptoms', label: 'No particular symptoms, but I’d like some condition care', tag: 'Basic wellness' }
+      },
+      pattern: {
+        sleep: { label: 'Lack of sleep' }, overwork: { label: 'Frequent overtime·Stress' }, season: { label: 'Seasonal drop in energy' },
+        drink: { label: 'Frequent drinking·Dining out' }, dry: { label: 'Dry skin·UV' }, none: { label: 'Nothing in particular' }
+      },
+      flag: {
+        diabetes: { label: 'Diabetes · managing blood sugar', short: 'Diabetes' },
+        pregnant: { label: 'Pregnant or breastfeeding', short: 'Pregnancy·Breastfeeding' },
+        heart: { label: 'Kidney or heart condition', short: 'Kidney·Heart' },
+        allergy: { label: 'Drug allergy', short: 'Allergy' },
+        none: { label: 'None of the above', short: 'None' }
+      },
+      duration: {
+        today: { label: 'Since this morning', short: 'Today', say: 'Since it started this morning, one session today to support your condition should be enough.' },
+        days: { label: '2–3 days', short: '2–3 days', say: 'Several days of this is a sign your body hasn’t had time to recover. It’s good to top up fluids and electrolytes.' },
+        week: { label: 'More than a week', short: 'A week or more', say: 'If it has lasted more than a week, a short rest may not be enough. We recommend seeing the doctor today.' },
+        month: { label: 'Over a month', short: 'A month or more', say: 'Fatigue lasting over a month is worth checking the cause. Please be sure to tell the doctor today.' },
+        unknown: { label: 'Not sure', short: 'Duration unknown', say: 'If you don’t remember how long, we’ll base this on how you feel today.' }
+      },
+      note: {
+        diabetes: { title: 'Diabetes · managing blood sugar', text: 'High-concentration glucose is avoided; the IV is prepared on a normal saline base. The doctor must confirm before preparation.' },
+        pregnant: { title: 'Pregnant or breastfeeding', text: 'Restricted ingredients such as thioctic acid (Cinderella) and high-dose vitamins are left out; proceed after the doctor reviews.' },
+        heart: { title: 'Kidney or heart condition', text: 'Infusion rate and volume need adjustment. We won’t proceed until the doctor confirms.' },
+        allergy: { title: 'Drug allergy', text: 'Ingredients are checked again before preparation. Please be sure to tell the reception and IV room staff.' },
+        intensity: { title: 'Symptoms reported as severe', text: 'You mentioned your symptoms feel severe. Please tell the doctor first at reception.' },
+        unknown: { title: 'Safety check not answered', text: 'You didn’t answer the health check. The doctor will confirm directly before preparation.' }
+      },
+      topSay: {
+        fatigue: 'On days when your energy is drained, a mix of fluids and vitamins is the combination most often chosen here to refill your energy.',
+        cold: 'When you feel chilly, a combination that looks after immunity and recovery first fits well.',
+        hangover: 'The day after drinking, it helps to replenish fluids and electrolytes first with a blend that eases the liver’s load.',
+        skin: 'A combination that looks at skin tone and antioxidant support together fits well.',
+        muscle: 'For sore muscles, a combination with magnesium and B vitamins fits well.',
+        wellness: 'Even without particular symptoms, many people choose this for light condition care.'
+      },
+      flagSay: {
+        diabetes: 'With diabetes, glucose solution should be left out. The doctor will double-check before preparation.',
+        pregnant: 'If pregnant or breastfeeding, thioctic acid (Cinderella) is left out. The doctor will review this before proceeding.',
+        heart: 'With a kidney or heart condition, infusion rate and volume need adjusting. We won’t start until the doctor confirms.',
+        allergy: 'With a drug allergy, ingredients are checked again before preparation. Please also tell the reception staff.',
+        none: 'Confirmed none of the above. We’ll organize a safe basic combination.'
+      },
+      patternSay: {
+        sleep: 'When sleep is short, recovery slows, so a combination with a bit more fluids and B vitamins fits well.',
+        overwork: 'During busy work periods, energy use is high, so many choose a combination that includes magnesium.',
+        season: 'When the seasons change, stamina drops first. A combination that also supports immunity suits well.',
+        drink: 'With frequent drinking, we should look at fluids, electrolytes, and the liver’s load together.',
+        dry: 'With dryness or lots of sun exposure, it’s good to include antioxidant support.'
+      },
+      course: {
+        1: { name: 'Vitality & Fatigue Recovery Course', blurb: 'The basic combination most often chosen here when fatigue has built up.', mood: 'Fatigue·Energy boost', base: '0.9% normal saline base', time: 'About 40 min' },
+        2: { name: 'Immunity & Cold Recovery Course', blurb: 'A recovery combination often chosen when you feel chilly.', mood: 'Immunity·Recovery', base: '0.9% normal saline base', time: 'About 35 min' },
+        3: { name: 'Hangover & Liver Care Course', blurb: 'A combination to replenish fluids and electrolytes the day after drinking.', mood: 'Hangover·Liver care', base: '0.9% normal saline base', time: 'About 40 min' },
+        4: { name: 'Glow & Antioxidant Care Course', blurb: 'A combination that looks at skin tone and antioxidant support together.', mood: 'Skin tone·Antioxidant', base: '0.9% normal saline (thioctic acid diluted separately)', time: 'About 45 min' },
+        5: { name: 'Daily Wellness Basic Course', blurb: 'A light combination for condition care even when you have no particular symptoms.', mood: 'Hydration·Basic condition', base: '0.9% normal saline base', time: 'About 30 min' }
+      },
+      product: {
+        '마이어스 칵테일': 'Myers Cocktail', '비타민 B·C': 'Vitamin B·C', '마그네슘': 'Magnesium',
+        '고용량 비타민 C': 'High-dose Vitamin C', '아미노산': 'Amino acids', '글루타치온': 'Glutathione', '타우린': 'Taurine',
+        '수분·전해질': 'Fluids·Electrolytes', '글루타치온 [백옥]': 'Glutathione [White Jade]', '티옥트산 [신데렐라]': 'Thioctic acid [Cinderella]',
+        '비타민 C': 'Vitamin C', '비타민 B군': 'Vitamin B complex', '비타민D': 'Vitamin D', '미네랄5': 'Minerals 5',
+        '지질수액': 'Lipid solution', '은행엽추출물 외': 'Ginkgo leaf extract etc.', 'ATP': 'ATP', '싸이모신알파1': 'Thymosin alpha-1',
+        '더블 태반': 'Double placenta', '미네랄9': 'Minerals 9', '셀레늄': 'Selenium', '비타민D(IM)': 'Vitamin D (IM)',
+        '싸이모신알파1(SC)': 'Thymosin alpha-1 (SC)', '더블 태반(SC)': 'Double placenta (SC)'
+      },
+      pkg: {
+        '내맘대로 10': { name: 'Choose Your Own 10', desc: 'Pick the IV you want across 10 sessions' },
+        '프리미엄 내맘대로': { name: 'Premium Choose Your Own', desc: 'Choose from premium ingredients' },
+        '안 아파요 10': { name: 'No-Pain 10', desc: 'No IV — quick IM·SC injections, light and easy', legend: 'IM intramuscular · SC subcutaneous' }
+      }
     }
   };
 
   function norm(l) {
     var s = String(l || '').toLowerCase();
+    if (s === 'en' || s === 'eng' || s === 'english' || s.indexOf('en-') === 0 || s.indexOf('en_') === 0) return 'en';
     if (s === 'ja' || s === 'jp' || s.indexOf('ja-') === 0) return 'ja';
     if (s === 'zh' || s === 'cn' || s.indexOf('zh-') === 0) return 'zh';
     return 'ko';
@@ -533,31 +693,57 @@
     if (lang === 'ko' || s == null) return s;
     var str = String(s);
     var m = /^선택\s*(\d+)\s*회$/.exec(str);
-    if (m) return lang === 'ja' ? ('選択 ' + m[1] + '回') : ('自选 ' + m[1] + '次');
+    if (m) {
+      if (lang === 'en') return m[1] + ' sessions of your choice';
+      return lang === 'ja' ? ('選択 ' + m[1] + '回') : ('自选 ' + m[1] + '次');
+    }
     m = /^(\d+)\s*회$/.exec(str);
-    if (m) return lang === 'ja' ? (m[1] + '回') : (m[1] + '次');
+    if (m) {
+      if (lang === 'en') return m[1] + (m[1] === '1' ? ' session' : ' sessions');
+      return lang === 'ja' ? (m[1] + '回') : (m[1] + '次');
+    }
     return str;
   }
   function translatePrice(lang, s) {
     lang = norm(lang);
     if (lang === 'ko' || s == null) return s;
     var str = String(s);
-    if (str === '별도 문의') return lang === 'ja' ? '別途お問い合わせ' : '另行咨询';
+    if (str === '별도 문의') return lang === 'ja' ? '別途お問い合わせ' : (lang === 'en' ? 'Ask at reception' : '另行咨询');
     var m = /^([\d,]+)\s*만원$/.exec(str);
-    if (m) return lang === 'ja' ? (m[1] + '万円') : (m[1] + '万韩元');
+    if (m) {
+      if (lang === 'en') {
+        var won = Number(m[1].replace(/,/g, '')) * 10000;
+        return 'KRW ' + String(won).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      }
+      return lang === 'ja' ? (m[1] + '万円') : (m[1] + '万韩元');
+    }
     return str;
   }
   function translateTime(lang, s) {
     lang = norm(lang);
     if (lang === 'ko' || s == null) return s;
     var m = /^약\s*(\d+)\s*분$/.exec(String(s));
-    if (m) return lang === 'ja' ? ('約' + m[1] + '分') : ('约' + m[1] + '分钟');
+    if (m) {
+      if (lang === 'en') return 'About ' + m[1] + ' min';
+      return lang === 'ja' ? ('約' + m[1] + '分') : ('约' + m[1] + '分钟');
+    }
     return String(s);
   }
   function translateBase(lang, s) {
     lang = norm(lang);
     if (lang === 'ko' || s == null) return s;
     var str = String(s);
+    if (lang === 'en') {
+      var enMap = {
+        '생리식염수 0.9% 기반': '0.9% normal saline base',
+        '생리식염수 0.9% (티옥트산 단독 희석)': '0.9% normal saline (thioctic acid diluted separately)',
+        '생리식염수 0.9% 기반 · 포도당 수액 제외': '0.9% normal saline base · no glucose solution'
+      };
+      if (enMap[str]) return enMap[str];
+      return str.replace(/생리식염수 0\.9%/g, '0.9% normal saline')
+        .replace(/기반/g, 'base')
+        .replace(/포도당 수액 제외/g, 'no glucose solution');
+    }
     var map = {
       '생리식염수 0.9% 기반': lang === 'ja' ? '生理食塩液 0.9% ベース' : '0.9%生理盐水基础',
       '생리식염수 0.9% (티옥트산 단독 희석)': lang === 'ja' ? '生理食塩液 0.9%（チオクト酸は単独希釈）' : '0.9%生理盐水（硫辛酸单独稀释）',
