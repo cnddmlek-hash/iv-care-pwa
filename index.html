@@ -83,6 +83,19 @@
   .ghost-btn:active{transform:scale(.95)}
   .ghost-btn:hover{color:var(--ink)}
   .ghost-btn--icon{padding:9px 11px}
+  .ghost-btn--pkg{color:var(--coral-d);border-color:rgba(232,118,106,.4);background:var(--coral-1)}
+  .ghost-btn--pkg:hover{color:var(--coral-d)}
+  .topbar__act .gb-short{display:none}
+  @media (max-width:480px){
+    .topbar{gap:8px;padding:10px 12px 8px}
+    .logo{width:34px;height:34px;border-radius:12px}
+    .brand{gap:8px}
+    .topbar__act{gap:5px}
+    .ghost-btn{padding:8px 10px;font-size:11.5px}
+    .ghost-btn--icon{padding:8px 9px}
+    .topbar__act .gb-long{display:none}
+    .topbar__act .gb-short{display:inline}
+  }
 
   /* ---------- rail ---------- */
   .rail{padding:2px 16px 10px;flex:none;width:100%;max-width:1020px;margin:0 auto}
@@ -358,6 +371,91 @@
   }
   #sumText:focus{outline:none;border-color:var(--coral)}
 
+  /* ---------- 패키지 메뉴판 ---------- */
+  .modal--pkg{align-items:flex-start;padding:12px}
+  .modal--pkg .modal__panel{width:min(1040px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:20px 18px 16px;margin:auto}
+  .pkg-kicker{margin:0 0 3px;font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--mint-d)}
+  .pkg-lead{margin:4px 0 14px;font-size:13px;color:var(--ink-2);line-height:1.6;word-break:keep-all}
+  .pkg-grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media (min-width:700px){.pkg-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .pkg-card{
+    position:relative;display:flex;flex-direction:column;min-width:0;cursor:pointer;
+    background:#FFFDFB;border:1.5px solid var(--line);border-radius:22px;overflow:hidden;
+    transition:border-color .15s,box-shadow .15s,transform .12s,background .15s;
+  }
+  .pkg-card:hover{border-color:#E3C9BC}
+  .pkg-card:active{transform:scale(.99)}
+  .pkg-card:focus-visible{outline:3px solid rgba(232,118,106,.42);outline-offset:2px}
+  .pkg-card[aria-checked="true"]{
+    border-color:var(--coral);background:linear-gradient(180deg,#FFF7F4,#FFFFFF 62%);
+    box-shadow:0 12px 26px rgba(232,118,106,.18);
+  }
+  .pkg-card__head{padding:14px 15px 10px;display:flex;flex-direction:column;gap:6px}
+  .pkg-card__top{display:flex;align-items:center;gap:8px}
+  .pkg-no{
+    flex:none;display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:9px;
+    background:var(--coral);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.04em;
+    font-variant-numeric:tabular-nums;
+  }
+  .pkg-card[data-no="02"] .pkg-no{background:#4A4038}
+  .pkg-card[data-no="03"] .pkg-no{background:var(--mint-d)}
+  .pkg-check{
+    margin-left:auto;display:none;align-items:center;gap:4px;padding:4px 9px;border-radius:99px;
+    background:var(--coral-1);color:var(--coral-d);font-size:11.5px;font-weight:800;white-space:nowrap;
+  }
+  .pkg-card[aria-checked="true"] .pkg-check{display:inline-flex}
+  .pkg-card__t{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+  .pkg-card__d{margin:0;font-size:12.6px;color:var(--ink-2);line-height:1.5;word-break:keep-all}
+  .pkg-items{list-style:none;margin:0;padding:2px 15px 14px;display:flex;flex-wrap:wrap;gap:6px}
+  .pkg-item{
+    display:inline-flex;align-items:center;background:var(--mint-1);color:#2C7C69;
+    font-size:12.8px;font-weight:700;line-height:1.3;padding:7px 10px;border-radius:99px;white-space:nowrap;
+  }
+  .pkg-legend{margin:-5px 15px 13px;font-size:11.4px;color:var(--ink-3);line-height:1.45}
+  .pkg-price{
+    margin-top:auto;padding:9px 15px 11px;border-top:1px dashed var(--line);background:#FAF4ED;
+    display:grid;gap:2px;
+  }
+  .pkg-plan{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0}
+  .pkg-plan__n{
+    display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:var(--ink-2);
+    white-space:nowrap;
+  }
+  .pkg-plan__n::before{
+    content:'';width:16px;height:16px;border-radius:50%;flex:none;
+    border:2px solid #CBBFB3;background:#fff;box-sizing:border-box;
+  }
+  .pkg-plan__p{
+    font-size:19px;font-weight:800;color:var(--coral-d);letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .pkg-card[aria-checked="true"] .pkg-plan.is-on .pkg-plan__n{color:var(--coral-d)}
+  .pkg-card[aria-checked="true"] .pkg-plan.is-on .pkg-plan__n::before{
+    border-color:var(--coral);background:var(--coral);box-shadow:inset 0 0 0 3px #fff;
+  }
+  .pkg-bar{
+    position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    margin:12px -18px -16px;padding:10px 18px;
+    background:#fff;border-top:1px solid var(--line);
+    box-shadow:0 -8px 18px rgba(120,98,76,.06);
+  }
+  .pkg-bar__hint{font-size:12.8px;color:var(--ink-3);flex:1 1 auto}
+  .pkg-bar__pick{font-size:13.2px;color:var(--ink-2);flex:1 1 170px;min-width:0;line-height:1.45;word-break:keep-all}
+  .pkg-bar__pick b{color:var(--coral-d);font-weight:800}
+  .pkg-bar__act{display:flex;gap:6px;flex:none;margin-left:auto}
+  .pkg-bar__btn{
+    flex:none;font-family:inherit;font-size:12.6px;font-weight:800;border-radius:99px;padding:9px 13px;cursor:pointer;
+    border:1px solid var(--line);background:#fff;color:var(--ink-2);box-shadow:var(--shadow-s);white-space:nowrap;
+  }
+  .pkg-bar__btn:active{transform:scale(.96)}
+  .pkg-bar__btn--clear{color:var(--coral-d);border-color:rgba(232,118,106,.4);background:var(--coral-1)}
+  .pkg-safe{
+    display:flex;gap:9px;margin-top:12px;padding:12px 13px;border-radius:14px;
+    background:var(--amber-1);color:#7A5312;font-size:12.8px;line-height:1.6;word-break:keep-all;
+  }
+  .pkg-safe b{font-weight:800}
+  .pkg-fine{margin:9px 2px 0;font-size:11.4px;line-height:1.6;color:var(--ink-3);word-break:keep-all}
+
   .toast{
     position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));z-index:80;
     background:#2E2A26;color:#fff;font-size:13px;font-weight:600;padding:11px 17px;border-radius:18px;
@@ -450,7 +548,8 @@
       </div>
     </div>
     <div class="topbar__act">
-      <button class="ghost-btn" id="resetTop" type="button">↺ 다음 환자</button>
+      <button class="ghost-btn ghost-btn--pkg" id="openPackages" type="button" aria-label="패키지 메뉴판"><span aria-hidden="true">📋</span><span class="gb-long"> 패키지 메뉴판</span><span class="gb-short"> 메뉴판</span></button>
+      <button class="ghost-btn" id="resetTop" type="button" aria-label="다음 환자"><span aria-hidden="true">↺</span><span class="gb-long"> 다음 환자</span></button>
       <button class="ghost-btn ghost-btn--icon" id="openSettings" type="button" aria-label="병원 설정">⚙️</button>
     </div>
   </header>
@@ -512,7 +611,7 @@
       <span class="switch__ui" aria-hidden="true"></span>
       <span>
         <span class="switch__t">코스 가격 표시</span>
-        <span class="switch__d">끄면 결과 화면에 금액이 나오지 않아요. (기본: 표시 안 함)</span>
+        <span class="switch__d">끄면 결과 화면과 패키지 메뉴판에 금액이 나오지 않아요. (기본: 표시 안 함)</span>
       </span>
     </label>
 
@@ -554,6 +653,24 @@
       <button class="btn btn--ghost" id="sumCopy" type="button">복사</button>
       <button class="btn btn--primary" id="sumDone" type="button" style="flex:none;min-width:86px">닫기</button>
     </div>
+  </div>
+</div>
+
+<!-- ================= packages modal ================= -->
+<div class="modal modal--pkg" id="packagesModal" hidden>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="pkgTitle">
+    <div class="modal__head">
+      <div>
+        <p class="pkg-kicker">원내 수액 패키지</p>
+        <h2 id="pkgTitle">선택별 패키지 메뉴판</h2>
+      </div>
+      <button class="x-btn" id="pkgClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="pkg-lead">받고 싶은 패키지를 눌러 선택해 보세요. 회차 안에 원하는 항목을 골라 받는 구성이에요.</p>
+    <div class="pkg-grid" id="pkgGrid" role="radiogroup" aria-label="선택별 패키지"></div>
+    <div class="pkg-bar" id="pkgBar"></div>
+    <div class="pkg-safe"><span aria-hidden="true">⚠️</span><span><b>배합금기 주의</b> · 신데렐라(치옥트산)와 비타민C는 한 수액에 섞지 않고 분리해 단독으로 투여해요. 조제 전 원장님이 확인합니다.</span></div>
+    <p class="pkg-fine">구성·횟수·금액은 원내 기준에 따라 조정될 수 있어요. 실제 조제와 투여는 원장님 진찰 후 결정됩니다.</p>
   </div>
 </div>
 
@@ -1085,6 +1202,124 @@
     '<path d="M5 15.4v2.8A1.8 1.8 0 0 0 6.8 20h10.4a1.8 1.8 0 0 0 1.8-1.8v-2.8"/>' +
     '</svg>';
 
+  /* ---------------- 패키지 메뉴판 ---------------- */
+  /* 번호 01/02/03 정상화 · 02 번 가격 역전(30회 150→130만원) 수정 · 금액은 「코스 가격 표시」 설정과 연동(기본 숨김) */
+  var PACKAGES = [
+    { no:'01', name:'내맘대로 10', desc:'10회 중 원하는 수액을 골라 받아요',
+      items:['백옥(글루타치온)','신데렐라(치옥트산)','비타민B','비타민C','비타민D','미네랄5','지질수액','은행엽추출물 외','ATP'],
+      plans:[{ label:'선택 10회', price:'30만원' }] },
+    { no:'02', name:'프리미엄 내맘대로', desc:'프리미엄 성분으로 골라 받아요',
+      items:['싸이모신알파1','마이어스칵테일','더블 태반','미네랄9','셀레늄'],
+      plans:[{ label:'15회', price:'70만원' }, { label:'30회', price:'130만원' }] },
+    { no:'03', name:'안 아파요 10', desc:'수액 없이 빠른 IM·SC 주사로 가볍게',
+      items:['비타민D(IM)','싸이모신알파1(SC)','더블 태반(SC)'],
+      legend:'IM 근육주사 · SC 피하주사',
+      plans:[{ label:'선택 10회', price:'40만원' }] }
+  ];
+
+  var pkgSel = null;   /* { no:'02', plan:0 } */
+
+  function pkgById(no){
+    for (var i=0;i<PACKAGES.length;i++){ if (PACKAGES[i].no === no) return PACKAGES[i]; }
+    return null;
+  }
+
+  function renderPackages(){
+    var grid = $('#pkgGrid');
+    var bar = $('#pkgBar');
+    if (!grid || !bar) return;
+
+    grid.innerHTML = PACKAGES.map(function (p){
+      var checked = !!(pkgSel && pkgSel.no === p.no);
+      var onPlan = checked ? pkgSel.plan : -1;
+      var items = p.items.map(function (t){ return '<li class="pkg-item">' + esc(t) + '</li>'; }).join('');
+      var plans = p.plans.map(function (pl, i){
+        return '<div class="pkg-plan' + (onPlan === i ? ' is-on' : '') + '" data-plan="' + i + '">' +
+          '<span class="pkg-plan__n">' + esc(pl.label) + '</span>' +
+          (cfg.showPrice ? '<span class="pkg-plan__p">' + esc(pl.price) + '</span>' : '') +
+        '</div>';
+      }).join('');
+      return '<div class="pkg-card" role="radio" tabindex="0" aria-checked="' + (checked ? 'true' : 'false') + '" data-no="' + esc(p.no) + '">' +
+        '<div class="pkg-card__head">' +
+          '<div class="pkg-card__top"><span class="pkg-no">' + esc(p.no) + '</span><span class="pkg-check">✓ 선택됨</span></div>' +
+          '<h3 class="pkg-card__t">' + esc(p.name) + '</h3>' +
+          '<p class="pkg-card__d">' + esc(p.desc) + '</p>' +
+        '</div>' +
+        '<ul class="pkg-items">' + items + '</ul>' +
+        (p.legend ? '<p class="pkg-legend">' + esc(p.legend) + '</p>' : '') +
+        '<div class="pkg-price">' + plans + '</div>' +
+      '</div>';
+    }).join('');
+
+    var pick = pkgSel ? pkgById(pkgSel.no) : null;
+    var barHtml = '';
+    if (pick){
+      var pl = pick.plans[pkgSel.plan] || pick.plans[0];
+      barHtml += '<span class="pkg-bar__pick"><b>✓ ' + esc(pick.no + ' ' + pick.name) + '</b> · ' + esc(pl.label) +
+        (cfg.showPrice ? ' · ' + esc(pl.price) : '') + '</span>' +
+        '<span class="pkg-bar__act">' +
+          '<button class="pkg-bar__btn pkg-bar__btn--clear" id="pkgClear" type="button">선택 해제</button>' +
+          '<button class="pkg-bar__btn" id="pkgDone" type="button">닫기</button>' +
+        '</span>';
+    } else {
+      barHtml += '<span class="pkg-bar__hint">패키지를 누르면 선택돼요</span>' +
+        '<span class="pkg-bar__act"><button class="pkg-bar__btn" id="pkgDone" type="button">닫기</button></span>';
+    }
+    bar.innerHTML = barHtml;
+  }
+
+  function pickPackage(no, planIdx){
+    var p = pkgById(no);
+    if (!p) return;
+    var i = (planIdx >= 0 && planIdx < p.plans.length) ? planIdx : 0;
+    pkgSel = { no: p.no, plan: i };
+    renderPackages();
+  }
+
+  var pkgModal = $('#packagesModal');
+  var pkgReturnFocus = null;
+
+  function openPackages(){
+    renderPackages();
+    pkgModal.hidden = false;
+    try { $('#pkgClose').focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closePackages(){
+    if (!pkgModal || pkgModal.hidden) return;
+    pkgModal.hidden = true;
+    if (pkgReturnFocus && pkgReturnFocus.focus){
+      try { pkgReturnFocus.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+
+  $('#openPackages').addEventListener('click', function (){
+    pkgReturnFocus = $('#openPackages');
+    openPackages();
+  });
+  $('#pkgClose').addEventListener('click', closePackages);
+  pkgModal.addEventListener('click', function (e){ if (e.target === pkgModal) closePackages(); });
+  $('#pkgGrid').addEventListener('click', function (e){
+    var card = e.target.closest('.pkg-card');
+    if (!card) return;
+    var row = e.target.closest('.pkg-plan');
+    var keep = (pkgSel && pkgSel.no === card.dataset.no) ? pkgSel.plan : 0;
+    pickPackage(card.dataset.no, row ? Number(row.dataset.plan) : keep);
+  });
+  $('#pkgGrid').addEventListener('keydown', function (e){
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var card = e.target.closest('.pkg-card');
+    if (!card) return;
+    e.preventDefault();
+    var keep = (pkgSel && pkgSel.no === card.dataset.no) ? pkgSel.plan : 0;
+    pickPackage(card.dataset.no, keep);
+    var again = $('#pkgGrid .pkg-card[data-no="' + card.dataset.no + '"]');
+    if (again){ try { again.focus({ preventScroll: true }); } catch (err) {} }
+  });
+  $('#pkgBar').addEventListener('click', function (e){
+    if (e.target.closest('#pkgClear')){ pkgSel = null; renderPackages(); return; }
+    if (e.target.closest('#pkgDone')){ closePackages(); return; }
+  });
+
   /* ---------------- rendering helpers ---------------- */
   function scrollDown(){
     try { chatEl.scrollTop = chatEl.scrollHeight + 40; } catch (e) {}
@@ -1553,6 +1788,7 @@
         '<button class="btn btn--primary" type="button" id="nextPatient">다음 환자분 · 처음으로</button>' +
         '<button class="btn btn--ghost btn--print" type="button" id="printReceipt">' + PRINT_ICO + '접수표 출력</button>' +
         '<button class="btn btn--ghost btn--print" type="button" id="saveNemonic">' + NEMO_ICO + '네모닉 저장</button>' +
+        '<button class="btn btn--ghost" type="button" id="openPackagesResult"><span aria-hidden="true">📋</span> 패키지 메뉴판</button>' +
         '<button class="btn btn--ghost" type="button" id="seeChat">상담 다시 보기</button>' +
         '<button class="btn btn--ghost" type="button" id="copySummary">요약 복사</button>' +
       '</div>' +
@@ -2056,6 +2292,7 @@
     st.intensity = null;
     st.plan = null;
     st.gemini = null;
+    pkgSel = null;
     thread.innerHTML = '';
     $('#resultInner').innerHTML = '';
     resultView.hidden = true;
@@ -2110,6 +2347,7 @@
     if (t.closest('#copySummary')){ openSummary(); return; }
     if (t.closest('#printReceipt')){ printReceipt(); return; }
     if (t.closest('#saveNemonic')){ saveNemonic(); return; }
+    if (t.closest('#openPackagesResult')){ pkgReturnFocus = t.closest('#openPackagesResult'); openPackages(); return; }
   });
 
   /* ---------------- summary modal ---------------- */
@@ -2177,6 +2415,7 @@
   document.addEventListener('keydown', function (e){
     if (e.key === 'Escape' && !modal.hidden) closeModal();
     if (e.key === 'Escape' && !sumModal.hidden) closeSummary();
+    if (e.key === 'Escape' && !pkgModal.hidden) closePackages();
   });
 
   $('#cfgSave').addEventListener('click', function (){
