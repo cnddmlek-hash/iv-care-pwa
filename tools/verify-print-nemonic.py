@@ -87,6 +87,11 @@ def main():
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.add_init_script("window.print = function(){};")
+        # v15: 원격 동기화·익명 통계 요청은 모의 응답(실제 시트에 닿지 않게)
+        import json as _json
+        page.route("**/script.google.com/**", lambda route: route.fulfill(
+            status=200, content_type="application/json",
+            body=_json.dumps({"ok": True, "data": None, "version": 0})))
         page.goto(url)
         run_consult(page, warning=(CASE == "warning"))
 

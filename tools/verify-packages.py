@@ -13,6 +13,16 @@ import sys, pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+# v15: config.js 에 실제 syncUrl 이 들어가 있어 admin.html 이 로그인 화면을 띄운다.
+# 이 회귀 테스트는 「로컬 모드(시트 연동 없음)」를 검증하므로, 앱 파일은 건드리지 않고
+# 임시 복사본에서 config.js 의 syncUrl 만 비워서 실행한다.
+import shutil, tempfile
+_TMP = pathlib.Path(tempfile.mkdtemp(prefix="ivc-pkg-"))
+for _f in ROOT.iterdir():
+    if _f.is_file():
+        shutil.copy2(_f, _TMP / _f.name)
+(_TMP / "config.js").write_text("window.IVC_CONFIG = { syncUrl: '' };\n", encoding="utf-8")
+ROOT = _TMP
 SRC = ROOT / "index.html"
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "work" / "verify-packages"
 OUT.mkdir(parents=True, exist_ok=True)

@@ -86,15 +86,22 @@
   .ghost-btn--pkg{color:var(--coral-d);border-color:rgba(232,118,106,.4);background:var(--coral-1)}
   .ghost-btn--pkg:hover{color:var(--coral-d)}
   .topbar__act .gb-short{display:none}
+  .langtoggle{display:inline-flex;flex:none;align-items:center;gap:2px;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:99px;padding:3px;box-shadow:var(--shadow-s)}
+  .langtoggle button{border:0;background:transparent;font-size:11.5px;font-weight:800;color:var(--ink-3);padding:6px 8px;border-radius:99px;cursor:pointer;line-height:1;letter-spacing:.02em}
+  .langtoggle button.is-on{background:var(--mint);color:#fff;box-shadow:0 4px 10px rgba(89,183,162,.32)}
   @media (max-width:480px){
-    .topbar{gap:8px;padding:10px 12px 8px}
+    .topbar{gap:6px;padding:10px 10px 8px}
     .logo{width:34px;height:34px;border-radius:12px}
     .brand{gap:8px}
-    .topbar__act{gap:5px}
-    .ghost-btn{padding:8px 10px;font-size:11.5px}
+    .topbar__act{gap:4px}
+    .ghost-btn{padding:8px 9px;font-size:11.5px}
     .ghost-btn--icon{padding:8px 9px}
     .topbar__act .gb-long{display:none}
     .topbar__act .gb-short{display:inline}
+    .langtoggle{padding:2px;gap:1px}
+    .langtoggle button{font-size:10.5px;padding:6px 6px}
+    .brand h1{font-size:15px}
+    .clinic{font-size:10.8px}
   }
 
   /* ---------- rail ---------- */
@@ -504,6 +511,45 @@
     .rc-ing--off{font-weight:700}
     .rc-foot{margin-top:2.6mm;padding-top:1.8mm;border-top:2.5px solid #000;font-size:10.5px;font-weight:800;text-align:center;line-height:1.4}
     .rc-foot2{margin:.8mm 0 0;font-size:9px;text-align:center;color:#000}
+    .rc-care{display:flex;align-items:center;gap:2.5mm;margin-top:2.6mm;padding-top:2mm;border-top:1px solid #000}
+    .rc-qr{flex:none;width:22mm;height:22mm}
+    .rc-qr svg{width:22mm;height:22mm;display:block}
+    .rc-qr svg path{fill:#000 !important}
+    .rc-qr svg rect{fill:transparent !important}
+    .rc-care__t{font-size:9.6px;font-weight:800;line-height:1.45}
+  }
+
+  /* ---------- 비급여 동의서 모달 ---------- */
+  .btn--consent{background:var(--mint-1);border-color:rgba(89,183,162,.55);color:var(--mint-d);flex:none}
+  .btn--consent:hover{color:var(--mint-d)}
+  .modal--consent{align-items:flex-start;padding:10px}
+  .modal--consent .modal__panel{width:min(880px,100%);max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);padding:18px 16px 16px;margin:auto}
+  .consent__doc{background:#F7F3EE;border:1px solid var(--line);border-radius:16px;padding:4px 4px 2px;overflow:auto;max-height:40vh}
+  .consent__doc .csdoc{font-size:9.3pt;padding:4mm 3mm 3mm;box-shadow:none}
+  .consent__form{margin-top:14px}
+  .consent__form .field{display:block;margin:6px 0 0}
+  .field__k{display:block;font-size:12.2px;font-weight:800;color:var(--ink-2);margin-bottom:6px}
+  .consent__form input[type="text"]{width:100%;font-family:inherit;font-size:14.5px;color:var(--ink);background:#FFFDFB;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px}
+  .consent__form input[type="text"]:focus{outline:none;border-color:var(--coral);box-shadow:0 0 0 4px rgba(232,118,106,.13)}
+  .consent__h{margin:0 0 9px;font-size:15px;font-weight:800}
+  .check-row{margin:0 0 8px}
+  .check-row label{display:flex;gap:8px;align-items:flex-start;cursor:pointer;font-size:13.2px;font-weight:700;line-height:1.5;color:var(--ink)}
+  .check-row input{width:19px;height:19px;margin:2px 0 0;flex:none;accent-color:var(--coral)}
+  .consent__hint{margin:5px 0 10px;font-size:11.4px;color:var(--ink-3);line-height:1.5}
+  .consent__sigwrap{margin:4px 0 0}
+  .consent__sighead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+  .sigpad{position:relative;border:1.5px dashed rgba(232,118,106,.55);border-radius:14px;background:#FFFDFB;overflow:hidden}
+  .sigpad canvas{display:block;width:100%;height:150px;touch-action:none;cursor:crosshair}
+  .sigpad__hint{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:13px;font-weight:700;color:var(--ink-3)}
+  .consent__acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+  .consent__acts .btn{font-size:13px;padding:12px 13px;border-radius:14px;flex:1 1 auto}
+  .consent__acts .btn--print{background:var(--coral-1);border-color:rgba(232,118,106,.5);color:var(--coral-d)}
+  @media (max-width:560px){
+    .modal--consent{padding:6px}
+    .modal--consent .modal__panel{padding:14px 12px 12px;border-radius:20px}
+    .consent__doc{max-height:38vh}
+    .sigpad canvas{height:150px}
+    .consent__acts .btn{flex:1 1 100%}
   }
 </style>
 </head>
@@ -517,11 +563,16 @@
       </span>
       <div class="brand__txt">
         <p class="clinic" id="clinicLabel">수메디 클리닉 (샘플)</p>
-        <h1>수액 AI 사전 상담</h1>
+        <h1 id="brandTitle">수액 AI 사전 상담</h1>
       </div>
     </div>
     <div class="topbar__act">
-      <button class="ghost-btn ghost-btn--pkg" id="openPackages" type="button" aria-label="패키지 메뉴판"><span aria-hidden="true">📋</span><span class="gb-long"> 패키지 메뉴판</span><span class="gb-short"> 메뉴판</span></button>
+      <div class="langtoggle" id="langToggle" role="group" aria-label="언어">
+        <button type="button" data-lang="ko" class="is-on" aria-pressed="true">KO</button>
+        <button type="button" data-lang="ja" aria-pressed="false">JA</button>
+        <button type="button" data-lang="zh" aria-pressed="false">ZH</button>
+      </div>
+      <button class="ghost-btn ghost-btn--pkg" id="openPackages" type="button" aria-label="패키지 메뉴판"><span aria-hidden="true">📋</span><span class="gb-long" id="pkgBtnLong"> 패키지 메뉴판</span><span class="gb-short" id="pkgBtnShort"> 메뉴판</span></button>
       <button class="ghost-btn" id="resetTop" type="button" aria-label="다음 환자"><span aria-hidden="true">↺</span><span class="gb-long"> 다음 환자</span></button>
     </div>
   </header>
@@ -529,10 +580,10 @@
   <div class="rail">
     <div class="rail__track"><span class="rail__fill" id="railFill"></span></div>
     <ol class="rail__steps" id="railSteps">
-      <li data-p="1"><b>1</b><span>증상</span></li>
-      <li data-p="2"><b>2</b><span>기간</span></li>
-      <li data-p="3"><b>3</b><span>생활</span></li>
-      <li data-p="4"><b>4</b><span>안전</span></li>
+      <li data-p="1"><b>1</b><span id="rail1">증상</span></li>
+      <li data-p="2"><b>2</b><span id="rail2">기간</span></li>
+      <li data-p="3"><b>3</b><span id="rail3">생활</span></li>
+      <li data-p="4"><b>4</b><span id="rail4">안전</span></li>
     </ol>
   </div>
 
@@ -556,7 +607,7 @@
         <textarea id="inp" rows="1" placeholder="편하게 말씀해 주세요" autocomplete="off" aria-label="상담 내용 입력"></textarea>
         <button class="send" id="sendBtn" type="button" aria-label="보내기">↑</button>
       </div>
-      <p class="priv">입력하신 내용은 태블릿에 저장되지 않아요 · 진단이 아닌 사전 상담이에요</p>
+      <p class="priv" id="privNote">입력하신 내용은 태블릿에 저장되지 않아요 · 진단이 아닌 사전 상담이에요</p>
     </div>
   </div>
 </div>
@@ -573,7 +624,7 @@
       <div><h2 id="sumTitle">상담 요약</h2></div>
       <button class="x-btn" id="sumClose" type="button" aria-label="닫기">✕</button>
     </div>
-    <p class="modal__lead">접수처·원장님께 전달할 요약이에요. 글자를 꾸욱 눌러 직접 복사하셔도 돼요.</p>
+    <p class="modal__lead" id="sumLead">접수처·원장님께 전달할 요약이에요. 글자를 꾸욱 눌러 직접 복사하셔도 돼요.</p>
     <textarea id="sumText" readonly aria-label="상담 요약 글"></textarea>
     <div class="modal__foot">
       <span class="spacer"></span>
@@ -588,23 +639,58 @@
   <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="pkgTitle">
     <div class="modal__head">
       <div>
-        <p class="pkg-kicker">원내 수액 패키지</p>
+        <p class="pkg-kicker" id="pkgKicker">원내 수액 패키지</p>
         <h2 id="pkgTitle">선택별 패키지 메뉴판</h2>
       </div>
       <button class="x-btn" id="pkgClose" type="button" aria-label="닫기">✕</button>
     </div>
-    <p class="pkg-lead">받고 싶은 패키지를 눌러 선택해 보세요. 회차 안에 원하는 항목을 골라 받는 구성이에요.</p>
+    <p class="pkg-lead" id="pkgLead">받고 싶은 패키지를 눌러 선택해 보세요. 회차 안에 원하는 항목을 골라 받는 구성이에요.</p>
     <div class="pkg-grid" id="pkgGrid" role="radiogroup" aria-label="선택별 패키지"></div>
     <div class="pkg-bar" id="pkgBar"></div>
-    <div class="pkg-safe"><span aria-hidden="true">⚠️</span><span><b>배합금기 주의</b> · 신데렐라(치옥트산)와 비타민C는 한 수액에 섞지 않고 분리해 단독으로 투여해요. 조제 전 원장님이 확인합니다.</span></div>
-    <p class="pkg-fine">구성·횟수·금액은 원내 기준에 따라 조정될 수 있어요. 실제 조제와 투여는 원장님 진찰 후 결정됩니다.</p>
+    <div class="pkg-safe"><span aria-hidden="true">⚠️</span><span><b id="pkgSafeB">배합금기 주의</b> · <span id="pkgSafeT">신데렐라(치옥트산)와 비타민C는 한 수액에 섞지 않고 분리해 단독으로 투여해요. 조제 전 원장님이 확인합니다.</span></span></div>
+    <p class="pkg-fine" id="pkgFine">구성·횟수·금액은 원내 기준에 따라 조정될 수 있어요. 실제 조제와 투여는 원장님 진찰 후 결정됩니다.</p>
   </div>
 </div>
 
-<!-- ================= core engine (data + pure logic, no DOM) ================= -->
-<!-- ================= config + shared core engine ================= -->
+<!-- ================= consent modal (비급여 수액 시술 동의서) ================= -->
+<div class="modal modal--consent" id="consentModal" hidden>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+    <div class="modal__head">
+      <div><h2 id="consentTitle">비급여 수액 시술 동의서</h2></div>
+      <button class="x-btn" id="consentClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="modal__lead" id="consentLead"></p>
+    <div class="consent__doc" id="consentDoc"></div>
+    <div class="consent__form">
+      <h3 class="consent__h" id="consentFormTitle"></h3>
+      <div class="check-row"><label><input type="checkbox" id="consentAgree1"><span id="consentAgree1Txt"></span></label></div>
+      <div class="check-row"><label><input type="checkbox" id="consentAgree2"><span id="consentAgree2Txt"></span></label></div>
+      <label class="field">
+        <span class="field__k" id="consentNameLabel"></span>
+        <input type="text" id="consentName" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="환자 성명을 입력해 주세요">
+      </label>
+      <p class="consent__hint" id="consentNameHint"></p>
+      <div class="consent__sigwrap">
+        <div class="consent__sighead"><span class="field__k" id="consentSignLabel"></span><button type="button" class="ghost-btn" id="consentSignClear"></button></div>
+        <div class="sigpad"><canvas id="sigPad" width="600" height="170"></canvas><span class="sigpad__hint" id="sigHint"></span></div>
+      </div>
+      <div class="consent__acts">
+        <button class="btn btn--ghost btn--print" type="button" id="consentPrint"></button>
+        <button class="btn btn--ghost" type="button" id="consentArchive"></button>
+        <button class="btn btn--ghost" type="button" id="consentPng"></button>
+        <button class="btn btn--ghost" type="button" id="consentClose2"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= shared modules ================= -->
 <script src="./config.js"></script>
 <script src="./core.js"></script>
+<script src="./qrcode-mini.js"></script>
+<script src="./i18n.js"></script>
+<script src="./consent-doc.js"></script>
+<script src="./consent-store.js"></script>
 
 <!-- ================= chat UI ================= -->
 <script id="iv-ui">
@@ -613,6 +699,10 @@
 
   if (typeof document === 'undefined') return;
   var CORE = window.IVCORE;
+  var I18N = window.IVI18N;
+  var CONSENT = window.IVCONSENT;
+  var CSTORE = window.IVCONSENT_STORE;
+  var QRMini = window.QRMini;
 
   var $ = function (s, r){ return (r || document).querySelector(s); };
   var $$ = function (s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -636,6 +726,23 @@
 
   var DEFAULT_CLINIC = '수메디 클리닉 (샘플)';
 
+  /* ---------------- 병원(clinic) 모드 · 언어 ---------------- */
+  var QS = (function (){
+    try { return new URLSearchParams(location.search); }
+    catch (e) { return { get: function (){ return null; } }; }
+  })();
+  function normClinic(s){
+    s = String(s == null ? '' : s).trim().toLowerCase();
+    return /^[a-z0-9][a-z0-9_-]{0,31}$/.test(s) ? s : 'default';
+  }
+  var CLINIC = normClinic(QS.get('clinic'));
+  /* 기본(default)은 기존 키(ivc.data 등) 그대로, 다른 병원은 ivc.data.<clinic> 처럼 분리 */
+  function lsKey(base){ return CLINIC === 'default' ? base : base + '.' + CLINIC; }
+
+  var LANG = I18N.norm(QS.get('lang') || LS.get('ivc.lang') || 'ko');
+  function T(key, vars){ return I18N.t(LANG, key, vars); }
+  function PD(group, id){ return I18N.pick(LANG, group, id); }
+
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
 
   function defaultCfg(){
@@ -644,9 +751,9 @@
 
   function loadCfg(){
     var base = defaultCfg();
-    var clinic = LS.get('ivc.clinic');
+    var clinic = LS.get(lsKey('ivc.clinic'));
     base.clinic = (clinic && clinic.trim()) ? clinic : DEFAULT_CLINIC;
-    base.showPrice = LS.get('ivc.showPrice') === '1';
+    base.showPrice = LS.get(lsKey('ivc.showPrice')) === '1';
     base.key = LS.get('ivc.geminiKey') || '';
     return base;
   }
@@ -666,7 +773,8 @@
     safetyUnknown: false,
     intensity: null,
     plan: null,
-    gemini: null
+    gemini: null,
+    statLogged: false
   };
 
   var thread = $('#thread');
@@ -679,6 +787,7 @@
   var sendBtn = $('#sendBtn');
   var toastTimer = null;
   var backBar = $('#backBar');
+  var consentModal = $('#consentModal');
 
   var AVATAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 3.9 5 6.4 5 8.9A5 5 0 1 1 7 11.9C7 9.4 9 6.9 12 3z" fill="#fff"/></svg>';
 
@@ -696,7 +805,6 @@
     '</svg>';
 
   /* ---------------- 패키지 메뉴판 ---------------- */
-  /* 기본값은 core.js 의 IVCORE.PACKAGES (관리자 페이지와 같은 시드) · 금액은 「코스 가격 표시」 설정과 연동(기본 숨김) */
   var PACKAGES = clone(CORE.PACKAGES);
 
   var DEFAULT_DATA = clone({ clinic: DEFAULT_CLINIC, showPrice: false, products: CORE.PRODUCTS, courses: CORE.COURSES, packages: PACKAGES });
@@ -716,18 +824,20 @@
 
   (function loadData(){
     var saved = null;
-    try { saved = JSON.parse(LS.get('ivc.data')); } catch (e) {}
+    try { saved = JSON.parse(LS.get(lsKey('ivc.data'))); } catch (e) {}
     if (validData(saved)){
       applyData(saved);
       if (saved.clinic !== undefined) cfg.clinic = (saved.clinic && String(saved.clinic).trim()) ? String(saved.clinic) : DEFAULT_CLINIC;
       if (saved.showPrice !== undefined) cfg.showPrice = !!saved.showPrice;
       return;
     }
-    /* 이전 버전에서 바꾼 코스명·가격 이어받기 */
-    CORE.COURSES.forEach(function (c){
-      c.name = LS.get('ivc.c' + c.id + '.name') || c.name;
-      c.price = LS.get('ivc.c' + c.id + '.price') || c.price;
-    });
+    /* 이전 버전에서 바꾼 코스명·가격 이어받기 (default 모드만) */
+    if (CLINIC === 'default'){
+      CORE.COURSES.forEach(function (c){
+        c.name = LS.get('ivc.c' + c.id + '.name') || c.name;
+        c.price = LS.get('ivc.c' + c.id + '.price') || c.price;
+      });
+    }
   })();
 
   var pkgSel = null;   /* { no:'02', plan:0 } */
@@ -745,21 +855,25 @@
     grid.innerHTML = PACKAGES.map(function (p){
       var checked = !!(pkgSel && pkgSel.no === p.no);
       var onPlan = checked ? pkgSel.plan : -1;
-      var items = p.items.map(function (id){ var x = CORE.PRODUCTS.filter(function (q){ return q.id === id; })[0]; return x ? '<li class="pkg-item">' + esc(x.name) + '</li>' : ''; }).join('');
+      var pi = I18N.pkg(LANG, p);
+      var items = p.items.map(function (id){
+        var x = CORE.PRODUCTS.filter(function (q){ return q.id === id; })[0];
+        return x ? '<li class="pkg-item">' + esc(I18N.product(LANG, x.name)) + '</li>' : '';
+      }).join('');
       var plans = p.plans.map(function (pl, i){
         return '<div class="pkg-plan' + (onPlan === i ? ' is-on' : '') + '" data-plan="' + i + '">' +
-          '<span class="pkg-plan__n">' + esc(pl.label) + '</span>' +
-          (cfg.showPrice ? '<span class="pkg-plan__p">' + esc(pl.price) + '</span>' : '') +
+          '<span class="pkg-plan__n">' + esc(I18N.label(LANG, pl.label)) + '</span>' +
+          (cfg.showPrice ? '<span class="pkg-plan__p">' + esc(I18N.price(LANG, pl.price)) + '</span>' : '') +
         '</div>';
       }).join('');
       return '<div class="pkg-card" role="radio" tabindex="0" aria-checked="' + (checked ? 'true' : 'false') + '" data-no="' + esc(p.no) + '">' +
         '<div class="pkg-card__head">' +
-          '<div class="pkg-card__top"><span class="pkg-no">' + esc(p.no) + '</span><span class="pkg-check">✓ 선택됨</span></div>' +
-          '<h3 class="pkg-card__t">' + esc(p.name) + '</h3>' +
-          '<p class="pkg-card__d">' + esc(p.desc) + '</p>' +
+          '<div class="pkg-card__top"><span class="pkg-no">' + esc(p.no) + '</span><span class="pkg-check">' + esc(T('pkgChecked')) + '</span></div>' +
+          '<h3 class="pkg-card__t">' + esc(pi.name) + '</h3>' +
+          '<p class="pkg-card__d">' + esc(pi.desc) + '</p>' +
         '</div>' +
         '<ul class="pkg-items">' + items + '</ul>' +
-        (p.legend ? '<p class="pkg-legend">' + esc(p.legend) + '</p>' : '') +
+        (pi.legend ? '<p class="pkg-legend">' + esc(pi.legend) + '</p>' : '') +
         '<div class="pkg-price">' + plans + '</div>' +
       '</div>';
     }).join('');
@@ -768,15 +882,16 @@
     var barHtml = '';
     if (pick){
       var pl = pick.plans[pkgSel.plan] || pick.plans[0];
-      barHtml += '<span class="pkg-bar__pick"><b>✓ ' + esc(pick.no + ' ' + pick.name) + '</b> · ' + esc(pl.label) +
-        (cfg.showPrice ? ' · ' + esc(pl.price) : '') + '</span>' +
+      var ppi = I18N.pkg(LANG, pick);
+      barHtml += '<span class="pkg-bar__pick"><b>' + esc(T('pkgSelectedVal', { no: pick.no, name: ppi.name })) + '</b> · ' + esc(I18N.label(LANG, pl.label)) +
+        (cfg.showPrice ? ' · ' + esc(I18N.price(LANG, pl.price)) : '') + '</span>' +
         '<span class="pkg-bar__act">' +
-          '<button class="pkg-bar__btn pkg-bar__btn--clear" id="pkgClear" type="button">선택 해제</button>' +
-          '<button class="pkg-bar__btn" id="pkgDone" type="button">닫기</button>' +
+          '<button class="pkg-bar__btn pkg-bar__btn--clear" id="pkgClear" type="button">' + esc(T('pkgClear')) + '</button>' +
+          '<button class="pkg-bar__btn" id="pkgDone" type="button">' + esc(T('pkgDone')) + '</button>' +
         '</span>';
     } else {
-      barHtml += '<span class="pkg-bar__hint">패키지를 누르면 선택돼요</span>' +
-        '<span class="pkg-bar__act"><button class="pkg-bar__btn" id="pkgDone" type="button">닫기</button></span>';
+      barHtml += '<span class="pkg-bar__hint">' + esc(T('pkgHint')) + '</span>' +
+        '<span class="pkg-bar__act"><button class="pkg-bar__btn" id="pkgDone" type="button">' + esc(T('pkgDone')) + '</button></span>';
     }
     bar.innerHTML = barHtml;
   }
@@ -881,7 +996,7 @@
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function (){ el.hidden = true; }, 2100);
+    toastTimer = setTimeout(function (){ el.hidden = true; }, 2300);
   }
 
   /* ---------------- rail ---------------- */
@@ -895,16 +1010,107 @@
     });
   }
 
+  /* ---------------- localized data helpers ---------------- */
+  function condOf(id){
+    var c = CORE.conditionById(id) || {};
+    var d = PD('cond', id) || {};
+    return { id:id, emoji:c.emoji || '', chip:d.chip || c.chip || id, label:d.label || c.label || id, tag:d.tag || c.tag || id };
+  }
+  function patternOf(id){
+    var p = CORE.patternById(id) || {};
+    var d = PD('pattern', id) || {};
+    return { id:id, emoji:p.emoji || '', label:d.label || p.label || id };
+  }
+  function flagOf(id){
+    var f = CORE.flagById(id) || {};
+    var d = PD('flag', id) || {};
+    return { id:id, label:d.label || f.label || id, short:d.short || f.short || d.label || f.label || id };
+  }
+  function durOf(id){
+    var x = CORE.durationById(id) || {};
+    var d = PD('duration', id) || {};
+    var label = d.label || x.label || id;
+    return { id:id, emoji:x.emoji || '', label:label, short:d.short || x.short || label, say:d.say || x.say || '' };
+  }
+
+  /* 결과·접수표·동의서에 쓰는 표시용 플랜(현재 언어) */
+  function viewPlan(raw){
+    if (!raw) return raw;
+    if (LANG === 'ko') return raw;
+    var flags = raw.flags || [];
+
+    function locCourse(c){
+      var ci = I18N.course(LANG, { id:c.id, name:c.name, blurb:c.blurb, mood:c.mood, base:c.base, time:c.time });
+      var comps = (c.components || []).map(function (n){ return I18N.product(LANG, n); });
+      var removed = (c.removed || []).map(function (n){ return I18N.product(LANG, n); });
+      var badges = [];
+      (c.removed || []).forEach(function (orig){
+        var prod = CORE.PRODUCTS.filter(function (p){ return p.name === orig; })[0];
+        var fl = prod ? prod.exclude : [];
+        var flNames = fl.map(function (f){ return flagOf(f).short; }).filter(Boolean).join('·');
+        badges.push(T('badgeRemoved', { flag: flNames, name: I18N.product(LANG, orig) }));
+      });
+      if (flags.indexOf('diabetes') > -1) badges.push(flagOf('diabetes').short + ' — ' + T('badgeDiabetes'));
+      if (flags.indexOf('heart') > -1) badges.push(T('badgeHeart'));
+      if (flags.indexOf('allergy') > -1) badges.push(T('badgeAllergy'));
+      return {
+        id:c.id, name:ci.name, price:I18N.price(LANG, c.price),
+        components:comps, removed:removed, badges:badges,
+        base:ci.base, time:ci.time, mood:ci.mood, blurb:ci.blurb
+      };
+    }
+
+    var tags = (raw.conds && raw.conds.length ? raw.conds : []).map(function (id){ return condOf(id).tag; });
+    if (!tags.length && raw.tags) tags = raw.tags.slice();
+    var patternLabels = (raw.patterns || []).map(function (id){ return patternOf(id).label; });
+    var flagItems = (raw.flagItems || []).map(function (f){ return { id:f.id, label:flagOf(f.id).label, level:f.level }; });
+    var notes = (raw.notes || []).map(function (n){
+      var d = PD('note', n.id);
+      if (!d) return n;
+      return { id:n.id, level:n.level, title:d.title, text:d.text };
+    });
+    var dur = raw.duration ? durOf(raw.duration) : null;
+    var durationLabel = dur ? dur.label : null;
+    var safetyLabel = flagItems.length
+      ? flagItems.map(function (f){ return f.label; }).join(' · ')
+      : (raw.safetyUnknown ? T('hvUnknown') : T('rcOk'));
+    var primary = locCourse(raw.primary);
+    var secondary = locCourse(raw.secondary);
+
+    /* 소견 문장 — 언어별 문장 틀 */
+    var parts = [];
+    if (LANG === 'ja'){
+      parts.push('お話しいただいた内容をまとめると、「' + tags.join(' · ') + '」が今日もっとも重なっています。');
+      if (dur && dur.id !== 'unknown' && dur.say) parts.push(dur.say);
+      if (patternLabels.length) parts.push('生活習慣では「' + patternLabels.join(' · ') + '」とのことでした。');
+      if (flagItems.length) parts.push('安全確認で「' + safetyLabel + '」に該当するため、調合前に院長が必ず確認します。');
+      else if (!raw.safetyUnknown) parts.push('安全確認では特に問題ありませんでした。');
+      parts.push('このような時に院内でよく選ばれる組み合わせが「' + primary.name + '」です。');
+    } else {
+      parts.push('综合您所说的内容，今天最突出的是「' + tags.join(' · ') + '」。');
+      if (dur && dur.id !== 'unknown' && dur.say) parts.push(dur.say);
+      if (patternLabels.length) parts.push('生活习惯方面，您提到「' + patternLabels.join(' · ') + '」。');
+      if (flagItems.length) parts.push('安全确认中有「' + safetyLabel + '」项，调配前院长会务必确认。');
+      else if (!raw.safetyUnknown) parts.push('安全确认中没有特别情况。');
+      parts.push('这种情况下院内最常选择的组合是「' + primary.name + '」。');
+    }
+
+    return {
+      conds: raw.conds, patterns: raw.patterns, duration: raw.duration, flags: raw.flags,
+      flagItems: flagItems, safetyUnknown: raw.safetyUnknown, intensity: raw.intensity,
+      tags: tags, durationLabel: durationLabel, patternLabels: patternLabels,
+      safetyLabel: safetyLabel, notes: notes, primary: primary, secondary: secondary,
+      hasStrong: (raw.notes || []).some(function (n){ return n.level === 'strong'; }),
+      opinion: parts.join(' '),
+      at: raw.at, atFull: raw.atFull
+    };
+  }
+
   /* ---------------- composer / chips ---------------- */
-  var PLACEHOLDERS = {
-    0:'편하게 말씀해 주세요',
-    1:'예: 어제 술을 많이 마셨어요',
-    2:'예: 사흘째 이어져요',
-    3:'예: 요즘 야근이 많아요',
-    4:'예: 당뇨는 없어요',
-    5:'정리하고 있어요…',
-    6:'정리하고 있어요…'
-  };
+  function placeholderFor(stage){
+    var k = stage >= 5 ? 'ph5' : ('ph' + stage);
+    return T(k);
+  }
 
   function setChips(items, multi){
     chipsEl.innerHTML = '';
@@ -927,16 +1133,33 @@
     updateBundle();
   }
 
+  function syncChipPressed(){
+    var list = st.stage === 4 ? st.selFlags : st.selConds;
+    $$('#chips .chip').forEach(function (b){
+      b.setAttribute('aria-pressed', list.indexOf(b.dataset.chip) > -1 ? 'true' : 'false');
+    });
+  }
+
+  function redrawChipsForStage(){
+    if (st.stage === 1){
+      setChips(CORE.CONDITIONS.map(function (c){ var d = condOf(c.id); return { id:c.id, emoji:c.emoji, chip:d.chip, label:d.label }; }), true);
+      syncChipPressed();
+    } else if (st.stage === 2){
+      setChips(CORE.DURATIONS.map(function (d){ var x = durOf(d.id); return { id:d.id, emoji:d.emoji, chip:x.label, label:x.label }; }), false);
+    } else if (st.stage === 3){
+      setChips(CORE.PATTERNS.map(function (p){ var x = patternOf(p.id); return { id:p.id, emoji:p.emoji, chip:x.label, label:x.label }; }), false);
+    } else if (st.stage === 4){
+      setChips(CORE.FLAGS.map(function (f){ var x = flagOf(f.id); return { id:f.id, chip:x.label, label:x.label, flag:true }; }), true);
+      syncChipPressed();
+    }
+  }
+
   function selectedLabels(){
     var list = st.stage === 4 ? st.selFlags : st.selConds;
-    var labels = [];
-    var pool = st.stage === 4 ? CORE.FLAGS : CORE.CONDITIONS;
-    list.forEach(function (id){
-      var row = null;
-      pool.forEach(function (r){ if (r.id === id) row = r; });
-      if (row) labels.push(row.chip || row.short || row.label);
-    });
-    return labels;
+    if (st.stage === 4){
+      return list.map(function (id){ return flagOf(id).short; });
+    }
+    return list.map(function (id){ return condOf(id).chip; });
   }
 
   function updateBundle(){
@@ -946,13 +1169,13 @@
     bundleBtn.hidden = false;
     var labels = selectedLabels();
     bundleBtn.textContent = st.stage === 4
-      ? (labels.length + '개 확인하고 정리하기 →')
-      : (labels.length + '개 증상으로 상담 시작 →');
+      ? T('bundleFlag', { n: labels.length })
+      : T('bundleCond', { n: labels.length });
   }
 
   function setComposerForStage(step){
     inp.value = '';
-    inp.placeholder = PLACEHOLDERS[step] || '편하게 말씀해 주세요';
+    inp.placeholder = placeholderFor(step);
     inp.disabled = st.busy;
     sendBtn.disabled = st.busy;
     autoGrow();
@@ -967,58 +1190,53 @@
   function askSymptom(){
     st.stage = 1;
     setRail(1);
-    setChips(CORE.CONDITIONS.map(function (c){ return { id:c.id, emoji:c.emoji, chip:c.chip, label:c.label }; }), true);
+    redrawChipsForStage();
     setComposerForStage(1);
-    return say('오늘 어디가 가장 힘드신가요? 편하게 말씀해 주세요.', { force:true })
-      .then(function (){ return say('예: 어제 술을 많이 마셨어요 · 감기 몸살 기운이 있어요 · 피부 탄력이 떨어졌어요', { force:true, hint:true, delay:300 }); })
+    return say(T('q1'), { force:true })
+      .then(function (){ return say(T('q1ex'), { force:true, hint:true, delay:300 }); })
       .then(function (){ scrollDown(); });
   }
 
   function askDuration(){
     st.stage = 2;
     setRail(2);
-    setChips(CORE.DURATIONS.map(function (d){ return { id:d.id, emoji:d.emoji, chip:d.label, label:d.label }; }), false);
+    redrawChipsForStage();
     setComposerForStage(2);
-    return say('이게 언제부터 그러셨어요? 기간에 따라 접근을 조금 다르게 봐요.');
+    return say(T('q2'));
   }
 
   function askPattern(){
     st.stage = 3;
     setRail(3);
-    setChips(CORE.PATTERNS.map(function (p){ return { id:p.id, emoji:p.emoji, chip:p.label, label:p.label }; }), false);
+    redrawChipsForStage();
     setComposerForStage(3);
-    return say('요즘 생활은 어떠세요? 수액 조합을 고를 때 회복 속도를 좌우하는 부분이라 여쭤봐요.');
+    return say(T('q3'));
   }
 
   function askSafety(){
     st.stage = 4;
     setRail(4);
-    setChips(CORE.FLAGS.map(function (f){ return { id:f.id, chip:f.label, label:f.label, flag:true }; }), true);
     st.selFlags = st.flags.slice();
-    $$('#chips .chip').forEach(function (b){
-      b.setAttribute('aria-pressed', st.selFlags.indexOf(b.dataset.chip) > -1 ? 'true' : 'false');
-    });
+    redrawChipsForStage();
+    syncChipPressed();
     updateBundle();
     setComposerForStage(4);
-    return say('마지막으로 꼭 확인할 게 하나 있어요. 조제 전에 안전을 확인하는 절차예요. 해당되는 게 있으실까요?');
+    return say(T('q4'));
   }
 
   /* ---------------- answers ---------------- */
   function symptomAck(conds, res){
-    var tags = CORE.uniq(conds.map(function (id){
-      var c = CORE.conditionById(id);
-      return c ? c.tag : id;
-    }));
+    var tags = CORE.uniq(conds.map(function (id){ return condOf(id).tag; }));
     var lines = [];
     if (conds.length === 1 && conds[0] === 'wellness'){
-      lines.push('말씀 잘 들었어요. 딱 짚어 말하기 어려운 날도 많죠. 그럼 오늘은 기본 컨디션을 차분히 챙기는 쪽으로 볼게요.');
+      lines.push(T('ackWellness'));
     } else {
       lines.push(tags.length > 1
-        ? '말씀하신 결 보면 「' + tags.join(' · ') + '」이 함께 보여요.'
-        : '말씀하신 결 보면 「' + tags[0] + '」 쪽이 제일 크게 보여요.');
-      lines.push(CORE.TOP_SAY[conds[0]] || CORE.TOP_SAY.wellness);
+        ? T('ackTagsMulti', { tags: tags.join(' · ') })
+        : T('ackTagsOne', { tags: tags[0] }));
+      lines.push(PD('topSay', conds[0]) || PD('topSay', 'wellness'));
     }
-    if (res && res.intensity === 'high') lines.push('많이 힘드시다고 하셨으니, 오늘은 무리하지 마시고 편하게 계시는 게 좋아요.');
+    if (res && res.intensity === 'high') lines.push(T('ackIntensity'));
     return lines;
   }
 
@@ -1036,11 +1254,11 @@
     await sayAll(symptomAck(conds, res));
 
     if (st.duration){
-      var d = CORE.durationById(st.duration);
+      var d = durOf(st.duration);
       if (d.id === 'unknown'){
-        await say('기간은 잘 모르신다고 하셨으니, 오늘 컨디션 기준으로 볼게요.');
+        await say(T('durUnknownInMsg'));
       } else {
-        await say('말씀 중에 「' + d.label + '」' + CORE.josa(d.label, '이라고', '라고') + ' 하셨으니 기간은 넘어갈게요. ' + d.say);
+        await say(T('durInMsg', { label: d.label, say: d.say }));
       }
       return continueAfterDuration();
     }
@@ -1049,8 +1267,8 @@
 
   async function continueAfterDuration(){
     if (st.patterns.length){
-      var pl = st.patterns.map(function (id){ var p = CORE.patternById(id); return p ? p.label : id; });
-      await say('생활 패턴은 「' + pl.join(' · ') + '」' + CORE.josa(pl[pl.length-1], '으로', '로') + ' 이해했어요. 그대로 반영할게요.');
+      var pl = st.patterns.map(function (id){ return patternOf(id).label; });
+      await say(T('patInMsg', { labels: pl.join(' · ') }));
       return askSafety();
     }
     await askPattern();
@@ -1059,17 +1277,13 @@
   async function handleDuration(text, id){
     var res = CORE.parseInput(text);
     var dur = id || res.duration;
-    if (!dur){
-      dur = 'unknown';
-    }
+    if (!dur) dur = 'unknown';
     st.duration = dur;
     if (res.patterns.length) st.patterns = CORE.uniq(st.patterns.concat(res.patterns));
     if (res.flags.length) st.flags = CORE.uniq(st.flags.concat(res.flags));
     setChips(null, false);
-    var d = CORE.durationById(dur);
-    await say(d.id === 'unknown'
-      ? '기간은 기억나지 않으신다고 하셨으니, 오늘 컨디션 기준으로 정리할게요.'
-      : '「' + d.label + '」' + CORE.josa(d.label, '이라고', '라고') + ' 하셨군요. ' + d.say);
+    var d = durOf(dur);
+    await say(d.id === 'unknown' ? T('durUnknown') : T('durOk', { label: d.label, say: d.say }));
     await continueAfterDuration();
   }
 
@@ -1083,18 +1297,12 @@
     var lines = [];
     var first = pats[0];
     if (first === 'none'){
-      lines.push('생활 패턴에 특별한 무리는 없으시다니, 기본 컨디션 관리로 충분해요.');
+      lines.push(T('patNone'));
     } else {
-      var p = CORE.patternById(first);
-      lines.push('「' + (p ? p.label : first) + '」' + CORE.josa(p ? p.label : first, '이라고', '라고') + ' 하셨군요.');
-      var sayMap = {
-        sleep:'잠이 부족하면 회복 속도가 느려져서, 수분과 비타민 B군을 조금 더 챙기는 조합이 잘 맞아요.',
-        overwork:'일이 몰리는 시기엔 기력 소모가 커서, 마그네슘까지 함께 보는 조합을 많이 찾으세요.',
-        season:'환절기엔 체력이 먼저 떨어져요. 면역 쪽을 함께 챙기는 조합이 어울려요.',
-        drink:'음주가 잦으시면 수분·전해질과 간 부담을 함께 봐야 해요.',
-        dry:'건조하거나 자외선을 많이 받으시면 항산화 쪽을 함께 보는 게 좋아요.'
-      };
-      if (sayMap[first]) lines.push(sayMap[first]);
+      var p = patternOf(first);
+      lines.push(T('patAck', { label: p.label }));
+      var psy = PD('patternSay', first);
+      if (psy) lines.push(psy);
     }
     await sayAll(lines);
     await askSafety();
@@ -1113,31 +1321,31 @@
     setChips(null, false);
 
     if (st.flags.length){
-      var lines = st.flags.map(function (f){ return CORE.FLAG_SAY[f]; }).filter(Boolean);
+      var lines = st.flags.map(function (f){ return PD('flagSay', f); }).filter(Boolean);
       await sayAll(lines);
     } else if (st.safetyUnknown){
-      await say('확인하지 못한 항목이 있으면 조제 전에 원장님이 직접 확인하셔야 해요. 그렇게 표시해 둘게요.');
+      await say(T('safetyUnknownSay'));
     } else {
-      await say(CORE.FLAG_SAY.none);
+      await say(PD('flagSay', 'none'));
     }
     await runAnalysis();
   }
 
   /* ---------------- analysis animation ---------------- */
   function analysisSteps(){
-    var tags = CORE.uniq(st.conds.map(function (id){ var c = CORE.conditionById(id); return c ? c.tag : id; }));
+    var tags = CORE.uniq(st.conds.map(function (id){ return condOf(id).tag; }));
     var filters = [];
-    if (st.flags.indexOf('pregnant') > -1) filters.push('임신·수유 — 제한 성분 제외');
-    if (st.flags.indexOf('diabetes') > -1) filters.push('당뇨 — 포도당 수액 제외');
-    if (st.flags.indexOf('heart') > -1) filters.push('신장·심장 — 주입 속도·용량 조절');
-    if (st.flags.indexOf('allergy') > -1) filters.push('약물 알레르기 — 성분 재확인');
+    if (st.flags.indexOf('pregnant') > -1) filters.push(T('anaFilterPregnant'));
+    if (st.flags.indexOf('diabetes') > -1) filters.push(T('anaFilterDiabetes'));
+    if (st.flags.indexOf('heart') > -1) filters.push(T('anaFilterHeart'));
+    if (st.flags.indexOf('allergy') > -1) filters.push(T('anaFilterAllergy'));
     var flagTxt = filters.length
       ? filters.join(' · ')
-      : (st.safetyUnknown ? '안전 확인 미응답 — 원장님 확인 필요' : '금기·주의 성분 없음');
+      : (st.safetyUnknown ? T('anaFilterUnknown') : T('anaFilterNone'));
     return [
-      { k:'증상 패턴 분석', d:'「' + tags.join(' · ') + '」 ' + tags.length + '가지 신호를 확인했어요' },
-      { k:'안전·금기 성분 필터링', d:flagTxt },
-      { k:'맞춤 수액 조합 도출', d:CORE.COURSES.length + '개 코스 중 적합도 순으로 정리했어요' }
+      { k:T('ana1k'), d:T('ana1d', { tags: tags.join(' · '), n: tags.length }) },
+      { k:T('ana2k'), d:flagTxt },
+      { k:T('ana3k'), d:T('ana3d', { n: CORE.COURSES.length }) }
     ];
   }
 
@@ -1150,7 +1358,7 @@
     card.className = 'msg msg--ai';
     card.innerHTML = '<span class="av" aria-hidden="true">' + AVATAR + '</span>' +
       '<div class="ana">' +
-        '<div class="ana__head"><span class="spin" aria-hidden="true"></span>AI가 상담 내용을 정리하고 있어요</div>' +
+        '<div class="ana__head"><span class="spin" aria-hidden="true"></span>' + esc(T('anaHead')) + '</div>' +
         '<ul class="ana__list">' + steps.map(function (s, i){
           return '<li data-i="' + i + '"><span class="ana__dot">✓</span><span><span class="ana__k">' + (i+1) + '. ' + esc(s.k) + '</span>' +
             '<span class="ana__d">' + esc(s.d) + '</span></span></li>';
@@ -1168,7 +1376,7 @@
       scrollDown();
     }
     var head = card.querySelector('.ana__head');
-    if (head) head.innerHTML = '<span class="done-ico">✓</span>상담 정리 완료';
+    if (head) head.innerHTML = '<span class="done-ico">✓</span>' + esc(T('anaDone'));
     await wait(360);
     st.plan = CORE.buildPlan({
       conds: st.conds,
@@ -1179,7 +1387,7 @@
       safetyUnknown: st.safetyUnknown
     }, cfg);
 
-    await say('정리됐어요. 원장님께 보여 드릴 요약과 함께 아래에 정리해 두었어요.', { force:true });
+    await say(T('anaDoneSay'), { force:true });
     await wait(300);
     showResult();
   }
@@ -1189,24 +1397,25 @@
     return (items || []).map(function (t){ return '<span class="pill ' + (cls || '') + '">' + esc(t) + '</span>'; }).join('');
   }
 
-  function renderResult(plan){
+  function renderResult(rawPlan){
+    var plan = viewPlan(rawPlan);
     var p = plan.primary;
     var s = plan.secondary;
 
     var primaryPrice = '';
     if (cfg.showPrice){
-      var price = p.price || '별도 문의';
-      primaryPrice = '<div class="price-row"><span class="price-label">비용</span><span class="price">' + esc(price) + '</span></div>';
+      var price = p.price || T('priceInquiry');
+      primaryPrice = '<div class="price-row"><span class="price-label">' + esc(T('priceLabel')) + '</span><span class="price">' + esc(price) + '</span></div>';
     }
 
     var removedPills = p.removed.length
-      ? p.removed.map(function (r){ return '<span class="pill pill--off">' + esc(r) + ' 제외</span>'; }).join('')
+      ? p.removed.map(function (r){ return '<span class="pill pill--off">' + esc(T('removedFmt', { name: r })) + '</span>'; }).join('')
       : '';
     var badgePills = p.badges.map(function (b){ return '<span class="pill pill--warn">' + esc(b) + '</span>'; }).join('');
     var secBadges = s.badges.length ? '<div class="pills">' + pillList(s.badges, 'pill--soft') + '</div>' : '';
 
     var notes = plan.notes.length
-      ? '<p class="notes__k">확인해 주세요</p>' + plan.notes.map(function (n){
+      ? '<p class="notes__k">' + esc(T('notesK')) + '</p>' + plan.notes.map(function (n){
           return '<div class="note note--' + n.level + '"><span aria-hidden="true">' + (n.level === 'strong' ? '🛑' : '⚠️') + '</span>' +
             '<span><b>' + esc(n.title) + '</b>' + esc(n.text) + '</span></div>';
         }).join('')
@@ -1214,30 +1423,30 @@
 
     var condChips = plan.tags.length
       ? '<div class="hv__chips">' + pillList(plan.tags, 'pill--soft') + '</div>'
-      : '<span class="hv__empty">선택 없음</span>';
+      : '<span class="hv__empty">' + esc(T('hvNone')) + '</span>';
 
     var flagTxt = plan.flagItems.length
       ? '<div class="hv__chips">' + plan.flagItems.map(function (f){
           return '<span class="pill ' + (f.level === 'strong' ? 'pill--strong' : 'pill--warn') + '">' + esc(f.label) + '</span>';
         }).join('') + '</div>'
-      : (plan.safetyUnknown ? '<span class="pill pill--warn">확인 미응답</span>' : '<span class="hv__ok">✓ 해당 사항 없음</span>');
+      : (plan.safetyUnknown ? '<span class="pill pill--warn">' + esc(T('hvUnknown')) + '</span>' : '<span class="hv__ok">' + esc(T('hvOkNone')) + '</span>');
 
     var noteTxt = plan.notes.length
       ? '<div class="hv__chips">' + plan.notes.map(function (n){
           return '<span class="pill ' + (n.level === 'strong' ? 'pill--strong' : 'pill--warn') + '">' + esc(n.title) + '</span>';
         }).join('') + '</div>'
-      : '<span class="hv__empty">특이사항 없음</span>';
+      : '<span class="hv__empty">' + esc(T('hvNoIssue')) + '</span>';
 
-    var primaryLine = p.components.length ? p.components.join(' · ') : '(제한 성분 제외 후 원장님 상담)';
-    var removedLine = p.removed.length ? ' <span class="hv__sub">(' + esc(p.removed.join(', ')) + ' 제외)</span>' : '';
+    var primaryLine = p.components.length ? p.components.join(' · ') : T('primaryExcludedNote');
+    var removedLine = p.removed.length ? ' <span class="hv__sub">(' + esc(p.removed.map(function (r){ return T('removedFmt', { name: r }); }).join(', ')) + ')</span>' : '';
 
     var aiExtra = st.gemini
       ? '<p class="op__ai">💬 ' + esc(st.gemini) + '</p>'
-      : (cfg.key ? '<p class="op__ai">💬 AI 문장 다듬기는 지금 연결되지 않아 기본 소견으로 보여 드려요.</p>' : '');
+      : (cfg.key ? '<p class="op__ai">' + esc(T('aiFallback')) + '</p>' : '');
 
     return '' +
       '<div class="rhead">' +
-        '<span class="rbadge">✓ 사전 상담 완료</span>' +
+        '<span class="rbadge">' + esc(T('rBadge')) + '</span>' +
         '<span class="rat">' + esc(cfg.clinic) + ' · ' + esc(plan.at) + '</span>' +
       '</div>' +
       '<div class="rgrid">' +
@@ -1246,7 +1455,7 @@
             '<div class="op">' +
               '<span class="av" aria-hidden="true">' + AVATAR + '</span>' +
               '<div class="op__body">' +
-                '<p class="op__k">AI 상담 소견</p>' +
+                '<p class="op__k">' + esc(T('opK')) + '</p>' +
                 '<p class="op__t">' + esc(plan.opinion) + '</p>' +
                 aiExtra +
               '</div>' +
@@ -1254,7 +1463,7 @@
           '</div>' +
 
           '<div class="card card--primary">' +
-            '<span class="badge-1">1순위 추천 코스</span>' +
+            '<span class="badge-1">' + esc(T('badgePrimary')) + '</span>' +
             '<h2 class="course-name">' + esc(p.name) + '</h2>' +
             '<p class="course-blurb">' + esc(p.blurb) + '</p>' +
             '<div class="pills">' + pillList(p.components) + removedPills + '</div>' +
@@ -1264,7 +1473,7 @@
           '</div>' +
 
           '<div class="card">' +
-            '<p class="sec__k">함께 고려해 볼 코스</p>' +
+            '<p class="sec__k">' + esc(T('secK')) + '</p>' +
             '<p class="sec__n">' + esc(s.name) + '</p>' +
             '<p class="sec__c">' + esc(s.components.join(' · ')) +
               (s.removed.length ? ' <span style="text-decoration:line-through;color:var(--ink-3)">' + esc(s.removed.join(', ')) + '</span>' : '') +
@@ -1272,43 +1481,45 @@
           '</div>' +
 
           '<div class="card">' + notes +
-            '<div class="notice"><b>이 화면은 진단이 아니라 원장님 확인용 사전 정리예요.</b><br>' +
-            '접수처에서 이 화면을 확인하고, 원장님 진찰 후 수액실로 안내해 드려요.</div>' +
+            '<div class="notice"><b>' + esc(T('noticeB')) + '</b><br>' +
+            esc(T('noticeRest')) + '</div>' +
           '</div>' +
         '</div>' +
 
         '<div>' +
           '<aside class="hv">' +
             '<div class="hv__head">' +
-              '<p class="hv__title">접수처 · 원장님 확인용 요약</p>' +
+              '<p class="hv__title">' + esc(T('hvTitle')) + '</p>' +
               '<span class="hv__at">' + esc(plan.at) + '</span>' +
             '</div>' +
-            '<div class="hv__row"><span class="hv__k">주 증상</span><div class="hv__v">' + condChips + '</div></div>' +
-            '<div class="hv__row"><span class="hv__k">기간</span><div class="hv__v">' + (plan.durationLabel ? esc(plan.durationLabel) : '<span class="hv__empty">선택 없음</span>') + '</div></div>' +
-            '<div class="hv__row"><span class="hv__k">생활</span><div class="hv__v">' + (plan.patternLabels.length ? esc(plan.patternLabels.join(' · ')) : '<span class="hv__empty">선택 없음</span>') + '</div></div>' +
-            '<div class="hv__row"><span class="hv__k">안전 확인</span><div class="hv__v">' + flagTxt + '</div></div>' +
-            '<div class="hv__row"><span class="hv__k">주의 사항</span><div class="hv__v">' + noteTxt + '</div></div>' +
-            '<div class="hv__row"><span class="hv__k">1순위</span><div class="hv__v"><b>' + esc(p.name) + '</b><br>' +
+            '<div class="hv__row"><span class="hv__k">' + esc(T('hvSymptom')) + '</span><div class="hv__v">' + condChips + '</div></div>' +
+            '<div class="hv__row"><span class="hv__k">' + esc(T('hvDuration')) + '</span><div class="hv__v">' + (plan.durationLabel ? esc(plan.durationLabel) : '<span class="hv__empty">' + esc(T('hvNone')) + '</span>') + '</div></div>' +
+            '<div class="hv__row"><span class="hv__k">' + esc(T('hvPattern')) + '</span><div class="hv__v">' + (plan.patternLabels.length ? esc(plan.patternLabels.join(' · ')) : '<span class="hv__empty">' + esc(T('hvNone')) + '</span>') + '</div></div>' +
+            '<div class="hv__row"><span class="hv__k">' + esc(T('hvSafety')) + '</span><div class="hv__v">' + flagTxt + '</div></div>' +
+            '<div class="hv__row"><span class="hv__k">' + esc(T('hvNotes')) + '</span><div class="hv__v">' + noteTxt + '</div></div>' +
+            '<div class="hv__row"><span class="hv__k">' + esc(T('hvPrimary')) + '</span><div class="hv__v"><b>' + esc(p.name) + '</b><br>' +
               '<span class="hv__sub">' + esc(primaryLine) + '</span>' + removedLine + '</div></div>' +
-            '<div class="hv__row"><span class="hv__k">보조</span><div class="hv__v">' + esc(s.name) + '</div></div>' +
-            '<p class="hv__foot">원장님 진찰 후 최종 확인이 필요합니다 · ' + esc(cfg.clinic) +
-              '<br>이 화면을 접수처에 보여 주세요.</p>' +
+            '<div class="hv__row"><span class="hv__k">' + esc(T('hvSecondary')) + '</span><div class="hv__v">' + esc(s.name) + '</div></div>' +
+            '<p class="hv__foot">' + esc(T('hvFoot1', { clinic: cfg.clinic })) +
+              '<br>' + esc(T('hvFoot2')) + '</p>' +
           '</aside>' +
         '</div>' +
       '</div>' +
 
       '<div class="ractions">' +
-        '<button class="btn btn--primary" type="button" id="nextPatient">다음 환자분 · 처음으로</button>' +
-        '<button class="btn btn--ghost btn--print" type="button" id="printReceipt">' + PRINT_ICO + '접수표 출력</button>' +
-        '<button class="btn btn--ghost btn--print" type="button" id="saveNemonic">' + NEMO_ICO + '네모닉 저장</button>' +
-        '<button class="btn btn--ghost" type="button" id="openPackagesResult"><span aria-hidden="true">📋</span> 패키지 메뉴판</button>' +
-        '<button class="btn btn--ghost" type="button" id="seeChat">상담 다시 보기</button>' +
-        '<button class="btn btn--ghost" type="button" id="copySummary">요약 복사</button>' +
+        '<button class="btn btn--primary" type="button" id="nextPatient">' + esc(T('btnNext')) + '</button>' +
+        '<button class="btn btn--ghost btn--print" type="button" id="printReceipt">' + PRINT_ICO + esc(T('btnPrint')) + '</button>' +
+        '<button class="btn btn--ghost btn--print" type="button" id="saveNemonic">' + NEMO_ICO + esc(T('btnNemo')) + '</button>' +
+        '<button class="btn btn--ghost btn--consent" type="button" id="openConsent">' + esc(T('btnConsent')) + '</button>' +
+        '<button class="btn btn--ghost" type="button" id="openPackagesResult"><span aria-hidden="true">📋</span> ' + esc(T('btnPkg')) + '</button>' +
+        '<button class="btn btn--ghost" type="button" id="seeChat">' + esc(T('btnSeeChat')) + '</button>' +
+        '<button class="btn btn--ghost" type="button" id="copySummary">' + esc(T('btnCopySummary')) + '</button>' +
       '</div>' +
-      '<p class="legal">이 화면은 진찰을 대신하지 않아요. AI는 상담 내용을 정리만 하고, 코스 결정과 시술은 원장님이 합니다. 입력하신 내용은 저장되지 않아요.</p>';
+      '<p class="legal">' + esc(T('legal')) + '</p>';
   }
 
   function paintResult(){
+    if (!st.plan) return;
     $('#resultInner').innerHTML = renderResult(st.plan);
   }
 
@@ -1322,6 +1533,12 @@
     paintResult();
     try { resultView.scrollTop = 0; } catch (e) {}
 
+    /* 익명 통계 1건 — 개인정보·성명·서명은 절대 포함하지 않는다 */
+    if (!st.statLogged){
+      st.statLogged = true;
+      logStat(st.plan);
+    }
+
     if (cfg.key){
       var line = await geminiLine(st.plan);
       if (line){
@@ -1331,27 +1548,56 @@
     }
   }
 
-  function plainSummary(plan){
+  function plainSummary(rawPlan){
+    var plan = viewPlan(rawPlan);
     var p = plan.primary, s = plan.secondary;
     var lines = [];
-    lines.push('[사전 컨디션 상담 요약] ' + cfg.clinic + ' · ' + plan.at);
-    lines.push('주 증상: ' + (plan.tags.join(' · ') || '-'));
-    lines.push('기간: ' + (plan.durationLabel || '-'));
-    lines.push('생활 패턴: ' + (plan.patternLabels.join(' · ') || '-'));
-    lines.push('안전 확인: ' + plan.safetyLabel);
-    if (plan.notes.length) lines.push('주의: ' + plan.notes.map(function (n){ return n.title; }).join(' / '));
-    lines.push('1순위: ' + p.name + ' (' + p.components.join(', ') + ') · ' + p.base);
-    lines.push('보조: ' + s.name);
-    lines.push('※ 원장님 진찰 후 최종 확인 필요');
+    if (LANG === 'ko'){
+      lines.push('[사전 컨디션 상담 요약] ' + cfg.clinic + ' · ' + plan.at);
+      lines.push('주 증상: ' + (plan.tags.join(' · ') || '-'));
+      lines.push('기간: ' + (plan.durationLabel || '-'));
+      lines.push('생활 패턴: ' + (plan.patternLabels.join(' · ') || '-'));
+      lines.push('안전 확인: ' + plan.safetyLabel);
+      if (plan.notes.length) lines.push('주의: ' + plan.notes.map(function (n){ return n.title; }).join(' / '));
+      lines.push('1순위: ' + p.name + ' (' + p.components.join(', ') + ') · ' + p.base);
+      lines.push('보조: ' + s.name);
+      lines.push('※ 원장님 진찰 후 최종 확인 필요');
+    } else if (LANG === 'ja'){
+      lines.push('[事前カウンセリング サマリー] ' + cfg.clinic + ' · ' + plan.at);
+      lines.push('主な症状: ' + (plan.tags.join(' · ') || '-'));
+      lines.push('期間: ' + (plan.durationLabel || '-'));
+      lines.push('生活習慣: ' + (plan.patternLabels.join(' · ') || '-'));
+      lines.push('安全確認: ' + plan.safetyLabel);
+      if (plan.notes.length) lines.push('注意: ' + plan.notes.map(function (n){ return n.title; }).join(' / '));
+      lines.push('1位: ' + p.name + ' (' + p.components.join(', ') + ') · ' + p.base);
+      lines.push('補助: ' + s.name);
+      lines.push('※ 院長の診察後の最終確認が必要');
+    } else {
+      lines.push('[预诊咨询摘要] ' + cfg.clinic + ' · ' + plan.at);
+      lines.push('主要症状: ' + (plan.tags.join(' · ') || '-'));
+      lines.push('持续时间: ' + (plan.durationLabel || '-'));
+      lines.push('生活习惯: ' + (plan.patternLabels.join(' · ') || '-'));
+      lines.push('安全确认: ' + plan.safetyLabel);
+      if (plan.notes.length) lines.push('注意: ' + plan.notes.map(function (n){ return n.title; }).join(' / '));
+      lines.push('首选: ' + p.name + ' (' + p.components.join(', ') + ') · ' + p.base);
+      lines.push('备选: ' + s.name);
+      lines.push('※ 需要医生诊查后最终确认');
+    }
     return lines.join('\n');
+  }
+
+  /* ---------------- 수액 후 주의사항 QR (care.html) ---------------- */
+  var CARE_URL_BASE = 'https://cnddmlek-hash.github.io/iv-care-pwa/care.html';
+  function careUrl(){
+    return CARE_URL_BASE + '?lang=' + encodeURIComponent(LANG) + '&c=' + encodeURIComponent(cfg.clinic || '');
   }
 
   /* ---------------- 접수표 (80mm 감열지) ---------------- */
   function rcRows(plan){
     var rows = [
-      ['주 증상', plan.tags.join(' · ') || '-'],
-      ['기간', plan.durationLabel || '미확인'],
-      ['생활', plan.patternLabels.join(' · ') || '-']
+      [T('hvSymptom'), plan.tags.join(' · ') || '-'],
+      [T('hvDuration'), plan.durationLabel || T('rcUnknown')],
+      [T('hvPattern'), plan.patternLabels.join(' · ') || '-']
     ];
     return rows.map(function (r){
       return '<div class="rc-row"><span class="rc-row__k">' + esc(r[0]) + '</span>' +
@@ -1365,56 +1611,67 @@
         return '<span class="rc-flag' + (f.level === 'strong' ? ' rc-flag--strong' : '') + '">' + esc(f.label) + '</span>';
       }).join('') + '</div>';
     }
-    if (plan.safetyUnknown) return '<div class="rc-flags"><span class="rc-flag rc-flag--strong">확인 미응답</span></div>';
-    return '<div class="rc-safe">해당 사항 없음</div>';
+    if (plan.safetyUnknown) return '<div class="rc-flags"><span class="rc-flag rc-flag--strong">' + esc(T('hvUnknown')) + '</span></div>';
+    return '<div class="rc-safe">' + esc(T('rcOk')) + '</div>';
   }
 
   function rcNotes(plan){
     if (!plan.notes.length) return '';
     return '<div class="rc-warns">' + plan.notes.map(function (n){
       return '<div class="rc-warn' + (n.level === 'strong' ? ' rc-warn--strong' : '') + '">' +
-        '<span class="rc-warn__h">' + (n.level === 'strong' ? '■ 복용·조제 전 필수 확인 — ' : '■ 주의 — ') + esc(n.title) + '</span>' +
+        '<span class="rc-warn__h">' + esc((n.level === 'strong' ? T('rcRequired') : T('rcCaution')) + n.title) + '</span>' +
         esc(n.text) + '</div>';
     }).join('') + '</div>';
   }
 
   function receiptParts(plan){
     var p = plan.primary, s = plan.secondary;
-    var comps = p.components.length ? p.components.join(' · ') : '제한 성분 제외 후 원장님 상담';
+    var comps = p.components.length ? p.components.join(' · ') : T('primaryExcludedNote');
     var removed = p.removed.length ? p.removed.join(' · ') : '';
     var removedTokens = p.removed.map(function (r){ return String(r).split(' ')[0]; });
     var badges = (p.badges || []).filter(function (b){
-      if (!removedTokens.length || String(b).indexOf('제외') === -1) return true;
-      return !removedTokens.some(function (t){ return String(b).indexOf(t) > -1; });
+      if (!removedTokens.length) return true;
+      var isRemovedBadge = /제외|除外|去除/.test(String(b));
+      if (!isRemovedBadge) return true;
+      return !removedTokens.some(function (t){ return t && String(b).indexOf(t) > -1; });
     }).join(' · ');
-    var sLine = s.components.length ? s.components.join(' · ') : '제한 성분 제외 후 원장님 상담';
-    var sOff = s.removed.length ? ' (' + s.removed.join(' · ') + ' 제외)' : '';
+    var sLine = s.components.length ? s.components.join(' · ') : T('primaryExcludedNote');
+    var sOff = s.removed.length ? ' (' + s.removed.map(function (r){ return T('removedFmt', { name: r }); }).join(' · ') + ')' : '';
     return { comps: comps, removed: removed, badges: badges, sLine: sLine + sOff };
   }
 
-  function renderReceipt(plan){
+  function qrSvg(size){
+    try { return QRMini.svg(careUrl(), { ecl: 'M', size: size || '22mm' }); }
+    catch (e) { return ''; }
+  }
+
+  function renderReceipt(rawPlan){
+    var plan = viewPlan(rawPlan);
     var p = plan.primary, s = plan.secondary, rp = receiptParts(plan);
-    var removed = rp.removed ? '<div class="rc-ing rc-ing--off">제외: ' + esc(rp.removed) + '</div>' : '';
+    var removed = rp.removed ? '<div class="rc-ing rc-ing--off">' + esc(T('rcExcluded') + rp.removed) + '</div>' : '';
     var badges = rp.badges ? '<div class="rc-ing rc-ing--off">' + esc(rp.badges) + '</div>' : '';
+    var qr = qrSvg('22mm');
 
     return '' +
       '<div class="rc-clinic">' + esc(cfg.clinic) + '</div>' +
-      '<h1 class="rc-title">수액 사전 상담 접수표</h1>' +
+      '<h1 class="rc-title">' + esc(T('rcTitle')) + '</h1>' +
       '<p class="rc-when">' + esc(plan.atFull || plan.at) + '</p>' +
       '<div class="rc-rows">' + rcRows(plan) + '</div>' +
-      '<div class="rc-sec"><div class="rc-k">안전 확인</div>' + rcSafety(plan) + '</div>' +
+      '<div class="rc-sec"><div class="rc-k">' + esc(T('hvSafety')) + '</div>' + rcSafety(plan) + '</div>' +
       rcNotes(plan) +
-      '<div class="rc-sec"><div class="rc-k">1순위 추천 코스</div>' +
+      '<div class="rc-sec"><div class="rc-k">' + esc(T('badgePrimary')) + '</div>' +
         '<div class="rc-course">' + esc(p.name) + '</div>' +
         '<div class="rc-ing">' + esc(rp.comps) + '</div>' + removed + badges +
         '<div class="rc-ing rc-ing--sub">' + esc(p.base) + ' · ' + esc(p.time) + '</div>' +
       '</div>' +
-      '<div class="rc-sec"><div class="rc-k">함께 볼 코스</div>' +
+      '<div class="rc-sec"><div class="rc-k">' + esc(T('secK')) + '</div>' +
         '<div class="rc-course rc-course--sm">' + esc(s.name) + '</div>' +
         '<div class="rc-ing">' + esc(rp.sLine) + '</div>' +
       '</div>' +
-      '<div class="rc-foot">※ 원장님 진찰 후 최종 확인이 필요합니다.</div>' +
-      '<div class="rc-foot2">진단이 아닌 사전 상담 정리 · 접수처에서 원장님께 전달</div>';
+      (qr ? '<div class="rc-care"><div class="rc-qr" role="img" aria-label="' + esc(T('rcCareQrAria')) + '">' + qr + '</div>' +
+        '<div class="rc-care__t">' + esc(T('rcCareTitle')) + '<br>' + esc(T('rcCareHint')) + '</div></div>' : '') +
+      '<div class="rc-foot">' + esc(T('rcFoot')) + '</div>' +
+      '<div class="rc-foot2">' + esc(T('rcFoot2')) + '</div>';
   }
 
   function printReceipt(){
@@ -1423,18 +1680,18 @@
     if (!host) return;
     host.innerHTML = renderReceipt(st.plan);
     if (typeof window.print !== 'function'){
-      toast('이 화면에서는 인쇄 창을 열 수 없어요 · 크롬에서 열어 주세요');
+      toast(T('toastPrintUnsupported'));
       return;
     }
     try {
       window.print();
     } catch (e){
-      toast('인쇄 창을 열지 못했어요 · 크롬에서 열어 주세요');
+      toast(T('toastPrintFail'));
     }
   }
 
   /* ---------------- 네모닉 80×80mm 메모지 이미지 ---------------- */
-  var MEMO_FONT = "'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif";
+  var MEMO_FONT = "'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR','Noto Sans CJK JP','Noto Sans CJK SC',sans-serif";
 
   function memoWrap(ctx, text, maxW){
     var words = String(text == null ? '' : text).split(/\s+/).filter(function (w){ return !!w; });
@@ -1455,13 +1712,22 @@
     return lines;
   }
 
-  /* 640×640 흰 바탕 · 검정 글자 한 장 (80×80mm 네모닉 메모지) */
-  function nemonicCanvas(plan){
+  /* 640×640 흰 바탕 · 검정 글자 한 장 (80×80mm 네모닉 메모지) · 하단에 주의사항 QR */
+  function nemonicCanvas(rawPlan){
+    var plan = viewPlan(rawPlan);
     var SIZE = 640, SS = 2, PAD = 40, CW = SIZE - PAD * 2;
     var work = document.createElement('canvas');
     work.width = SIZE * SS; work.height = SIZE * SS;
     var ctx = work.getContext('2d');
     var p = plan.primary, s = plan.secondary, rp = receiptParts(plan);
+
+    /* QR 매트릭스 (실패해도 나머지는 그려진다) */
+    var qInfo = null;
+    try {
+      var qm = QRMini.matrix(careUrl(), 'M');
+      var qmod = qm.size > 57 ? 2 : 3;
+      qInfo = { m: qm, mod: qmod, total: (qm.size + 4) * qmod };
+    } catch (e) { qInfo = null; }
 
     function setLS(v){ try { ctx.letterSpacing = v; } catch (e) {} }
 
@@ -1513,15 +1779,15 @@
 
       /* 머리 */
       put(cfg.clinic, { px: 22, weight: 800, align: 'center', gap: 3 });
-      put('수액 사전 상담 접수표', { px: 34, weight: 800, align: 'center', ls: .6, gap: 3 });
+      put(T('rcTitle'), { px: 34, weight: 800, align: 'center', ls: .6, gap: 3 });
       put(plan.atFull || plan.at, { px: 17.5, weight: 500, align: 'center', gap: 12 });
       rule(2.4, 0, 12);
 
       /* 기본 정보 */
       var rows = [
-        ['주 증상', plan.tags.join(' · ') || '-'],
-        ['기간', plan.durationLabel || '미확인'],
-        ['생활', plan.patternLabels.join(' · ') || '-']
+        [T('hvSymptom'), plan.tags.join(' · ') || '-'],
+        [T('hvDuration'), plan.durationLabel || T('rcUnknown')],
+        [T('hvPattern'), plan.patternLabels.join(' · ') || '-']
       ];
       rows.forEach(function (r, i){
         var y0 = y;
@@ -1536,7 +1802,7 @@
       rule(2.4, 8, 12);
 
       /* 안전 확인 */
-      section('안전 확인');
+      section(T('hvSafety'));
       if (plan.flagItems.length){
         var strong = plan.flagItems.some(function (f){ return f.level === 'strong'; });
         box(strong ? 2.6 : 1.8, function (pad){
@@ -1545,44 +1811,57 @@
         });
       } else if (plan.safetyUnknown){
         box(2.6, function (pad){
-          put('확인 미응답', { px: 20, weight: 800, indent: pad, maxW: CW - pad * 2 });
+          put(T('hvUnknown'), { px: 20, weight: 800, indent: pad, maxW: CW - pad * 2 });
         });
       } else {
-        put('해당 사항 없음', { px: 21, weight: 700, gap: 10 });
+        put(T('rcOk'), { px: 21, weight: 700, gap: 10 });
       }
 
       /* 주의 사항 */
       plan.notes.forEach(function (n){
         box(n.level === 'strong' ? 2.6 : 1.8, function (pad){
-          put((n.level === 'strong' ? '■ 필수 확인 — ' : '■ 주의 — ') + n.title,
+          put((n.level === 'strong' ? T('rcRequired') : T('rcCaution')) + n.title,
             { px: 19, weight: 800, indent: pad, maxW: CW - pad * 2, gap: 1.5 });
           put(n.text, { px: 18, weight: 600, indent: pad, maxW: CW - pad * 2 });
         });
       });
 
       /* 코스 */
-      section('1순위 추천 코스');
+      section(T('badgePrimary'));
       put(p.name, { px: 27, weight: 800, gap: 2 });
       put(rp.comps, { px: 19.5, weight: 600 });
-      if (rp.removed) put('제외: ' + rp.removed, { px: 18, weight: 700 });
+      if (rp.removed) put(T('rcExcluded') + rp.removed, { px: 18, weight: 700 });
       if (rp.badges) put(rp.badges, { px: 18, weight: 700 });
       put(p.base + ' · ' + p.time, { px: 17, weight: 500, gap: 12 });
 
-      section('함께 볼 코스');
+      section(T('secK'));
       put(s.name, { px: 23, weight: 800, gap: 2 });
-      put(rp.sLine, { px: 18.5, weight: 600, gap: 12 });
+      put(rp.sLine, { px: 18.5, weight: 600, gap: 10 });
 
       /* 꼬리 */
-      rule(3, 10, 8);
-      put('※ 원장님 진찰 후 최종 확인이 필요합니다.', { px: 19, weight: 800, align: 'center', gap: 3 });
-      put('진단이 아닌 사전 상담 정리 · 접수처에서 원장님께 전달', { px: 14.5, weight: 500, align: 'center' });
+      rule(3, 6, 8);
+      put(T('rcFoot'), { px: 18, weight: 800, align: 'center', gap: 3 });
+
+      /* 주의사항 QR */
+      if (qInfo){
+        y += 8 * scale;
+        if (draw){
+          var qx = Math.round((SIZE - qInfo.total) / 2);
+          ctx.fillStyle = '#000';
+          for (var r = 0; r < qInfo.m.size; r++) for (var c = 0; c < qInfo.m.size; c++){
+            if (qInfo.m.modules[r][c]) ctx.fillRect(qx + (c + 2) * qInfo.mod, Math.round(y) + (r + 2) * qInfo.mod, qInfo.mod, qInfo.mod);
+          }
+        }
+        y += qInfo.total + 5;
+        put(T('rcCareTitle') + ' · ' + T('rcCareHint'), { px: 15.5, weight: 800, align: 'center' });
+      }
       return y + PAD;
     }
 
     /* 한 장에 들어가도록 글자 크기 자동 맞춤 */
     var scale = 1.14, h = layout(scale, false);
-    for (var i = 0; i < 12 && h > SIZE; i++){
-      scale -= 0.045;
+    for (var i = 0; i < 16 && h > SIZE; i++){
+      scale -= 0.04;
       h = layout(scale, false);
     }
 
@@ -1590,7 +1869,7 @@
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, work.width, work.height);
     ctx.scale(SS, SS);
-    ctx.translate(0, Math.max(0, (SIZE - h) / 2));
+    ctx.translate(0, Math.round(Math.max(0, (SIZE - h) / 2)));
     layout(scale, true);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
 
@@ -1627,9 +1906,9 @@
     if (!st.plan) return;
     var cv, blob;
     try { cv = nemonicCanvas(st.plan); }
-    catch (e){ toast('이미지를 만들지 못했어요'); return; }
+    catch (e){ toast(T('toastImgFail')); return; }
     blob = await canvasToBlob(cv);
-    if (!blob){ toast('이미지를 만들지 못했어요'); return; }
+    if (!blob){ toast(T('toastImgFail')); return; }
 
     var name = nemoFileName();
     try {
@@ -1645,19 +1924,264 @@
         if (a.parentNode) a.parentNode.removeChild(a);
         try { URL.revokeObjectURL(url); } catch (e) {}
       }, 4000);
-      toast('80×80 이미지 저장 완료! 네모닉 앱에서 불러와 출력하세요');
+      toast(T('toastNemoSaved'));
     } catch (e){
-      toast('이 화면에서는 저장이 안 돼요 · 크롬에서 열어 주세요');
+      toast(T('toastSaveUnsupported'));
     }
   }
+
+  /* ---------------- 비급여 동의서 (터치 서명 · 원내 보관용 인쇄/PNG/태블릿 보관함) ---------------- */
+  var consentState = { name: '', agreed1: false, agreed2: false, sigDataUrl: '' };
+  var sigCanvas = $('#sigPad');
+  var sigCtx = null;
+  var sigDown = false, sigLast = null, sigHasInk = false;
+
+  function consentHeader(){
+    var doc = CONSENT.text(LANG);
+    return doc;
+  }
+
+  function consentVals(){
+    var vp = st.plan ? viewPlan(st.plan) : null;
+    if (!vp) return null;
+    var p = vp.primary;
+    var pkg = pkgSel ? pkgById(pkgSel.no) : null;
+    var pname = '';
+    var amount = '';
+    if (pkg){
+      var pi = I18N.pkg(LANG, pkg);
+      var pl = pkg.plans[pkgSel.plan] || pkg.plans[0];
+      pname = pkg.no + ' ' + pi.name + ' · ' + I18N.label(LANG, pl.label);
+      if (cfg.showPrice){
+        amount = I18N.price(LANG, pl.price || '');
+        var cp = I18N.price(LANG, p.price || '');
+        if (cp && cp !== T('priceInquiry')) amount += ' + ' + cp;
+      }
+    } else if (cfg.showPrice){
+      amount = I18N.price(LANG, p.price || T('priceInquiry'));
+    }
+    var nameEl = $('#consentName');
+    return {
+      clinicName: cfg.clinic,
+      dateStr: CONSENT.todayStr(),
+      lang: LANG,
+      patientName: nameEl ? String(nameEl.value || '').trim() : '',
+      courseName: p.name,
+      components: p.components.slice(),
+      packageName: pname,
+      amount: amount,
+      signatureDataUrl: (sigHasInk && sigCanvas && sigCanvas.width > 0) ? sigCanvas.toDataURL('image/png') : '',
+      consented: !!(($('#consentAgree1') && $('#consentAgree1').checked) && ($('#consentAgree2') && $('#consentAgree2').checked)),
+      agree1: !!($('#consentAgree1') && $('#consentAgree1').checked),
+      agree2: !!($('#consentAgree2') && $('#consentAgree2').checked)
+    };
+  }
+
+  function updateConsentPreview(){
+    var box = $('#consentDoc');
+    if (!box || consentModal.hidden) return;
+    var v = consentVals();
+    if (!v) return;
+    box.innerHTML = CONSENT.html(v);
+  }
+
+  function renderConsentStatic(){
+    if (!consentModal) return;
+    var doc = CONSENT.text(LANG);
+    CONSENT.injectStyle();
+    $('#consentTitle').textContent = doc.title;
+    $('#consentLead').textContent = T('csPreviewNote');
+    $('#consentFormTitle').textContent = T('csFormTitle');
+    $('#consentAgree1Txt').textContent = doc.agree1;
+    $('#consentAgree2Txt').textContent = doc.agree2;
+    $('#consentNameLabel').textContent = doc.patient;
+    $('#consentName').placeholder = T('csNamePlaceholder');
+    $('#consentNameHint').textContent = T('csNameHint');
+    $('#consentSignLabel').textContent = T('csSignLabel');
+    $('#consentSignClear').textContent = T('csSignClear');
+    $('#sigHint').textContent = T('csSignHint');
+    $('#consentPrint').textContent = T('csBtnPrint');
+    $('#consentArchive').textContent = T('csBtnArchive');
+    $('#consentPng').textContent = T('csBtnPng');
+    $('#consentClose2').textContent = T('csBtnClose');
+    $('#consentClose').setAttribute('aria-label', T('closeAria'));
+    updateConsentPreview();
+  }
+
+  /* 서명 패드 캔버스 */
+  function sizeSigPad(){
+    if (!sigCanvas) return;
+    var rect = sigCanvas.getBoundingClientRect();
+    var w = Math.max(300, Math.round(rect.width || 600));
+    var h = Math.max(120, Math.round(rect.height || 170));
+    if (sigCanvas.width === w && sigCanvas.height === h && sigCtx) return;
+    var prev = sigHasInk ? sigCanvas.toDataURL('image/png') : null;
+    sigCanvas.width = w; sigCanvas.height = h;
+    sigCtx = sigCanvas.getContext('2d');
+    sigCtx.lineWidth = 3.2; sigCtx.lineCap = 'round'; sigCtx.lineJoin = 'round'; sigCtx.strokeStyle = '#1f1c19';
+    if (prev){
+      var img = new Image();
+      img.onload = function (){ try { sigCtx.drawImage(img, 0, 0, w, h); } catch (e) {} };
+      img.src = prev;
+    }
+  }
+  function sigPos(e){
+    var r = sigCanvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * (sigCanvas.width / (r.width || 1)),
+      y: (e.clientY - r.top) * (sigCanvas.height / (r.height || 1))
+    };
+  }
+  function markSig(){
+    sigHasInk = true;
+    var hint = $('#sigHint'); if (hint) hint.hidden = true;
+    consentState.sigDataUrl = (sigCanvas && sigCanvas.width > 0) ? sigCanvas.toDataURL('image/png') : '';
+    updateConsentPreview();
+  }
+  function sigStart(e){
+    if (!sigCanvas) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (!sigCtx) sizeSigPad();
+    try { e.preventDefault(); } catch (err) {}
+    sigDown = true;
+    sigLast = sigPos(e);
+    try { sigCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+    sigCtx.beginPath();
+    sigCtx.arc(sigLast.x, sigLast.y, 1.7, 0, Math.PI * 2);
+    sigCtx.fillStyle = '#1f1c19';
+    sigCtx.fill();
+    markSig();
+  }
+  function sigMove(e){
+    if (!sigDown || !sigCtx) return;
+    try { e.preventDefault(); } catch (err) {}
+    var p = sigPos(e);
+    sigCtx.beginPath();
+    sigCtx.moveTo(sigLast.x, sigLast.y);
+    sigCtx.lineTo(p.x, p.y);
+    sigCtx.stroke();
+    sigLast = p;
+    markSig();
+  }
+  function sigEnd(e){
+    if (!sigDown) return;
+    sigDown = false;
+    try { if (e && e.pointerId !== undefined) sigCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
+    markSig();
+  }
+  function clearSig(){
+    if (sigCanvas && sigCtx){ try { sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); } catch (e) {} }
+    sigHasInk = false; sigDown = false; sigLast = null;
+    consentState.sigDataUrl = '';
+    var hint = $('#sigHint'); if (hint) hint.hidden = false;
+    updateConsentPreview();
+  }
+
+  if (sigCanvas){
+    sigCanvas.addEventListener('pointerdown', sigStart);
+    sigCanvas.addEventListener('pointermove', sigMove);
+    sigCanvas.addEventListener('pointerup', sigEnd);
+    sigCanvas.addEventListener('pointercancel', sigEnd);
+    sigCanvas.addEventListener('pointerleave', function (e){ if (sigDown) sigEnd(e); });
+  }
+
+  function resetConsentForm(){
+    consentState = { name: '', agreed1: false, agreed2: false, sigDataUrl: '' };
+    sigHasInk = false; sigDown = false; sigLast = null;
+    var ne = $('#consentName'); if (ne) ne.value = '';
+    var a1 = $('#consentAgree1'); if (a1) a1.checked = false;
+    var a2 = $('#consentAgree2'); if (a2) a2.checked = false;
+    if (sigCanvas && sigCtx){ try { sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); } catch (e) {} }
+    var hint = $('#sigHint'); if (hint) hint.hidden = false;
+    if (consentModal) consentModal.hidden = true;
+  }
+
+  function consentValid(){
+    if (!($('#consentAgree1').checked && $('#consentAgree2').checked)){ toast(T('csNeedAgree')); return false; }
+    if (!String($('#consentName').value || '').trim()){ toast(T('csNeedName')); try { $('#consentName').focus(); } catch (e) {} return false; }
+    if (!sigHasInk){ toast(T('csNeedSign')); return false; }
+    return true;
+  }
+
+  function openConsent(){
+    if (!st.plan) return;
+    renderConsentStatic();
+    consentModal.hidden = false;
+    setTimeout(function (){
+      sizeSigPad();
+      if (sigHasInk && consentState.sigDataUrl){
+        try {
+          var im = new Image();
+          im.onload = function (){ try { sigCtx.drawImage(im, 0, 0, sigCanvas.width, sigCanvas.height); } catch (e) {} };
+          im.src = consentState.sigDataUrl;
+        } catch (e) {}
+      }
+      updateConsentPreview();
+    }, 30);
+  }
+  function closeConsent(){
+    if (!consentModal || consentModal.hidden) return;
+    consentModal.hidden = true;
+  }
+
+  $('#consentClose').addEventListener('click', closeConsent);
+  $('#consentClose2').addEventListener('click', closeConsent);
+  consentModal.addEventListener('click', function (e){ if (e.target === consentModal) closeConsent(); });
+  $('#consentName').addEventListener('input', updateConsentPreview);
+  $('#consentAgree1').addEventListener('change', updateConsentPreview);
+  $('#consentAgree2').addEventListener('change', updateConsentPreview);
+  $('#consentSignClear').addEventListener('click', clearSig);
+
+  $('#consentPrint').addEventListener('click', function (){
+    if (!consentValid()) return;
+    if (typeof window.print !== 'function'){ toast(T('csPrintUnsupported')); return; }
+    var v = consentVals();
+    if (v) CONSENT.print(v);
+  });
+
+  $('#consentPng').addEventListener('click', function (){
+    if (!consentValid()) return;
+    var v = consentVals();
+    if (!v) return;
+    CONSENT.pngBlob(v).then(function (blob){
+      if (!blob){ toast(T('csPngFail')); return; }
+      var ok = CONSENT.download(blob, CONSENT.fileBase(v.dateStr, LANG) + '.png');
+      toast(ok ? T('csPngSaved') : T('toastSaveUnsupported'));
+    }).catch(function (){ toast(T('csPngFail')); });
+  });
+
+  $('#consentArchive').addEventListener('click', function (){
+    if (!consentValid()) return;
+    var v = consentVals();
+    if (!v) return;
+    var entry = {
+      id: CSTORE.newId(),
+      clinic: CLINIC,
+      clinicName: cfg.clinic,
+      createdAt: Date.now(),
+      dateStr: v.dateStr,
+      lang: LANG,
+      patientName: v.patientName,
+      courseName: v.courseName,
+      items: v.components.slice(),
+      priceText: v.amount || '',
+      packageName: v.packageName || '',
+      signatureDataUrl: v.signatureDataUrl,
+      consented: true
+    };
+    CSTORE.save(entry).then(function (res){
+      toast(res && res.ok ? T('csSaved') : T('csSaveFail'));
+    }).catch(function (){ toast(T('csSaveFail')); });
+  });
 
   /* ---------------- gemini (optional) ---------------- */
   function geminiLine(plan){
     var key = cfg.key;
     if (!key) return Promise.resolve(null);
-    var prompt = '너는 병원 대기실에서 환자의 사전 컨디션을 정리하는 한국어 상담 도우미야. '
-      + '아래 상담 내용을 15~25자 정도의 다정한 한 문장으로만 요약해. 진단·처방·효과 보장 표현은 쓰지 말고, '
-      + '"원장님이 확인합니다" 같은 안내 톤을 유지해.\n'
+    var langName = LANG === 'ja' ? '일본어(日本語)' : (LANG === 'zh' ? '중국어(中文)' : '한국어');
+    var prompt = '너는 병원 대기실에서 환자의 사전 컨디션을 정리하는 ' + langName + ' 상담 도우미야. '
+      + '아래 상담 내용을 15~25자 정도의 다정한 한 문장으로만, 반드시 ' + langName + '로 요약해. 진단·처방·효과 보장 표현은 쓰지 말고, '
+      + '\"원장님이 확인합니다\" 같은 안내 톤을 유지해.\n'
       + '증상: ' + plan.tags.join(', ') + '\n'
       + '기간: ' + (plan.durationLabel || '미확인') + '\n'
       + '생활: ' + (plan.patternLabels.join(', ') || '없음') + '\n'
@@ -1717,7 +2241,7 @@
       else if (st.stage === 3) await handlePattern(text, null);
       else if (st.stage === 4) await handleSafety(text, null);
     } catch (err){
-      say('잠시 연결이 흔들렸어요. 다시 한 번만 말씀해 주세요.', { force:true });
+      say(T('errRetry'), { force:true });
     } finally {
       unlockBusy();
     }
@@ -1734,7 +2258,7 @@
       if (st.stage === 4) await handleSafety(labels.join(' '), list);
       else await handleSymptom(labels.join(' '), list);
     } catch (err){
-      say('잠시 연결이 흔들렸어요. 다시 한 번만 말씀해 주세요.', { force:true });
+      say(T('errRetry'), { force:true });
     } finally {
       unlockBusy();
     }
@@ -1748,7 +2272,7 @@
       if (st.stage === 2) await handleDuration(label, id);
       else if (st.stage === 3) await handlePattern(label, id);
     } catch (err){
-      say('잠시 연결이 흔들렸어요. 다시 한 번만 말씀해 주세요.', { force:true });
+      say(T('errRetry'), { force:true });
     } finally {
       unlockBusy();
     }
@@ -1767,9 +2291,7 @@
       if (j > -1) list.splice(j, 1); else list.push(id);
     }
     if (isSafety) st.selFlags = list; else st.selConds = list;
-    $$('#chips .chip').forEach(function (b){
-      b.setAttribute('aria-pressed', list.indexOf(b.dataset.chip) > -1 ? 'true' : 'false');
-    });
+    syncChipPressed();
     updateBundle();
   }
 
@@ -1791,6 +2313,76 @@
     }
   });
 
+  /* ---------------- 언어 전환 ---------------- */
+  function applyLang(){
+    document.documentElement.lang = I18N.htmlLang(LANG);
+    document.title = T('brandTitle');
+    var bt = $('#brandTitle'); if (bt) bt.textContent = T('brandTitle');
+    var lp = $('#pkgBtnLong'); if (lp) lp.textContent = ' ' + T('pkgBtn');
+    var sp = $('#pkgBtnShort'); if (sp) sp.textContent = ' ' + T('pkgBtnShort');
+    var op = $('#openPackages'); if (op) op.setAttribute('aria-label', T('pkgBtn'));
+    var rt = $('#resetTop');
+    if (rt){
+      rt.setAttribute('aria-label', T('nextPatientAria'));
+      var rl = rt.querySelector('.gb-long'); if (rl) rl.textContent = ' ' + T('nextPatientBtn');
+    }
+    var lt = $('#langToggle'); if (lt) lt.setAttribute('aria-label', T('langAria'));
+    $$('#langToggle button').forEach(function (b){
+      var on = b.dataset.lang === LANG;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if ($('#rail1')) $('#rail1').textContent = T('rail1');
+    if ($('#rail2')) $('#rail2').textContent = T('rail2');
+    if ($('#rail3')) $('#rail3').textContent = T('rail3');
+    if ($('#rail4')) $('#rail4').textContent = T('rail4');
+    if ($('#backToResult')) $('#backToResult').textContent = T('backToResult');
+    if ($('#privNote')) $('#privNote').textContent = T('priv');
+    inp.setAttribute('aria-label', T('inpAria'));
+    sendBtn.setAttribute('aria-label', T('sendAria'));
+
+    if ($('#sumTitle')){
+      $('#sumTitle').textContent = T('sumTitle');
+      $('#sumLead').textContent = T('sumLead');
+      $('#sumCopy').textContent = T('sumCopy');
+      $('#sumDone').textContent = T('sumDone');
+      $('#sumClose').setAttribute('aria-label', T('closeAria'));
+      $('#sumText').setAttribute('aria-label', T('sumAria'));
+    }
+    if ($('#pkgKicker')){
+      $('#pkgKicker').textContent = T('pkgKicker');
+      $('#pkgTitle').textContent = T('pkgTitle');
+      $('#pkgLead').textContent = T('pkgLead');
+      $('#pkgSafeB').textContent = T('pkgSafeB');
+      $('#pkgSafeT').textContent = T('pkgSafeT');
+      $('#pkgFine').textContent = T('pkgFine');
+      $('#pkgClose').setAttribute('aria-label', T('closeAria'));
+      $('#pkgGrid').setAttribute('aria-label', T('pkgAria'));
+    }
+
+    if (st.stage >= 1 && st.stage <= 4 && !st.busy) redrawChipsForStage();
+    inp.placeholder = placeholderFor(st.stage);
+    updateBundle();
+    if (pkgModal && !pkgModal.hidden) renderPackages();
+    if (!resultView.hidden && st.plan) paintResult();
+    if (consentModal && !consentModal.hidden) renderConsentStatic();
+    if (!$('#summaryModal').hidden && st.plan) $('#sumText').value = plainSummary(st.plan);
+  }
+
+  function setLang(next){
+    next = I18N.norm(next);
+    if (next === LANG) return;
+    LANG = next;
+    LS.set('ivc.lang', LANG);
+    applyLang();
+  }
+
+  $('#langToggle').addEventListener('click', function (e){
+    var b = e.target.closest('button[data-lang]');
+    if (!b) return;
+    setLang(b.dataset.lang);
+  });
+
   /* ---------------- reset / boot ---------------- */
   function resetState(){
     st.stage = 0;
@@ -1805,7 +2397,9 @@
     st.intensity = null;
     st.plan = null;
     st.gemini = null;
+    st.statLogged = false;
     pkgSel = null;
+    resetConsentForm();   /* 현재 입력 폼·서명만 초기화 — 보관함에 저장한 동의서는 그대로 남는다 */
     thread.innerHTML = '';
     $('#resultInner').innerHTML = '';
     resultView.hidden = true;
@@ -1821,8 +2415,8 @@
     st.busy = true;
     inp.disabled = true;
     sendBtn.disabled = true;
-    await say('안녕하세요 :) 오늘 컨디션을 함께 살펴볼게요.', { force:true, delay:260 });
-    await say('원장님 진찰 전에 미리 정리해 두는 사전 상담이에요. 어떤 이야기든 편하게 해 주시면 돼요.', { force:true });
+    await say(T('boot1'), { force:true, delay:260 });
+    await say(T('boot2'), { force:true });
     await askSymptom();
     st.busy = false;
     inp.disabled = false;
@@ -1860,6 +2454,7 @@
     if (t.closest('#copySummary')){ openSummary(); return; }
     if (t.closest('#printReceipt')){ printReceipt(); return; }
     if (t.closest('#saveNemonic')){ saveNemonic(); return; }
+    if (t.closest('#openConsent')){ openConsent(); return; }
     if (t.closest('#openPackagesResult')){ pkgReturnFocus = t.closest('#openPackagesResult'); openPackages(); return; }
   });
 
@@ -1881,10 +2476,10 @@
   $('#sumCopy').addEventListener('click', function (){
     var el = $('#sumText');
     var text = el.value;
-    var done = function (){ toast('요약을 복사했어요'); };
+    var done = function (){ toast(T('toastCopied')); };
     var fallback = function (){
       try { el.focus(); el.select(); document.execCommand('copy'); done(); }
-      catch (err) { toast('글자를 눌러 직접 복사해 주세요'); }
+      catch (err) { toast(T('toastCopyManual')); }
     };
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done).catch(fallback);
@@ -1900,6 +2495,32 @@
     try { return String((window.IVC_CONFIG && window.IVC_CONFIG.syncUrl) || '').trim(); } catch (e) { return ''; }
   }
 
+  /* 익명 상담 통계 — 이름·전화·생년월일·서명 등 개인정보는 절대 넣지 않는다 */
+  function logStat(plan){
+    try {
+      if (!plan) return;
+      var url = syncUrl();
+      if (!url) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      var payload = {
+        action: 'logStat',
+        clinic: CLINIC,
+        lang: LANG,
+        symptoms: (plan.conds || []).slice(),
+        courseId: plan.primary ? plan.primary.id : '',
+        courseName: plan.primary ? plan.primary.name : '',
+        packageId: pkgSel ? pkgSel.no : '',
+        contraindications: (plan.flags || []).slice(0, 8)
+      };
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   function refreshAfterDataChange(){
     var el = $('#clinicLabel');
     if (el) el.textContent = cfg.clinic;
@@ -1911,22 +2532,23 @@
       }, cfg);
       paintResult();
     }
+    if (consentModal && !consentModal.hidden) updateConsentPreview();
   }
 
   function adoptConfig(d, meta){
     if (!validData(d)) return false;
     cfg.clinic = (d.clinic !== undefined)
       ? ((d.clinic && String(d.clinic).trim()) ? String(d.clinic) : DEFAULT_CLINIC)
-      : ((LS.get('ivc.clinic') && LS.get('ivc.clinic').trim()) ? LS.get('ivc.clinic') : DEFAULT_CLINIC);
-    cfg.showPrice = (d.showPrice !== undefined) ? !!d.showPrice : (LS.get('ivc.showPrice') === '1');
+      : ((LS.get(lsKey('ivc.clinic')) && LS.get(lsKey('ivc.clinic')).trim()) ? LS.get(lsKey('ivc.clinic')) : DEFAULT_CLINIC);
+    cfg.showPrice = (d.showPrice !== undefined) ? !!d.showPrice : (LS.get(lsKey('ivc.showPrice')) === '1');
     applyData(clone(d));
     pkgSel = null;
-    LS.set('ivc.data', JSON.stringify(d));
-    LS.set('ivc.clinic', cfg.clinic);
-    LS.set('ivc.showPrice', cfg.showPrice ? '1' : '0');
+    LS.set(lsKey('ivc.data'), JSON.stringify(d));
+    LS.set(lsKey('ivc.clinic'), cfg.clinic);
+    LS.set(lsKey('ivc.showPrice'), cfg.showPrice ? '1' : '0');
     if (meta){
-      if (meta.version != null) LS.set('ivc.version', String(meta.version));
-      if (meta.updatedAt) LS.set('ivc.updatedAt', String(meta.updatedAt));
+      if (meta.version != null) LS.set(lsKey('ivc.version'), String(meta.version));
+      if (meta.updatedAt) LS.set(lsKey('ivc.updatedAt'), String(meta.updatedAt));
     }
     refreshAfterDataChange();
     return true;
@@ -1935,7 +2557,7 @@
   function pullRemoteConfig(){
     var url = syncUrl();
     if (!url || typeof fetch !== 'function') return;
-    var reqUrl = url + (url.indexOf('?') > -1 ? '&' : '?') + 'action=getConfig&_=' + Date.now();
+    var reqUrl = url + (url.indexOf('?') > -1 ? '&' : '?') + 'action=getConfig&clinic=' + encodeURIComponent(CLINIC) + '&_=' + Date.now();
     fetch(reqUrl, { method: 'GET', cache: 'no-store' }).then(function (r){
       return r.ok ? r.json() : null;
     }).then(function (j){
@@ -1944,23 +2566,25 @@
       if (typeof d === 'string'){ try { d = JSON.parse(d); } catch (e) { return; } }
       if (!validData(d)) return;
       var remoteVer = Number(j.version) || 0;
-      var localVer = Number(LS.get('ivc.version')) || 0;
-      var prev = LS.get('ivc.data') || '';
+      var localVer = Number(LS.get(lsKey('ivc.version'))) || 0;
+      var prev = LS.get(lsKey('ivc.data')) || '';
       var same = !!prev && JSON.stringify(d) === prev;
       if (remoteVer > localVer || (!prev && remoteVer > 0)){
         adoptConfig(d, { version: remoteVer, updatedAt: j.updatedAt ? String(j.updatedAt) : '' });
       } else if (same && remoteVer !== localVer){
-        LS.set('ivc.version', String(remoteVer));
-        if (j.updatedAt) LS.set('ivc.updatedAt', String(j.updatedAt));
+        LS.set(lsKey('ivc.version'), String(remoteVer));
+        if (j.updatedAt) LS.set(lsKey('ivc.updatedAt'), String(j.updatedAt));
       }
-    }).catch(function (){});
+    }).catch(function () {});
   }
 
   /* 같은 기기의 관리자 페이지(다른 탭)에서 저장하면 환자 화면도 바로 갱신 */
   window.addEventListener('storage', function (e){
-    if (!e || !e.key || ['ivc.data', 'ivc.clinic', 'ivc.showPrice'].indexOf(e.key) === -1) return;
+    if (!e || !e.key) return;
+    var keys = [lsKey('ivc.data'), lsKey('ivc.clinic'), lsKey('ivc.showPrice')];
+    if (keys.indexOf(e.key) === -1) return;
     var saved = null;
-    try { saved = JSON.parse(LS.get('ivc.data')); } catch (err) {}
+    try { saved = JSON.parse(LS.get(lsKey('ivc.data'))); } catch (err) {}
     cfg = loadCfg();
     if (validData(saved)){
       applyData(clone(saved));
@@ -1974,17 +2598,19 @@
   document.addEventListener('keydown', function (e){
     if (e.key === 'Escape' && !sumModal.hidden) closeSummary();
     if (e.key === 'Escape' && !pkgModal.hidden) closePackages();
+    if (e.key === 'Escape' && consentModal && !consentModal.hidden) closeConsent();
   });
 
   /* ---------------- PWA ---------------- */
   if ('serviceWorker' in navigator && location.protocol === 'https:'){
     window.addEventListener('load', function (){
-      navigator.serviceWorker.register('sw.js').catch(function (){});
+      navigator.serviceWorker.register('sw.js').catch(function () {});
     });
   }
 
   /* ---------------- init ---------------- */
   $('#clinicLabel').textContent = cfg.clinic;
+  applyLang();
   setRail(0);
   boot();
   pullRemoteConfig();

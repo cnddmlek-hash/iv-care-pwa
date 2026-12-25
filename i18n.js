@@ -1,0 +1,576 @@
+/* 수액 AI 사전 상담 — 다국어 사전 (한국어 KO · 日本語 JA · 中文 ZH) · 100% 오프라인
+ * window.IVI18N = { norm(lang), t(lang, key, vars), pick(lang, group, id), product(lang, name),
+ *                   course(lang, c), pkg(lang, p), translateLabel/Price/Time/Base, DATA, UI }
+ * 한국어는 기존 문구를 그대로 유지한다(core.js 와 동일).
+ */
+(function (root) {
+  'use strict';
+
+  /* ---------------- UI 문구 ---------------- */
+  var UI = {
+    ko: {
+      brandTitle: '수액 AI 사전 상담',
+      pkgBtn: '패키지 메뉴판', pkgBtnShort: '메뉴판', nextPatientAria: '다음 환자', nextPatientBtn: '다음 환자', langAria: '언어', priceInquiry: '별도 문의', rcOk: '해당 사항 없음',
+      rail1: '증상', rail2: '기간', rail3: '생활', rail4: '안전',
+      ph0: '편하게 말씀해 주세요', ph1: '예: 어제 술을 많이 마셨어요', ph2: '예: 사흘째 이어져요',
+      ph3: '예: 요즘 야근이 많아요', ph4: '예: 당뇨는 없어요', ph5: '정리하고 있어요…', ph6: '정리하고 있어요…',
+      priv: '입력하신 내용은 태블릿에 저장되지 않아요 · 진단이 아닌 사전 상담이에요',
+      backToResult: '← 정리 결과로 돌아가기', inpAria: '상담 내용 입력', sendAria: '보내기',
+      boot1: '안녕하세요 :) 오늘 컨디션을 함께 살펴볼게요.',
+      boot2: '원장님 진찰 전에 미리 정리해 두는 사전 상담이에요. 어떤 이야기든 편하게 해 주시면 돼요.',
+      q1: '오늘 어디가 가장 힘드신가요? 편하게 말씀해 주세요.',
+      q1ex: '예: 어제 술을 많이 마셨어요 · 감기 몸살 기운이 있어요 · 피부 탄력이 떨어졌어요',
+      q2: '이게 언제부터 그러셨어요? 기간에 따라 접근을 조금 다르게 봐요.',
+      q3: '요즘 생활은 어떠세요? 수액 조합을 고를 때 회복 속도를 좌우하는 부분이라 여쭤봐요.',
+      q4: '마지막으로 꼭 확인할 게 하나 있어요. 조제 전에 안전을 확인하는 절차예요. 해당되는 게 있으실까요?',
+      bundleFlag: '{n}개 확인하고 정리하기 →', bundleCond: '{n}개 증상으로 상담 시작 →',
+      ackWellness: '말씀 잘 들었어요. 딱 짚어 말하기 어려운 날도 많죠. 그럼 오늘은 기본 컨디션을 차분히 챙기는 쪽으로 볼게요.',
+      ackTagsMulti: '말씀하신 결 보면 「{tags}」이 함께 보여요.',
+      ackTagsOne: '말씀하신 결 보면 「{tags}」 쪽이 제일 크게 보여요.',
+      ackIntensity: '많이 힘드시다고 하셨으니, 오늘은 무리하지 마시고 편하게 계시는 게 좋아요.',
+      durInMsg: '말씀 중에 「{label}」이라고 하셨으니 기간은 넘어갈게요. {say}',
+      durUnknownInMsg: '기간은 잘 모르신다고 하셨으니, 오늘 컨디션 기준으로 볼게요.',
+      patInMsg: '생활 패턴은 「{labels}」로 이해했어요. 그대로 반영할게요.',
+      durOk: '「{label}」이라고 하셨군요. {say}',
+      durUnknown: '기간은 기억나지 않으신다고 하셨으니, 오늘 컨디션 기준으로 정리할게요.',
+      patNone: '생활 패턴에 특별한 무리는 없으시다니, 기본 컨디션 관리로 충분해요.',
+      patAck: '「{label}」이라고 하셨군요.',
+      safetyUnknownSay: '확인하지 못한 항목이 있으면 조제 전에 원장님이 직접 확인하셔야 해요. 그렇게 표시해 둘게요.',
+      anaHead: 'AI가 상담 내용을 정리하고 있어요', anaDone: '상담 정리 완료',
+      ana1k: '증상 패턴 분석', ana1d: '「{tags}」 {n}가지 신호를 확인했어요',
+      ana2k: '안전·금기 성분 필터링',
+      ana3k: '맞춤 수액 조합 도출', ana3d: '{n}개 코스 중 적합도 순으로 정리했어요',
+      anaFilterPregnant: '임신·수유 — 제한 성분 제외', anaFilterDiabetes: '당뇨 — 포도당 수액 제외',
+      anaFilterHeart: '신장·심장 — 주입 속도·용량 조절', anaFilterAllergy: '약물 알레르기 — 성분 재확인',
+      anaFilterUnknown: '안전 확인 미응답 — 원장님 확인 필요', anaFilterNone: '금기·주의 성분 없음',
+      anaDoneSay: '정리됐어요. 원장님께 보여 드릴 요약과 함께 아래에 정리해 두었어요.',
+      errRetry: '잠시 연결이 흔들렸어요. 다시 한 번만 말씀해 주세요.',
+      rBadge: '✓ 사전 상담 완료', opK: 'AI 상담 소견', badgePrimary: '1순위 추천 코스', secK: '함께 고려해 볼 코스',
+      priceLabel: '비용', removedFmt: '{name} 제외', notesK: '확인해 주세요',
+      noticeB: '이 화면은 진단이 아니라 원장님 확인용 사전 정리예요.',
+      noticeRest: '접수처에서 이 화면을 확인하고, 원장님 진찰 후 수액실로 안내해 드려요.',
+      hvTitle: '접수처 · 원장님 확인용 요약', hvSymptom: '주 증상', hvDuration: '기간', hvPattern: '생활',
+      hvSafety: '안전 확인', hvNotes: '주의 사항', hvPrimary: '1순위', hvSecondary: '보조',
+      hvNone: '선택 없음', hvNoIssue: '특이사항 없음', hvOkNone: '✓ 해당 사항 없음', hvUnknown: '확인 미응답',
+      hvFoot1: '원장님 진찰 후 최종 확인이 필요합니다 · {clinic}', hvFoot2: '이 화면을 접수처에 보여 주세요.',
+      btnNext: '다음 환자분 · 처음으로', btnPrint: '접수표 출력', btnNemo: '네모닉 저장', btnPkg: '패키지 메뉴판',
+      btnSeeChat: '상담 다시 보기', btnCopySummary: '요약 복사', btnConsent: '✍️ 비급여 동의서 작성',
+      legal: '이 화면은 진찰을 대신하지 않아요. AI는 상담 내용을 정리만 하고, 코스 결정과 시술은 원장님이 합니다. 입력하신 내용은 저장되지 않아요.',
+      aiFallback: '💬 AI 문장 다듬기는 지금 연결되지 않아 기본 소견으로 보여 드려요.',
+      primaryExcludedNote: '(제한 성분 제외 후 원장님 상담)',
+      badgeDiabetes: '포도당 수액 제외', badgeHeart: '주입 속도·용량 조절 (원장님 확인)', badgeAllergy: '성분 알레르기 확인 필요',
+      badgeRemoved: '{flag} — {name} 제외',
+      rcTitle: '수액 사전 상담 접수표', rcUnknown: '미확인', rcRequired: '■ 복용·조제 전 필수 확인 — ',
+      rcCaution: '■ 주의 — ', rcFoot: '※ 원장님 진찰 후 최종 확인이 필요합니다.',
+      rcFoot2: '진단이 아닌 사전 상담 정리 · 접수처에서 원장님께 전달', rcExcluded: '제외: ',
+      rcCareTitle: '수액 후 주의사항', rcCareHint: 'QR을 스캔해 확인하세요', rcCareQrAria: '수액 후 주의사항 QR 코드',
+      pkgKicker: '원내 수액 패키지', pkgTitle: '선택별 패키지 메뉴판',
+      pkgLead: '받고 싶은 패키지를 눌러 선택해 보세요. 회차 안에 원하는 항목을 골라 받는 구성이에요.',
+      pkgChecked: '✓ 선택됨', pkgHint: '패키지를 누르면 선택돼요', pkgClear: '선택 해제', pkgDone: '닫기',
+      pkgSafeB: '배합금기 주의', pkgSafeT: '신데렐라(치옥트산)와 비타민C는 한 수액에 섞지 않고 분리해 단독으로 투여해요. 조제 전 원장님이 확인합니다.',
+      pkgFine: '구성·횟수·금액은 원내 기준에 따라 조정될 수 있어요. 실제 조제와 투여는 원장님 진찰 후 결정됩니다.',
+      pkgAria: '선택별 패키지', pkgSelDone: '닫기', pkgSelectedVal: '✓ {no} {name}',
+      sumTitle: '상담 요약', sumLead: '접수처·원장님께 전달할 요약이에요. 글자를 꾸욱 눌러 직접 복사하셔도 돼요.',
+      sumCopy: '복사', sumDone: '닫기', sumAria: '상담 요약 글', closeAria: '닫기',
+      toastCopied: '요약을 복사했어요', toastCopyManual: '글자를 눌러 직접 복사해 주세요',
+      toastPrintUnsupported: '이 화면에서는 인쇄 창을 열 수 없어요 · 크롬에서 열어 주세요',
+      toastPrintFail: '인쇄 창을 열지 못했어요 · 크롬에서 열어 주세요',
+      toastImgFail: '이미지를 만들지 못했어요', toastNemoSaved: '80×80 이미지 저장 완료! 네모닉 앱에서 불러와 출력하세요',
+      toastSaveUnsupported: '이 화면에서는 저장이 안 돼요 · 크롬에서 열어 주세요',
+      csPreviewNote: '아래 내용을 확인하고 성명 입력·서명 후 인쇄하거나 저장해 주세요.',
+      csFormTitle: '확인 및 서명', csNamePlaceholder: '환자 성명을 입력해 주세요',
+      csNameHint: '성명과 서명은 이 태블릿 밖으로 전송되지 않아요.',
+      csSignHint: '이곳에 서명해 주세요', csSignLabel: '서명', csSignClear: '서명 지우기',
+      csBtnPrint: '원내 보관용 인쇄 (A4/80mm)', csBtnArchive: '태블릿 보관함에 저장', csBtnPng: '이미지로 저장 (PNG)', csBtnClose: '닫기',
+      csNeedAgree: '필수 동의 항목을 체크해 주세요', csNeedName: '환자 성명을 입력해 주세요', csNeedSign: '서명 패드에 서명해 주세요',
+      csSaved: '태블릿 보관함에 저장했어요 (관리자 페이지 → 📋 동의서 보관함)',
+      csSaveFail: '보관함에 저장하지 못했어요', csPngSaved: '보관용 동의서 이미지를 저장했어요', csPngFail: '이미지를 만들지 못했어요',
+      csPrintUnsupported: '이 화면에서는 인쇄 창을 열 수 없어요 · 크롬에서 열어 주세요',
+      sumUnused: ''
+    },
+    ja: {
+      brandTitle: '輸液 AI 事前カウンセリング',
+      pkgBtn: 'パッケージメニュー', pkgBtnShort: 'メニュー', nextPatientAria: '次の患者', nextPatientBtn: '次の患者', langAria: '言語', priceInquiry: '別途お問い合わせ', rcOk: '該当なし',
+      rail1: '症状', rail2: '期間', rail3: '生活', rail4: '安全',
+      ph0: 'お気軽にお話しください', ph1: '例：昨日お酒をたくさん飲みました', ph2: '例：3日ほど続いています',
+      ph3: '例：最近残業が多いです', ph4: '例：糖尿病はありません', ph5: '整理しています…', ph6: '整理しています…',
+      priv: '入力内容はタブレットに保存されません · 診断ではなく事前カウンセリングです',
+      backToResult: '← 整理結果に戻る', inpAria: '相談内容を入力', sendAria: '送信',
+      boot1: 'こんにちは :) 今日のコンディションを一緒に見ていきましょう。',
+      boot2: '院長の診察前にあらかじめ整理しておく事前カウンセリングです。どんなことでもお気軽にお話しください。',
+      q1: '今日はどこが一番つらいですか？お気軽にお話しください。',
+      q1ex: '例：昨日お酒をたくさん飲みました · 風邪の気配があります · 肌のハリが落ちました',
+      q2: 'これはいつ頃からですか？期間によって見方を少し変えます。',
+      q3: '最近の生活はいかがですか？輸液の組み合わせを選ぶ時に回復の速さを左右する部分なのでお聞きします。',
+      q4: '最後に必ず確認したいことがあります。調合前に安全を確認する手順です。該当するものはありますか？',
+      bundleFlag: '{n}個を確認して整理する →', bundleCond: '{n}個の症状で相談を始める →',
+      ackWellness: 'お話ありがとうございます。はっきり言葉にしにくい日もありますよね。今日は基本のコンディションを落ち着いて整える方向で見ますね。',
+      ackTagsMulti: 'お話の感じからすると、「{tags}」が重なって見えます。',
+      ackTagsOne: 'お話の感じからすると、「{tags}」が一番大きく見えます。',
+      ackIntensity: 'かなりつらいとのことですので、今日は無理をせず楽にしてお過ごしください。',
+      durInMsg: 'お話の中で「{label}」とのことでしたので、期間はこちらで進めます。{say}',
+      durUnknownInMsg: '期間はよくわからないとのことですので、今日のコンディションを基準に見ますね。',
+      patInMsg: '生活習慣は「{labels}」と理解しました。そのまま反映します。',
+      durOk: '「{label}」とのことですね。{say}',
+      durUnknown: '期間は思い出せないとのことですので、今日のコンディションを基準にまとめます。',
+      patNone: '生活習慣に特別な負担はないとのこと、基本のコンディション管理で十分です。',
+      patAck: '「{label}」とのことですね。',
+      safetyUnknownSay: '確認できなかった項目がある場合は、調合前に院長が直接確認します。そのように表示しておきます。',
+      anaHead: 'AIが相談内容を整理しています', anaDone: '相談の整理が完了',
+      ana1k: '症状パターンの分析', ana1d: '「{tags}」 {n}つのサインを確認しました',
+      ana2k: '安全・禁忌成分のフィルタリング',
+      ana3k: 'オーダーメイド輸液の導出', ana3d: '{n}コースの中から適合度順に整理しました',
+      anaFilterPregnant: '妊娠・授乳 — 制限成分を除外', anaFilterDiabetes: '糖尿病 — ブドウ糖輸液を除外',
+      anaFilterHeart: '腎臓・心臓 — 注入速度・容量の調整', anaFilterAllergy: '薬物アレルギー — 成分を再確認',
+      anaFilterUnknown: '安全確認 未回答 — 院長の確認が必要', anaFilterNone: '禁忌・注意成分なし',
+      anaDoneSay: '整理できました。院長にお見せするサマリーとあわせて下にまとめています。',
+      errRetry: '接続が少し不安定でした。もう一度だけお話しください。',
+      rBadge: '✓ 事前カウンセリング完了', opK: 'AIカウンセリング所見', badgePrimary: '1位 おすすめコース', secK: 'あわせて検討するコース',
+      priceLabel: '料金', removedFmt: '{name} を除外', notesK: 'ご確認ください',
+      noticeB: 'この画面は診断ではなく、院長確認用の事前整理です。',
+      noticeRest: '受付でこの画面を確認し、院長の診察後に輸液室へご案内します。',
+      hvTitle: '受付・院長確認用サマリー', hvSymptom: '主な症状', hvDuration: '期間', hvPattern: '生活習慣',
+      hvSafety: '安全確認', hvNotes: '注意事項', hvPrimary: '1位', hvSecondary: '補助',
+      hvNone: '選択なし', hvNoIssue: '特記事項なし', hvOkNone: '✓ 該当なし', hvUnknown: '確認 未回答',
+      hvFoot1: '院長の診察後の最終確認が必要です · {clinic}', hvFoot2: 'この画面を受付でご提示ください。',
+      btnNext: '次の患者・最初へ', btnPrint: '受付票を印刷', btnNemo: 'ネモニック保存', btnPkg: 'パッケージメニュー',
+      btnSeeChat: '相談をもう一度見る', btnCopySummary: 'サマリーをコピー', btnConsent: '✍️ 自費同意書の作成',
+      legal: 'この画面は診察の代わりではありません。AIは相談内容を整理するだけで、コースの決定と施術は院長が行います。入力内容は保存されません。',
+      aiFallback: '💬 AI文章の仕上げは現在接続できないため、基本の所見を表示しています。',
+      primaryExcludedNote: '（制限成分を除外し、院長と相談）',
+      badgeDiabetes: 'ブドウ糖輸液を除外', badgeHeart: '注入速度・容量の調整（院長確認）', badgeAllergy: '成分アレルギーの確認が必要',
+      badgeRemoved: '{flag} — {name} を除外',
+      rcTitle: '輸液 事前カウンセリング受付票', rcUnknown: '未確認', rcRequired: '■ 服用・調合前の必須確認 — ',
+      rcCaution: '■ 注意 — ', rcFoot: '※ 院長の診察後の最終確認が必要です。',
+      rcFoot2: '診断ではない事前カウンセリングの整理 · 受付から院長へお渡しください', rcExcluded: '除外：',
+      rcCareTitle: '輸液後の注意事項', rcCareHint: 'QRを読み取って確認', rcCareQrAria: '輸液後の注意事項 QRコード',
+      pkgKicker: '院内輸液パッケージ', pkgTitle: '選択式パッケージメニュー',
+      pkgLead: '受けたいパッケージを押して選択してください。回数内で好きな項目を選べる構成です。',
+      pkgChecked: '✓ 選択済み', pkgHint: 'パッケージを押すと選択されます', pkgClear: '選択解除', pkgDone: '閉じる',
+      pkgSafeB: '配合禁忌の注意', pkgSafeT: 'シンデレラ（チオクト酸）とビタミンCは同じ輸液に混ぜず、分けて単独で投与します。調合前に院長が確認します。',
+      pkgFine: '構成・回数・金額は院内基準により調整される場合があります。実際の調合と投与は院長の診察後に決定されます。',
+      pkgAria: '選択式パッケージ', pkgSelDone: '閉じる', pkgSelectedVal: '✓ {no} {name}',
+      sumTitle: '相談サマリー', sumLead: '受付・院長にお渡しするサマリーです。文字を長押しして直接コピーもできます。',
+      sumCopy: 'コピー', sumDone: '閉じる', sumAria: '相談サマリー', closeAria: '閉じる',
+      toastCopied: 'サマリーをコピーしました', toastCopyManual: '文字を押して直接コピーしてください',
+      toastPrintUnsupported: 'この画面では印刷を開けません · Chromeで開いてください',
+      toastPrintFail: '印刷画面を開けませんでした · Chromeで開いてください',
+      toastImgFail: '画像を作成できませんでした', toastNemoSaved: '80×80画像の保存完了！ネモニックアプリで読み込んで印刷してください',
+      toastSaveUnsupported: 'この画面では保存できません · Chromeで開いてください',
+      csPreviewNote: '以下の内容をご確認のうえ、氏名入力・署名のうえ印刷または保存してください。',
+      csFormTitle: '確認・署名', csNamePlaceholder: '患者氏名を入力してください',
+      csNameHint: '氏名と署名はこのタブレットの外へ送信されません。',
+      csSignHint: 'こちらにご署名ください', csSignLabel: '署名', csSignClear: '署名を消す',
+      csBtnPrint: '院内保管用に印刷 (A4/80mm)', csBtnArchive: 'タブレット保管庫に保存', csBtnPng: '画像で保存 (PNG)', csBtnClose: '閉じる',
+      csNeedAgree: '必須の同意項目にチェックしてください', csNeedName: '患者氏名を入力してください', csNeedSign: '署名欄にご署名ください',
+      csSaved: 'タブレット保管庫に保存しました（管理ページ → 📋 同意書保管庫）',
+      csSaveFail: '保管庫に保存できませんでした', csPngSaved: '保管用の同意書画像を保存しました', csPngFail: '画像を作成できませんでした',
+      csPrintUnsupported: 'この画面では印刷を開けません · Chromeで開いてください'
+    },
+    zh: {
+      brandTitle: '输液 AI 预诊咨询',
+      pkgBtn: '套餐菜单', pkgBtnShort: '菜单', nextPatientAria: '下一位患者', nextPatientBtn: '下一位患者', langAria: '语言', priceInquiry: '另行咨询', rcOk: '均无',
+      rail1: '症状', rail2: '时间', rail3: '生活', rail4: '安全',
+      ph0: '请随意说说', ph1: '例：昨天喝了很多酒', ph2: '例：已经持续三天了',
+      ph3: '例：最近经常加班', ph4: '例：没有糖尿病', ph5: '正在整理…', ph6: '正在整理…',
+      priv: '输入内容不会保存在平板上 · 这是预诊咨询，不是诊断',
+      backToResult: '← 返回整理结果', inpAria: '输入咨询内容', sendAria: '发送',
+      boot1: '您好 :) 我们一起来看看您今天的身体状况吧。',
+      boot2: '这是在医生诊查前预先整理的预诊咨询。什么都可以轻松地说。',
+      q1: '今天哪里最不舒服？请随意说说。',
+      q1ex: '例：昨天喝了很多酒 · 有点感冒 · 皮肤弹性下降了',
+      q2: '这是从什么时候开始的？根据持续时间，我们会稍微调整看法。',
+      q3: '最近的生活怎么样？这会影响选择输液组合时的恢复速度，所以想了解一下。',
+      q4: '最后有一项必须确认。这是调配前确认安全性的步骤。有符合的情况吗？',
+      bundleFlag: '确认 {n} 项并整理 →', bundleCond: '以 {n} 个症状开始咨询 →',
+      ackWellness: '好的，明白了。有时确实很难说清楚。那今天我们就从容地做基础身体调理吧。',
+      ackTagsMulti: '从您所说的来看，「{tags}」同时出现。',
+      ackTagsOne: '从您所说的来看，「{tags}」最突出。',
+      ackIntensity: '您提到非常难受，今天请不要勉强，好好休息。',
+      durInMsg: '您提到「{label}」，那时间就按这个来。{say}',
+      durUnknownInMsg: '您说不太清楚持续时间，那我们按今天的身体状况来看。',
+      patInMsg: '生活习惯方面，我理解为「{labels}」。会照此反映。',
+      durOk: '您说是「{label}」呢。{say}',
+      durUnknown: '您说记不清时间，那我们就按今天的身体状况来整理。',
+      patNone: '生活习惯方面没有什么特别的负担，做基础身体调理就足够了。',
+      patAck: '您说是「{label}」呢。',
+      safetyUnknownSay: '如有未能确认的项目，调配前需要医生直接确认。我会这样标注。',
+      anaHead: 'AI 正在整理咨询内容', anaDone: '咨询整理完成',
+      ana1k: '症状模式分析', ana1d: '确认了「{tags}」 {n} 个信号',
+      ana2k: '安全·禁忌成分筛选',
+      ana3k: '得出定制输液组合', ana3d: '从 {n} 个疗程中按适合度整理',
+      anaFilterPregnant: '怀孕·哺乳 — 去除限制成分', anaFilterDiabetes: '糖尿病 — 去除葡萄糖输液',
+      anaFilterHeart: '肾脏·心脏 — 调整输注速度·剂量', anaFilterAllergy: '药物过敏 — 再次确认成分',
+      anaFilterUnknown: '未回答安全确认 — 需要医生确认', anaFilterNone: '无禁忌·注意成分',
+      anaDoneSay: '整理好了。与给医生看的摘要一起，已整理在下方。',
+      errRetry: '连接短暂不稳，请再说一次。',
+      rBadge: '✓ 预诊咨询完成', opK: 'AI 咨询建议', badgePrimary: '首选推荐疗程', secK: '可同时考虑的疗程',
+      priceLabel: '费用', removedFmt: '去除 {name}', notesK: '请确认',
+      noticeB: '本页面不是诊断，而是供医生确认的预诊整理。',
+      noticeRest: '请在前台出示本页面，医生诊查后引导至输液室。',
+      hvTitle: '前台·医生确认用摘要', hvSymptom: '主要症状', hvDuration: '持续时间', hvPattern: '生活习惯',
+      hvSafety: '安全确认', hvNotes: '注意事项', hvPrimary: '首选', hvSecondary: '备选',
+      hvNone: '未选择', hvNoIssue: '无特别事项', hvOkNone: '✓ 均无', hvUnknown: '未回答确认',
+      hvFoot1: '需要医生诊查后最终确认 · {clinic}', hvFoot2: '请将此页面出示给前台。',
+      btnNext: '下一位患者 · 返回开始', btnPrint: '打印接诊单', btnNemo: '保存 Nemonic', btnPkg: '套餐菜单',
+      btnSeeChat: '回看咨询', btnCopySummary: '复制摘要', btnConsent: '✍️ 填写自费同意书',
+      legal: '本页面不能代替诊查。AI 只整理咨询内容，疗程决定与治疗由医生进行。输入内容不会被保存。',
+      aiFallback: '💬 AI 文字润色目前未连接，显示基础建议。',
+      primaryExcludedNote: '（去除限制成分后与医生商谈）',
+      badgeDiabetes: '不含葡萄糖输液', badgeHeart: '调整输注速度·剂量（医生确认）', badgeAllergy: '需确认成分过敏',
+      badgeRemoved: '{flag} — 去除 {name}',
+      rcTitle: '输液预诊咨询接诊单', rcUnknown: '未确认', rcRequired: '■ 服用·调配前必须确认 — ',
+      rcCaution: '■ 注意 — ', rcFoot: '※ 需要医生诊查后最终确认。',
+      rcFoot2: '非诊断的预诊整理 · 请由前台转交医生', rcExcluded: '去除：',
+      rcCareTitle: '输液后注意事项', rcCareHint: '请扫码查看', rcCareQrAria: '输液后注意事项二维码',
+      pkgKicker: '院内输液套餐', pkgTitle: '自选套餐菜单',
+      pkgLead: '点击选择想接受的套餐。在次数内可以自选想要的项目。',
+      pkgChecked: '✓ 已选择', pkgHint: '点击套餐即可选择', pkgClear: '取消选择', pkgDone: '关闭',
+      pkgSafeB: '配伍禁忌注意', pkgSafeT: '辛德瑞拉（硫辛酸）与维生素C不混合在同一袋输液中，分开单独输注。调配前由医生确认。',
+      pkgFine: '构成·次数·金额可能根据院内标准调整。实际调配和输注由医生诊查后决定。',
+      pkgAria: '自选套餐', pkgSelDone: '关闭', pkgSelectedVal: '✓ {no} {name}',
+      sumTitle: '咨询摘要', sumLead: '这是交给前台·医生的摘要。长按文字也可以直接复制。',
+      sumCopy: '复制', sumDone: '关闭', sumAria: '咨询摘要', closeAria: '关闭',
+      toastCopied: '已复制摘要', toastCopyManual: '请长按文字直接复制',
+      toastPrintUnsupported: '此页面无法打开打印窗口 · 请用 Chrome 打开',
+      toastPrintFail: '无法打开打印窗口 · 请用 Chrome 打开',
+      toastImgFail: '无法生成图片', toastNemoSaved: '80×80 图片已保存！请在 Nemonic 应用中导入并打印',
+      toastSaveUnsupported: '此页面无法保存 · 请用 Chrome 打开',
+      csPreviewNote: '请确认以下内容，填写姓名并签名后打印或保存。',
+      csFormTitle: '确认与签名', csNamePlaceholder: '请输入患者姓名',
+      csNameHint: '姓名与签名不会发送到本平板之外。',
+      csSignHint: '请在此处签名', csSignLabel: '签名', csSignClear: '清除签名',
+      csBtnPrint: '院内保管用打印 (A4/80mm)', csBtnArchive: '保存到平板保管箱', csBtnPng: '保存为图片 (PNG)', csBtnClose: '关闭',
+      csNeedAgree: '请勾选必填同意项', csNeedName: '请输入患者姓名', csNeedSign: '请在签名栏签名',
+      csSaved: '已保存到平板保管箱（管理页面 → 📋 同意书保管箱）',
+      csSaveFail: '保存到保管箱失败', csPngSaved: '已保存同意书图片', csPngFail: '无法生成图片',
+      csPrintUnsupported: '此页面无法打开打印窗口 · 请用 Chrome 打开'
+    }
+  };
+
+  /* ---------------- 데이터 사전 (증상·생활·금기·기간·코스·제품·패키지) ---------------- */
+  var D = {
+    ko: {
+      cond: {
+        fatigue: { chip: '피곤·무기력', label: '자도 자도 피곤하고 무기력해요', tag: '만성피로' },
+        cold: { chip: '감기 기운', label: '으슬으슬하고 감기 기운이 있어요', tag: '면역·회복' },
+        hangover: { chip: '숙취·두통', label: '어제 과음해서 속이 울렁이고 머리가 아파요', tag: '숙취·간해독' },
+        skin: { chip: '피부 칙칙', label: '피부 톤이 칙칙하고 푸석해요', tag: '미백·항산화' },
+        muscle: { chip: '근육 뻐근', label: '운동·야근 후 근육이 뻐근하고 기력이 떨어졌어요', tag: '에너지·활력' },
+        wellness: { chip: '특별한 증상 없음', label: '특별한 증상은 없지만 컨디션 관리를 받고 싶어요', tag: '기본 웰니스' }
+      },
+      pattern: {
+        sleep: { label: '수면 부족' }, overwork: { label: '잦은 야근·스트레스' }, season: { label: '환절기 체력 저하' },
+        drink: { label: '잦은 회식·음주' }, dry: { label: '피부 건조·자외선' }, none: { label: '딱히 없어요' }
+      },
+      flag: {
+        diabetes: { label: '당뇨·혈당 관리 중', short: '당뇨' },
+        pregnant: { label: '임신 중 또는 수유 중', short: '임신·수유' },
+        heart: { label: '신장·심장 질환', short: '신장·심장' },
+        allergy: { label: '약물 알레르기 있음', short: '알레르기' },
+        none: { label: '해당 사항 없음', short: '해당 없음' }
+      },
+      duration: {
+        today: { label: '오늘 아침부터', short: '오늘부터', say: '오늘부터 시작됐다면 오늘 한 번 컨디션을 챙기는 걸로 충분해요.' },
+        days: { label: '2~3일 됐어요', short: '2~3일', say: '며칠 이어지셨으면 몸이 회복할 틈을 못 얻었다는 신호예요. 수분·전해질을 든든히 채우는 편이 좋아요.' },
+        week: { label: '일주일 넘었어요', short: '1주일 이상', say: '일주일 넘게 이어지고 있다면 짧은 휴식만으로는 부족할 수 있어요. 오늘 원장님 진찰과 함께 보시는 걸 권해요.' },
+        month: { label: '한 달 넘게 계속', short: '한 달 이상', say: '한 달 넘게 이어지는 피로감은 원인을 한 번 짚어보시는 게 좋아요. 오늘 상담 때 원장님께 꼭 말씀해 보세요.' },
+        unknown: { label: '잘 모르겠어요', short: '기간 미확인', say: '기간이 기억나지 않으시면 오늘 컨디션 기준으로 정리할게요.' }
+      },
+      note: {
+        diabetes: { title: '당뇨·혈당 관리 중', text: '고농도 포도당 수액은 피하고 생리식염수 기반으로 조제해요. 조제 전 원장님 확인이 필요해요.' },
+        pregnant: { title: '임신·수유 중', text: '티옥트산(신데렐라)·고용량 비타민 등 제한 성분은 빼고 조제하며, 원장님 상담 후 진행해요.' },
+        heart: { title: '신장·심장 질환', text: '주입 속도와 용량 조절이 필요해요. 원장님 확인 전에는 진행하지 않아요.' },
+        allergy: { title: '약물 알레르기', text: '조제 전 성분을 한 번 더 확인해요. 접수처·수액실 선생님께 꼭 알려 주세요.' },
+        intensity: { title: '증상이 심하다고 하심', text: '증상 정도가 심하다고 하셨어요. 접수할 때 원장님께 먼저 알려 주세요.' },
+        unknown: { title: '안전 확인 미응답', text: '건강 상태 확인에 답하지 않으셨어요. 조제 전 원장님이 직접 확인해 주세요.' }
+      },
+      topSay: {
+        fatigue: '기운이 바닥난 날엔 수분과 비타민으로 기력을 채우는 조합을 원내에서 많이 찾으세요.',
+        cold: '으슬으슬할 땐 면역과 회복을 먼저 챙기는 조합이 잘 맞아요.',
+        hangover: '음주 다음 날엔 수분·전해질을 먼저 채우고 간 부담을 덜어 주는 조합이 좋아요.',
+        skin: '피부 톤과 항산화를 함께 보는 조합이 잘 맞아요.',
+        muscle: '근육이 뻐근할 땐 마그네슘과 비타민 B군을 함께 보는 조합이 좋아요.',
+        wellness: '특별한 증상이 없어도 컨디션 관리로 가볍게 찾으시는 분이 많아요.'
+      },
+      flagSay: {
+        diabetes: '당뇨가 있으시면 포도당 수액은 빼고 조제해야 해요. 조제 전 원장님이 한 번 더 확인하십니다.',
+        pregnant: '임신·수유 중이시면 티옥트산(신데렐라)은 빼고 조제해요. 이 부분은 원장님 확인 후에 진행합니다.',
+        heart: '신장·심장 질환이 있으시면 주입 속도와 용량을 조절해야 해요. 원장님 확인 전에는 시작하지 않아요.',
+        allergy: '약물 알레르기가 있으시면 조제 전에 성분을 한 번 더 확인해요. 접수처 선생님께도 꼭 말씀해 주세요.',
+        none: '해당 사항 없음으로 확인했어요. 그럼 안전한 기본 조합으로 정리할게요.'
+      },
+      patternSay: {
+        sleep: '잠이 부족하면 회복 속도가 느려져서, 수분과 비타민 B군을 조금 더 챙기는 조합이 잘 맞아요.',
+        overwork: '일이 몰리는 시기엔 기력 소모가 커서, 마그네슘까지 함께 보는 조합을 많이 찾으세요.',
+        season: '환절기엔 체력이 먼저 떨어져요. 면역 쪽을 함께 챙기는 조합이 어울려요.',
+        drink: '음주가 잦으시면 수분·전해질과 간 부담을 함께 봐야 해요.',
+        dry: '건조하거나 자외선을 많이 받으시면 항산화 쪽을 함께 보는 게 좋아요.'
+      },
+      course: {
+        1: { name: '활력·피로 회복 코스', blurb: '피로가 쌓였을 때 원내에서 가장 많이 찾는 기본 조합이에요.', mood: '피로·기력 보충', base: '생리식염수 0.9% 기반', time: '약 40분' },
+        2: { name: '면역·감기 회복 코스', blurb: '으슬으슬한 시기에 자주 찾는 회복 조합이에요.', mood: '면역·회복', base: '생리식염수 0.9% 기반', time: '약 35분' },
+        3: { name: '숙취·간 기능 케어 코스', blurb: '음주 다음 날 수분과 전해질을 채우는 조합이에요.', mood: '숙취·간 부담 케어', base: '생리식염수 0.9% 기반', time: '약 40분' },
+        4: { name: '광채·항산화 케어 코스', blurb: '피부 톤과 항산화를 함께 보는 조합이에요.', mood: '피부 톤·항산화', base: '생리식염수 0.9% (티옥트산 단독 희석)', time: '약 45분' },
+        5: { name: '데일리 웰니스 베이직 코스', blurb: '특별한 증상이 없어도 컨디션 관리로 가볍게 찾는 조합이에요.', mood: '수분·기본 컨디션', base: '생리식염수 0.9% 기반', time: '약 30분' }
+      },
+      product: {},
+      pkg: {
+        '내맘대로 10': { name: '내맘대로 10', desc: '10회 중 원하는 수액을 골라 받아요' },
+        '프리미엄 내맘대로': { name: '프리미엄 내맘대로', desc: '프리미엄 성분으로 골라 받아요' },
+        '안 아파요 10': { name: '안 아파요 10', desc: '수액 없이 빠른 IM·SC 주사로 가볍게', legend: 'IM 근육주사 · SC 피하주사' }
+      }
+    },
+    ja: {
+      cond: {
+        fatigue: { chip: '疲労・無気力', label: '寝ても寝ても疲れて無気力です', tag: '慢性疲労' },
+        cold: { chip: '風邪気味', label: 'ぞくぞくして風邪気味です', tag: '免疫・回復' },
+        hangover: { chip: '二日酔い・頭痛', label: '昨日飲みすぎて胃がムカムカして頭が痛いです', tag: '二日酔い・肝ケア' },
+        skin: { chip: '肌のくすみ', label: '肌のトーンがくすんで乾燥しています', tag: '美白・抗酸化' },
+        muscle: { chip: '筋肉のこり', label: '運動・残業のあと筋肉がこりて体力が落ちています', tag: 'エネルギー・活力' },
+        wellness: { chip: '特に症状なし', label: '特別な症状はないがコンディション管理をしたいです', tag: 'ベーシックウェルネス' }
+      },
+      pattern: {
+        sleep: { label: '睡眠不足' }, overwork: { label: '残業・ストレスが多い' }, season: { label: '季節の変わり目で体力低下' },
+        drink: { label: '飲み会・飲酒が多い' }, dry: { label: '肌の乾燥・紫外線' }, none: { label: '特にありません' }
+      },
+      flag: {
+        diabetes: { label: '糖尿病・血糖管理あり', short: '糖尿病' },
+        pregnant: { label: '妊娠中または授乳中', short: '妊娠・授乳' },
+        heart: { label: '腎臓・心臓疾患', short: '腎臓・心臓' },
+        allergy: { label: '薬物アレルギーあり', short: 'アレルギー' },
+        none: { label: '該当なし', short: '該当なし' }
+      },
+      duration: {
+        today: { label: '今朝から', short: '今日から', say: '今朝からとのことですので、今日1回コンディションを整えるだけで十分です。' },
+        days: { label: '2〜3日になります', short: '2〜3日', say: '数日続いているとのこと、体が回復する余裕を得られていないサインです。水分と電解質をしっかり補うとよいでしょう。' },
+        week: { label: '1週間以上です', short: '1週間以上', say: '1週間以上続いているとのこと、短い休憩だけでは足りないことがあります。今日は院長の診察とあわせてご検討ください。' },
+        month: { label: '1か月以上続いています', short: '1か月以上', say: '1か月以上続く疲労感は、原因を一度確認されるとよいでしょう。今日の相談で院長に必ずお伝えください。' },
+        unknown: { label: 'よくわかりません', short: '期間不明', say: '期間が思い出せないとのことですので、今日のコンディションを基準にまとめます。' }
+      },
+      note: {
+        diabetes: { title: '糖尿病・血糖管理あり', text: '高濃度ブドウ糖輸液は避け、生理食塩液ベースで調合します。調合前に院長の確認が必要です。' },
+        pregnant: { title: '妊娠・授乳中', text: 'チオクト酸（シンデレラ）・高用量ビタミンなどの制限成分は外して調合し、院長の診察後に進めます。' },
+        heart: { title: '腎臓・心臓疾患', text: '注入速度と容量の調整が必要です。院長の確認前には進めません。' },
+        allergy: { title: '薬物アレルギー', text: '調合前に成分をもう一度確認します。受付・輸液室のスタッフに必ずお伝えください。' },
+        intensity: { title: '症状が強いとのこと', text: '症状がつらいとのことでした。受付の際に院長へ先にお伝えください。' },
+        unknown: { title: '安全確認 未回答', text: '健康状態の確認にお答えいただけませんでした。調合前に院長が直接確認します。' }
+      },
+      topSay: {
+        fatigue: '体力を使い切った日は、水分とビタミンで元気を補う組み合わせが院内でよく選ばれています。',
+        cold: 'ぞくぞくする時は、免疫と回復をまず整える組み合わせがよく合います。',
+        hangover: '飲酒の翌日は水分・電解質を先に補い、肝臓の負担を和らげる組み合わせがおすすめです。',
+        skin: '肌のトーンと抗酸化をあわせて見る組み合わせがよく合います。',
+        muscle: '筋肉がこっている時はマグネシウムとビタミンB群をあわせて見る組み合わせがおすすめです。',
+        wellness: '特別な症状がなくても、コンディション管理として気軽に選ばれる方が多いです。'
+      },
+      flagSay: {
+        diabetes: '糖尿病がある場合はブドウ糖輸液を外して調合する必要があります。調合前に院長がもう一度確認します。',
+        pregnant: '妊娠中・授乳中の場合はチオクト酸（シンデレラ）を外して調合します。この部分は院長の確認後に進めます。',
+        heart: '腎臓・心臓疾患がある場合は注入速度と容量の調整が必要です。院長の確認前には開始しません。',
+        allergy: '薬物アレルギーがある場合は調合前に成分をもう一度確認します。受付のスタッフにも必ずお伝えください。',
+        none: '該当なしとのことです。それでは安全な基本の組み合わせでまとめます。'
+      },
+      patternSay: {
+        sleep: '睡眠が足りないと回復が遅くなるため、水分とビタミンB群を多めに摂る組み合わせがよく合います。',
+        overwork: '仕事が立て込む時期は体力の消耗が大きいので、マグネシウムまであわせて見る組み合わせがよく選ばれます。',
+        season: '季節の変わり目は体力が先に落ちます。免疫もあわせて整える組み合わせが合います。',
+        drink: '飲酒が多い場合は、水分・電解質と肝臓の負担をあわせて見る必要があります。',
+        dry: '乾燥や紫外線が多い場合は、抗酸化をあわせて見るのがよいでしょう。'
+      },
+      course: {
+        1: { name: '活力・疲労回復コース', blurb: '疲労がたまった時に院内で最もよく選ばれる基本の組み合わせです。', mood: '疲労・体力補給', base: '生理食塩液 0.9% ベース', time: '約40分' },
+        2: { name: '免疫・風邪回復コース', blurb: 'ぞくぞくする季節によく選ばれる回復の組み合わせです。', mood: '免疫・回復', base: '生理食塩液 0.9% ベース', time: '約35分' },
+        3: { name: '二日酔い・肝機能ケアコース', blurb: '飲酒の翌日に水分と電解質を補う組み合わせです。', mood: '二日酔い・肝臓ケア', base: '生理食塩液 0.9% ベース', time: '約40分' },
+        4: { name: '輝き・抗酸化ケアコース', blurb: '肌のトーンと抗酸化をあわせて見る組み合わせです。', mood: '肌トーン・抗酸化', base: '生理食塩液 0.9%（チオクト酸は単独希釈）', time: '約45分' },
+        5: { name: 'デイリーウェルネス ベーシックコース', blurb: '特別な症状がなくてもコンディション管理として気軽に選ばれる組み合わせです。', mood: '水分・基本コンディション', base: '生理食塩液 0.9% ベース', time: '約30分' }
+      },
+      product: {
+        '마이어스 칵테일': 'マイヤーズカクテル', '비타민 B·C': 'ビタミンB・C', '마그네슘': 'マグネシウム',
+        '고용량 비타민 C': '高用量ビタミンC', '아미노산': 'アミノ酸', '글루타치온': 'グルタチオン', '타우린': 'タウリン',
+        '수분·전해질': '水分・電解質', '글루타치온 [백옥]': 'グルタチオン［白玉］', '티옥트산 [신데렐라]': 'チオクト酸［シンデレラ］',
+        '비타민 C': 'ビタミンC', '비타민 B군': 'ビタミンB群', '비타민D': 'ビタミンD', '미네랄5': 'ミネラル5',
+        '지질수액': '脂質輸液', '은행엽추출물 외': 'イチョウ葉エキス 他', 'ATP': 'ATP', '싸이모신알파1': 'サイモシンα1',
+        '더블 태반': 'ダブル胎盤', '미네랄9': 'ミネラル9', '셀레늄': 'セレン', '비타민D(IM)': 'ビタミンD(IM)',
+        '싸이모신알파1(SC)': 'サイモシンα1(SC)', '더블 태반(SC)': 'ダブル胎盤(SC)'
+      },
+      pkg: {
+        '내맘대로 10': { name: 'お好み 10', desc: '10回の中で好きな輸液を選んで受けられます' },
+        '프리미엄 내맘대로': { name: 'プレミアムお好み', desc: 'プレミアム成分から選んで受けられます' },
+        '안 아파요 10': { name: '痛くない 10', desc: '輸液なしで素早いIM・SC注射で気軽に', legend: 'IM 筋肉注射 · SC 皮下注射' }
+      }
+    },
+    zh: {
+      cond: {
+        fatigue: { chip: '疲劳·乏力', label: '怎么睡都觉得疲劳无力', tag: '慢性疲劳' },
+        cold: { chip: '感冒征兆', label: '发冷、有感冒迹象', tag: '免疫·恢复' },
+        hangover: { chip: '宿醉·头痛', label: '昨天喝多了，胃里难受、头痛', tag: '宿醉·护肝' },
+        skin: { chip: '肤色暗沉', label: '肤色暗沉、皮肤干燥', tag: '美白·抗氧化' },
+        muscle: { chip: '肌肉酸痛', label: '运动或加班后肌肉酸痛、没力气', tag: '能量·活力' },
+        wellness: { chip: '没有特别症状', label: '没有特别症状，但想做身体调理', tag: '基础健康管理' }
+      },
+      pattern: {
+        sleep: { label: '睡眠不足' }, overwork: { label: '经常加班·压力大' }, season: { label: '换季体力下降' },
+        drink: { label: '经常聚餐饮酒' }, dry: { label: '皮肤干燥·紫外线' }, none: { label: '没什么特别的' }
+      },
+      flag: {
+        diabetes: { label: '糖尿病·正在控制血糖', short: '糖尿病' },
+        pregnant: { label: '怀孕或哺乳中', short: '怀孕·哺乳' },
+        heart: { label: '肾脏·心脏疾病', short: '肾脏·心脏' },
+        allergy: { label: '有药物过敏', short: '过敏' },
+        none: { label: '均无', short: '均无' }
+      },
+      duration: {
+        today: { label: '从今天早上开始', short: '今天起', say: '如果是从今天早上开始，今天做一次调理就足够了。' },
+        days: { label: '已经2~3天了', short: '2~3天', say: '已经持续几天，说明身体还没得到恢复的空隙。建议充分补充水分和电解质。' },
+        week: { label: '超过一周了', short: '一周以上', say: '超过一周还在持续的话，仅靠短暂休息可能不够。建议今天结合医生的诊查一起看。' },
+        month: { label: '持续一个月以上', short: '一个月以上', say: '持续一个月以上的疲劳，建议查一次原因。今天咨询时请一定告诉医生。' },
+        unknown: { label: '不太清楚', short: '不明', say: '如果记不清时间，就按今天的身体状况来整理。' }
+      },
+      note: {
+        diabetes: { title: '糖尿病·正在控制血糖', text: '避免高浓度葡萄糖输液，以生理盐水为基础调配。调配前需要医生确认。' },
+        pregnant: { title: '怀孕·哺乳中', text: '去除硫辛酸（灰姑娘）·高剂量维生素等限制成分后调配，经医生诊查后进行。' },
+        heart: { title: '肾脏·心脏疾病', text: '需要调整输注速度和剂量。医生确认前不进行。' },
+        allergy: { title: '药物过敏', text: '调配前再确认一次成分。请务必告知接诊处·输液室护士。' },
+        intensity: { title: '表示症状严重', text: '您提到症状较重。接诊时请先告知医生。' },
+        unknown: { title: '未回答安全确认', text: '您没有回答健康状况确认。调配前请医生直接确认。' }
+      },
+      topSay: {
+        fatigue: '精力耗尽的日子里，用水分和维生素补充体力的组合在院内最常被选择。',
+        cold: '发冷的时候，先顾好免疫和恢复的组合很合适。',
+        hangover: '饮酒后的第二天，先补充水分·电解质、减轻肝脏负担的组合最好。',
+        skin: '同时兼顾肤色和抗氧化的组合很合适。',
+        muscle: '肌肉酸痛时，同时补充镁和维生素B族的组合很合适。',
+        wellness: '即使没有特别症状，也有很多人把它当作身体调理轻松选择。'
+      },
+      flagSay: {
+        diabetes: '如有糖尿病，需要去掉葡萄糖输液后调配。调配前医生会再确认一次。',
+        pregnant: '如怀孕或哺乳，会去掉硫辛酸（灰姑娘）后调配。这一部分在医生确认后进行。',
+        heart: '如有肾脏·心脏疾病，需要调整输注速度和剂量。医生确认前不会开始。',
+        allergy: '如有药物过敏，调配前会再确认一次成分。也请务必告知接诊处护士。',
+        none: '已确认均无。那么就用安全的基础组合为您整理。'
+      },
+      patternSay: {
+        sleep: '睡眠不足会让恢复变慢，多补充水分和维生素B族的组合很合适。',
+        overwork: '工作集中时精力消耗大，常选同时加入镁的组合。',
+        season: '换季时体力最先下降，配合免疫调理的组合很合适。',
+        drink: '经常饮酒的话，需要同时关注水分·电解质和肝脏负担。',
+        dry: '皮肤干燥或常晒紫外线时，建议同时兼顾抗氧化。'
+      },
+      course: {
+        1: { name: '活力·疲劳恢复疗程', blurb: '疲劳累积时院内最常选择的基础组合。', mood: '疲劳·补充体力', base: '0.9%生理盐水基础', time: '约40分钟' },
+        2: { name: '免疫·感冒恢复疗程', blurb: '发冷季节常选的恢复组合。', mood: '免疫·恢复', base: '0.9%生理盐水基础', time: '约35分钟' },
+        3: { name: '宿醉·肝功能护理疗程', blurb: '饮酒第二天补充水分和电解质的组合。', mood: '宿醉·护肝', base: '0.9%生理盐水基础', time: '约40分钟' },
+        4: { name: '光泽·抗氧化护理疗程', blurb: '同时兼顾肤色和抗氧化的组合。', mood: '肤色·抗氧化', base: '0.9%生理盐水（硫辛酸单独稀释）', time: '约45分钟' },
+        5: { name: '每日健康基础疗程', blurb: '即使没有特别症状，也常用作身体调理的组合。', mood: '水分·基础状态', base: '0.9%生理盐水基础', time: '约30分钟' }
+      },
+      product: {
+        '마이어스 칵테일': '迈尔斯鸡尾酒', '비타민 B·C': '维生素B·C', '마그네슘': '镁',
+        '고용량 비타민 C': '高剂量维生素C', '아미노산': '氨基酸', '글루타치온': '谷胱甘肽', '타우린': '牛磺酸',
+        '수분·전해질': '水分·电解质', '글루타치온 [백옥]': '谷胱甘肽［白玉］', '티옥트산 [신데렐라]': '硫辛酸［灰姑娘］',
+        '비타민 C': '维生素C', '비타민 B군': '维生素B族', '비타민D': '维生素D', '미네랄5': '矿物质5',
+        '지질수액': '脂质输液', '은행엽추출물 외': '银杏叶提取物 等', 'ATP': 'ATP', '싸이모신알파1': '胸腺肽α1',
+        '더블 태반': '双胎盘', '미네랄9': '矿物质9', '셀레늄': '硒', '비타민D(IM)': '维生素D(IM)',
+        '싸이모신알파1(SC)': '胸腺肽α1(SC)', '더블 태반(SC)': '双胎盘(SC)'
+      },
+      pkg: {
+        '내맘대로 10': { name: '自选 10', desc: '10次内可任选想要的输液' },
+        '프리미엄 내맘대로': { name: '高级自选', desc: '从高级成分中任选' },
+        '안 아파요 10': { name: '无痛 10', desc: '无需输液，快速 IM·SC 注射轻松完成', legend: 'IM 肌肉注射 · SC 皮下注射' }
+      }
+    }
+  };
+
+  function norm(l) {
+    var s = String(l || '').toLowerCase();
+    if (s === 'ja' || s === 'jp' || s.indexOf('ja-') === 0) return 'ja';
+    if (s === 'zh' || s === 'cn' || s.indexOf('zh-') === 0) return 'zh';
+    return 'ko';
+  }
+  function htmlLang(l) { l = norm(l); return l === 'zh' ? 'zh-CN' : l; }
+
+  function t(lang, key, vars) {
+    lang = norm(lang);
+    var v = UI[lang] && UI[lang][key];
+    if (v === undefined) v = UI.ko[key];
+    if (v === undefined) return key;
+    if (vars) {
+      v = v.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] !== undefined ? String(vars[k]) : m; });
+    }
+    return v;
+  }
+  function pick(lang, group, id) {
+    lang = norm(lang);
+    var g = D[lang] && D[lang][group];
+    if (g && g[id] !== undefined) return g[id];
+    var k = D.ko[group];
+    return k ? k[id] : undefined;
+  }
+  function product(lang, name) {
+    lang = norm(lang);
+    if (lang === 'ko') return name;
+    var g = D[lang] && D[lang].product;
+    if (g && g[name] !== undefined) return g[name];
+    return name;
+  }
+  /* 기본 코스(이름·설명이 한국어 기본값과 같을 때)는 번역, 관리자가 수정한 코스는 입력값 그대로 */
+  function course(lang, c) {
+    lang = norm(lang);
+    if (lang === 'ko') return c;
+    var tr = D[lang].course[c.id], ko = D.ko.course[c.id];
+    if (tr && ko && ko.name === c.name && ko.blurb === c.blurb) return tr;
+    return { name: c.name, blurb: c.blurb, mood: c.mood, base: translateBase(lang, c.base), time: translateTime(lang, c.time) };
+  }
+  function pkg(lang, p) {
+    lang = norm(lang);
+    if (lang === 'ko') return { name: p.name, desc: p.desc, legend: p.legend || '' };
+    var tr = D[lang].pkg[p.name];
+    if (tr) return { name: tr.name, desc: tr.desc, legend: tr.legend !== undefined ? tr.legend : (p.legend || '') };
+    return { name: p.name, desc: p.desc, legend: p.legend || '' };
+  }
+  function translateLabel(lang, s) {
+    lang = norm(lang);
+    if (lang === 'ko' || s == null) return s;
+    var str = String(s);
+    var m = /^선택\s*(\d+)\s*회$/.exec(str);
+    if (m) return lang === 'ja' ? ('選択 ' + m[1] + '回') : ('自选 ' + m[1] + '次');
+    m = /^(\d+)\s*회$/.exec(str);
+    if (m) return lang === 'ja' ? (m[1] + '回') : (m[1] + '次');
+    return str;
+  }
+  function translatePrice(lang, s) {
+    lang = norm(lang);
+    if (lang === 'ko' || s == null) return s;
+    var str = String(s);
+    if (str === '별도 문의') return lang === 'ja' ? '別途お問い合わせ' : '另行咨询';
+    var m = /^([\d,]+)\s*만원$/.exec(str);
+    if (m) return lang === 'ja' ? (m[1] + '万円') : (m[1] + '万韩元');
+    return str;
+  }
+  function translateTime(lang, s) {
+    lang = norm(lang);
+    if (lang === 'ko' || s == null) return s;
+    var m = /^약\s*(\d+)\s*분$/.exec(String(s));
+    if (m) return lang === 'ja' ? ('約' + m[1] + '分') : ('约' + m[1] + '分钟');
+    return String(s);
+  }
+  function translateBase(lang, s) {
+    lang = norm(lang);
+    if (lang === 'ko' || s == null) return s;
+    var str = String(s);
+    var map = {
+      '생리식염수 0.9% 기반': lang === 'ja' ? '生理食塩液 0.9% ベース' : '0.9%生理盐水基础',
+      '생리식염수 0.9% (티옥트산 단독 희석)': lang === 'ja' ? '生理食塩液 0.9%（チオクト酸は単独希釈）' : '0.9%生理盐水（硫辛酸单独稀释）',
+      '생리식염수 0.9% 기반 · 포도당 수액 제외': lang === 'ja' ? '生理食塩液 0.9% ベース・ブドウ糖輸液を除外' : '0.9%生理盐水基础·不含葡萄糖输液'
+    };
+    if (map[str]) return map[str];
+    return str.replace(/생리식염수 0\.9%/g, lang === 'ja' ? '生理食塩液 0.9%' : '0.9%生理盐水')
+      .replace(/기반/g, lang === 'ja' ? 'ベース' : '基础');
+  }
+
+  root.IVI18N = {
+    norm: norm, htmlLang: htmlLang, t: t, pick: pick, product: product, course: course, pkg: pkg,
+    label: translateLabel, price: translatePrice, time: translateTime, base: translateBase,
+    DATA: D, UI: UI
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

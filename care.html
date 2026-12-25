@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#FBF7F2">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="수액 투여 후 주의사항 — 수분 섭취, 주사 부위 관리, 이상 증상 시 연락, 일상 복귀 안내">
+<title>수액 투여 후 주의사항</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --bg:#FBF7F2; --bg-2:#F4ECE3; --card:#FFFFFF; --ink:#2E2A26; --ink-2:#6E655D; --ink-3:#9C928A;
+    --line:#EDE3D8; --coral:#E8766A; --coral-d:#D35F53; --coral-1:#FDEDE8;
+    --mint:#59B7A2; --mint-d:#23735F; --mint-1:#E7F5F0; --amber:#B8781F; --amber-1:#FBF1DF;
+    --rose:#B8483F; --rose-1:#FBEAE7; --shadow:0 12px 28px rgba(120,98,76,.10); --shadow-s:0 2px 8px rgba(120,98,76,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{color-scheme:only light;-webkit-text-size-adjust:100%}
+  body{
+    background:
+      radial-gradient(900px 420px at 8% -12%, rgba(232,118,106,.13), transparent 62%),
+      radial-gradient(760px 420px at 100% 0%, rgba(89,183,162,.12), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK JP','Noto Sans CJK SC',system-ui,-apple-system,sans-serif;
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all;
+  }
+  .wrap{width:100%;max-width:720px;margin:0 auto;padding:14px 16px calc(30px + env(safe-area-inset-bottom))}
+  .top{display:flex;align-items:center;gap:11px;margin:6px 0 14px}
+  .logo{width:40px;height:40px;border-radius:14px;flex:none;display:grid;place-items:center;background:linear-gradient(150deg,#F59A88,#D9604F);box-shadow:0 6px 14px rgba(211,95,83,.26)}
+  .logo svg{width:22px;height:22px;display:block}
+  .top__t{min-width:0;flex:1}
+  .clinic{margin:0 0 1px;font-size:12px;font-weight:800;color:var(--mint-d);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .clinic::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--mint);flex:none}
+  .top h1{margin:0;font-size:clamp(19px,5.2vw,24px);font-weight:800;letter-spacing:-.02em;line-height:1.25}
+  .lang{display:flex;gap:4px;flex:none;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px;box-shadow:var(--shadow-s)}
+  .lang a{display:inline-block;text-decoration:none;color:var(--ink-2);font-size:12px;font-weight:800;padding:6px 9px;border-radius:99px;line-height:1}
+  .lang a.on{background:var(--coral);color:#fff;box-shadow:0 4px 10px rgba(211,95,83,.28)}
+  .hero{background:linear-gradient(180deg,#FFF9F6,#FFFFFF 62%);border:1.5px solid rgba(232,118,106,.28);border-radius:22px;padding:17px 17px 15px;box-shadow:var(--shadow);margin-bottom:13px}
+  .hero p{margin:0;font-size:14.6px;color:var(--ink);line-height:1.65}
+  .hero b{color:var(--coral-d);font-weight:800}
+  .grid{display:grid;gap:11px}
+  @media (min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+  .card{background:var(--card);border-radius:20px;padding:16px 16px 14px;box-shadow:var(--shadow-s);border:1px solid rgba(237,227,216,.9)}
+  .card__h{display:flex;align-items:center;gap:9px;margin:0 0 7px;font-size:15.6px;font-weight:800;letter-spacing:-.01em}
+  .ico{width:34px;height:34px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:18px;background:var(--mint-1)}
+  .card--warn .ico{background:var(--rose-1)}
+  .card--amber .ico{background:var(--amber-1)}
+  .card p{margin:0;font-size:13.8px;color:var(--ink-2);line-height:1.65}
+  .card p + p{margin-top:6px}
+  .card b{color:var(--ink);font-weight:800}
+  .emergency{margin-top:13px;background:var(--rose-1);border:1.5px solid rgba(184,72,63,.28);border-radius:20px;padding:15px 16px;box-shadow:0 10px 24px rgba(184,72,63,.10)}
+  .emergency .card__h{color:var(--rose)}
+  .emergency p{color:#7C342E}
+  .emergency .ico{background:#fff}
+  .foot{margin:18px 2px 0;font-size:11.8px;line-height:1.65;color:var(--ink-3);text-align:center}
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 2.6c3.4 4.3 5.7 7 5.7 9.8A5.7 5.7 0 1 1 6.3 12.4c0-2.8 2.3-5.5 5.7-9.8z" fill="#fff"/><path d="M9.4 14.6a2.9 2.9 0 0 0 2.6 3" stroke="#E8766A" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".75"/></svg>
+    </span>
+    <div class="top__t">
+      <p class="clinic" id="clinicLabel" hidden></p>
+      <h1 id="pageTitle">수액 투여 후 주의사항</h1>
+    </div>
+    <nav class="lang" id="langNav" aria-label="Language"></nav>
+  </header>
+
+  <section class="hero"><p id="lead"></p></section>
+
+  <section class="grid" id="cards"></section>
+
+  <section class="emergency">
+    <h2 class="card__h"><span class="ico" aria-hidden="true">🚨</span><span id="emgTitle"></span></h2>
+    <p id="emgBody"></p>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</main>
+
+<script src="./config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var TEXT = {
+    ko: {
+      title: '수액 투여 후 주의사항',
+      lead: '오늘 수액 시술을 받으셨어요. <b>아래 내용을 참고해 편안하게 회복하세요.</b>',
+      items: [
+        { icon: '💧', title: '충분한 수분 섭취', body: '수액 후에는 <b>물을 조금씩 자주</b> 마셔 주세요. 시술 당일에는 음주와 과도한 카페인을 피하는 것이 좋아요.' },
+        { icon: '🩹', title: '주사 부위 관리', body: '주사 부위에 <b>멍·약간의 부기·누르면 아픈 느낌</b>이 들 수 있어요. 대부분 며칠 안에 가라앉아요. 밴드는 1~2시간 후 떼어 주세요.' },
+        { icon: '⚠️', title: '이런 증상이 있으면', body: '<b>어지럼증, 발진·두드러기, 호흡 불편, 가슴 두근거림</b>이 나타나면 즉시 병원에 알려 주세요.' },
+        { icon: '🚶', title: '일상 복귀', body: '시술 후 <b>2~3시간은 격한 운동·사우나·음주</b>를 피하고 가볍게 쉬어 주세요. 대부분 바로 일상생활이 가능해요.' }
+      ],
+      emgTitle: '이런 때는 바로 알려 주세요',
+      emgBody: '증상이 심해지거나 걱정되는 부분이 있으면 참지 마시고 <b>병원으로 바로 연락하거나 내원</b>해 주세요. 원내에서 수액을 맞으신 경우에는 수액실 선생님께 말씀해 주세요.',
+      foot: '이 안내는 일반적인 주의사항이며, 원장님의 진찰·안내가 우선합니다. 수액 후 컨디션에 따라 충분히 휴식해 주세요.'
+    },
+    ja: {
+      title: '輸液投与後の注意事項',
+      lead: '本日、輸液の施術を受けられました。<b>以下の内容をご参考に、ゆっくりお休みください。</b>',
+      items: [
+        { icon: '💧', title: '十分な水分補給', body: '輸液の後は<b>水を少しずつこまめに</b>飲んでください。施術当日の飲酒や過度なカフェインはお控えください。' },
+        { icon: '🩹', title: '注射部位のケア', body: '注射部位に<b>内出血・軽い腫れ・押すと痛む感じ</b>が出ることがあります。多くは数日で落ち着きます。絆創膏は1〜2時間後に外してください。' },
+        { icon: '⚠️', title: 'こんな症状がある時は', body: '<b>めまい、発疹・じんましん、息苦しさ、動悸</b>が現れた場合は、すぐに医療機関へお知らせください。' },
+        { icon: '🚶', title: '日常生活へ', body: '施術後<b>2〜3時間は激しい運動・サウナ・飲酒</b>を避け、軽くお休みください。ほとんどの方はすぐに通常の生活に戻れます。' }
+      ],
+      emgTitle: 'こんな時はすぐにお知らせください',
+      emgBody: '症状が強くなったり心配なことがある場合は、我慢せず<b>医療機関へすぐにご連絡、またはご来院</b>ください。院内で輸液を受けられた方は、輸液室のスタッフにお伝えください。',
+      foot: '本案内は一般的な注意事項です。院長の診察・説明が優先されます。輸液後のコンディションに合わせて十分にお休みください。'
+    },
+    zh: {
+      title: '输液后注意事项',
+      lead: '您今天已接受输液治疗。<b>请参考以下内容，安心休息。</b>',
+      items: [
+        { icon: '💧', title: '充分补水', body: '输液后请<b>少量多次地喝水</b>。治疗当天请避免饮酒和过量咖啡因。' },
+        { icon: '🩹', title: '注射部位护理', body: '注射部位可能出现<b>淤青、轻微肿胀、按压酸痛</b>，通常几天内会消退。胶布请在1~2小时后取下。' },
+        { icon: '⚠️', title: '出现这些症状时', body: '如出现<b>头晕、皮疹·荨麻疹、呼吸不畅、心悸</b>，请立即告知医院。' },
+        { icon: '🚶', title: '恢复日常生活', body: '治疗后<b>2~3小时内请避免剧烈运动、桑拿和饮酒</b>，稍作休息。大多数人很快即可恢复正常生活。' }
+      ],
+      emgTitle: '出现这些情况请立即告知',
+      emgBody: '如症状加重或有担心的地方，请不要忍着，<b>立即联系医院或前往就诊</b>。在院内输液的患者，请告知输液室护士。',
+      foot: '本说明为一般注意事项，医生的诊查与说明优先。输液后请根据身体状况充分休息。'
+    }
+  };
+  var LANGS = [['ko', '한국어'], ['ja', '日本語'], ['zh', '中文']];
+
+  function qs() {
+    var out = {};
+    try {
+      var u = new URLSearchParams(location.search);
+      u.forEach(function (v, k) { out[k] = v; });
+    } catch (e) {}
+    return out;
+  }
+  function norm(l) {
+    var s = String(l || '').toLowerCase();
+    if (s.indexOf('ja') === 0 || s === 'jp') return 'ja';
+    if (s.indexOf('zh') === 0 || s === 'cn') return 'zh';
+    return 'ko';
+  }
+  var Q = qs();
+  var LANG = norm(Q.lang || Q.l || 'ko');
+  var T = TEXT[LANG];
+  var CLINIC_NAME = String(Q.c || '').trim();
+
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : LANG;
+  document.title = T.title;
+  document.getElementById('pageTitle').textContent = T.title;
+  document.getElementById('lead').innerHTML = T.lead;
+  document.getElementById('emgTitle').textContent = T.emgTitle;
+  document.getElementById('emgBody').innerHTML = T.emgBody;
+  document.getElementById('foot').textContent = T.foot;
+
+  var cards = document.getElementById('cards');
+  cards.innerHTML = T.items.map(function (it, i) {
+    var cls = (i === 2) ? ' card--warn' : (i === 3 ? ' card--amber' : '');
+    return '<article class="card' + cls + '"><h2 class="card__h"><span class="ico" aria-hidden="true">' + it.icon + '</span><span>' + it.title + '</span></h2><p>' + it.body + '</p></article>';
+  }).join('');
+
+  function buildLink(l) {
+    var p = new URLSearchParams();
+    p.set('lang', l);
+    if (CLINIC_NAME) p.set('c', CLINIC_NAME);
+    else if (Q.clinic) p.set('clinic', Q.clinic);
+    return 'care.html?' + p.toString();
+  }
+  var nav = document.getElementById('langNav');
+  nav.innerHTML = LANGS.map(function (x) {
+    return '<a href="' + buildLink(x[0]) + '"' + (x[0] === LANG ? ' class="on" aria-current="true"' : '') + '>' + x[1] + '</a>';
+  }).join('');
+
+  /* 병원명: ?c= 우선, 없으면 ?clinic= 슬러그로 시트 설정에서 병원명 조회(실패 시 슬러그 표시) */
+  var clinicEl = document.getElementById('clinicLabel');
+  function showClinic(name) {
+    if (!name) return;
+    clinicEl.textContent = name;
+    clinicEl.hidden = false;
+  }
+  if (CLINIC_NAME) showClinic(CLINIC_NAME);
+  else if (Q.clinic) {
+    showClinic(Q.clinic === 'default' ? '' : Q.clinic);
+    if (/^[a-z0-9][a-z0-9_-]{0,31}$/i.test(Q.clinic)) {
+      try {
+        var url = String((window.IVC_CONFIG && window.IVC_CONFIG.syncUrl) || '');
+        if (url && typeof fetch === 'function') {
+          fetch(url + (url.indexOf('?') > -1 ? '&' : '?') + 'action=getConfig&clinic=' + encodeURIComponent(Q.clinic) + '&_=' + Date.now(), { cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) {
+              if (j && j.ok && j.data) {
+                var d = typeof j.data === 'string' ? JSON.parse(j.data) : j.data;
+                if (d && d.clinic) showClinic(String(d.clinic));
+              }
+            }).catch(function () {});
+        }
+      } catch (e) {}
+    }
+  }
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>
