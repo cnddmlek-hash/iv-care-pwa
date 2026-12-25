@@ -16,6 +16,16 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
   - iPad(Safari): 공유 → 홈 화면에 추가
   - Android(Chrome): ⋮ → 앱 설치 / 홈 화면에 추가
 
+## v17 — 관리자 「＋ 새 병원 추가」 한글 병원명 바로 입력
+
+| 항목 | 내용 |
+| --- | --- |
+| 한글 병원명 입력 | `＋ 새 병원 추가` → prompt 한 번에 **병원명**(한글·영문 자유, 예: `하우스 내과`)을 입력하면 그 값이 그대로 표시 병원명(`clinic`)이 됨. 예전의 영문 ID 입력·두 번째 병원명 prompt 제거 |
+| 주소 ID 자동 생성 | 주소용 `?clinic=` 슬러그는 자동 생성 — 입력값이 이미 `[a-z0-9][a-z0-9_-]{0,31}`(소문자화)이고 `default`·중복이 아니면 그대로(예: `house`), 한글이 섞이면 `h-` + 6자 영숫자 랜덤(예: `h-3tzj8e`, 중복 회피). 토스트에 생성된 주소 ID 표시 |
+| 드롭다운 라벨 | `#clinicSelect` 옵션이 `하우스 내과 (h-3tzj8e)`처럼 **병원명 (주소 ID)** 로 표시. 이름은 이 기기 저장소(`ivc.clinic.<slug>`·`ivc.data.<slug>.clinic`)와 원격 `getConfig` 응답에서 읽음 |
+| 같은 이름 다시 추가 | 새로 만들지 않고 기존 병원으로 전환 (중복 생성 0) |
+| 검증 | `tools/verify-v17.py` — 한글 `하우스 내과` 즉시 생성 · `#cfgClinic` · `#clinicUrl` 영문 슬러그 · 원격 저장 payload `clinic` 정규식 통과 · 드롭다운 라벨 · 원격 이름 반영 · 영문 이름 · 중복 · 빈 입력/취소 · 콘솔 에러 0건 · `sw.js` 캐시 `iv-care-v17` (Code.gs 무수정) |
+
 ## v16 — English (EN) 추가 (KO · EN · JA · ZH 4개 국어)
 
 | 항목 | 내용 |
@@ -102,7 +112,7 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
 
 - `config.js`의 `syncUrl`이 **비어 있으면 로컬 모드** — 로그인 없이 이 태블릿의 localStorage를 바로 편집합니다.
 - `syncUrl`이 **설정돼 있으면** 관리자 비밀번호로 로그인합니다. 비밀번호는 Apps Script 스크립트 속성 `ADMIN_PASSWORD`에만 있고 코드·시트·깃허브에는 없습니다. 성공하면 `sessionStorage`에 보관하고, 로그아웃 버튼으로 지웁니다.
-- **병원 (clinic 모드)** — 상단에서 `default` / 다른 병원 ID 선택, `＋ 새 병원 추가`(ID·병원명 입력 → 이 기기에서 편집 시작 → `원격 저장`으로 시트에 행 추가). 환자 화면 주소(`…?clinic=<id>`)도 표시·복사.
+- **병원 (clinic 모드)** — 상단에서 `default` / 다른 병원 선택(병원명 (주소 ID) 라벨), `＋ 새 병원 추가`(병원명 한 번 입력 → 주소용 영문 슬러그 자동 생성 → 이 기기에서 편집 시작 → `원격 저장`으로 시트에 행 추가). 환자 화면 주소(`…?clinic=<id>`)도 표시·복사.
 - **이 기기에 저장** — `localStorage['ivc.data.<clinic>']`(default 는 `ivc.data`)를 즉시 갱신. 같은 태블릿의 환자 화면에 바로 반영.
 - **원격 저장 (전체 기기 반영)** — `POST { action:'saveConfig', password, clinic, data }` → 시트 `설정` 탭의 해당 clinic 행 저장(버전 +1).
 - **📊 상담 통계** — `POST { action:'getStats', password, clinic, days }` 집계를 CSS 바 차트로 표시(최근 7/30/90일/전체).
@@ -156,9 +166,10 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
 | `config.js` | `window.IVC_CONFIG = { syncUrl: '…/exec' }` 단일 설정 |
 | `Code.gs` | Apps Script 백엔드 (getConfig·listClinics·login·saveConfig·logStat·getStats) |
 | `manifest.json` | PWA 매니페스트 |
-| `sw.js` | 서비스 워커 — 오프라인 캐시 (`iv-care-v16`) |
+| `sw.js` | 서비스 워커 — 오프라인 캐시 (`iv-care-v17`) |
 | `icon-*.png`, `icon.svg` | 앱 아이콘 |
 | `.nojekyll` | GitHub Pages Jekyll 처리 생략 |
+| `tools/verify-v17.py` | v17 검증 — 관리자 새 병원 추가 한글 병원명 즉시 생성·자동 영문 슬러그·드롭다운 라벨·원격 저장 payload |
 | `tools/verify-v16.py` | v16 검증 — EN 추가(KO·EN·JA·ZH)·키 누락 0·금지어 0·QR lang=en·접수표/동의서 EN·관리자 EN 라벨·모바일 360px |
 | `tools/verify-v15.py` | v15 검증 — 다국어·멀티병원·QR 디코딩·동의서·보관함·개인정보 미전송·통계 |
 | `tools/verify-packages.py` | 패키지 메뉴판 회귀 (구성·가격 숨김/표시·선택·금지 문구 0건) |

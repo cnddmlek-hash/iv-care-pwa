@@ -494,6 +494,38 @@
     var arr = knownClinics();
     if (arr.indexOf(slug) === -1){ arr.push(slug); LS.set('ivc.clinics', JSON.stringify(arr)); }
   }
+  /* 병원 표시 이름 — 이 기기 저장소(ivc.clinic.<slug> → ivc.data.<slug>.clinic)에서 읽는다. 없으면 '' */
+  function clinicDisplayName(slug){
+    slug = normClinic(slug);
+    var prefix = slug === 'default' ? '' : '.' + slug;
+    var nm = LS.get('ivc.clinic' + prefix);
+    if (nm && String(nm).trim()) return String(nm).trim();
+    var raw = LS.get('ivc.data' + prefix);
+    if (raw){
+      try {
+        var d = JSON.parse(raw);
+        if (d && d.clinic && String(d.clinic).trim()) return String(d.clinic).trim();
+      } catch (e) {}
+    }
+    return '';
+  }
+  function clinicOptionLabel(slug){
+    var nm = clinicDisplayName(slug);
+    return (nm && nm !== slug) ? nm + ' (' + slug + ')' : slug;
+  }
+  /* 병원명(한글·영문 자유) → 주소용 영문 슬러그 ^[a-z0-9][a-z0-9_-]{0,31}$ 자동 생성 */
+  function makeClinicSlug(name){
+    var arr = knownClinics();
+    var low = String(name || '').trim().toLowerCase();
+    if (low !== 'default' && /^[a-z0-9][a-z0-9_-]{0,31}$/.test(low) && arr.indexOf(low) === -1) return low;
+    var chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    for (var t = 0; t < 30; t++){
+      var s = 'h-';
+      for (var i = 0; i < 6; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+      if (arr.indexOf(s) === -1) return s;
+    }
+    return 'h-' + Date.now().toString(36).slice(-8);
+  }
   function mergeClinics(list){
     var arr = knownClinics();
     (list || []).forEach(function (s){
@@ -612,7 +644,7 @@
     if (!sel) return;
     var list = knownClinics();
     sel.innerHTML = list.map(function (slug){
-      return '<option value="' + esc(slug) + '"' + (slug === clinic ? ' selected' : '') + '>' + esc(slug) + '</option>';
+      return '<option value="' + esc(slug) + '"' + (slug === clinic ? ' selected' : '') + '>' + esc(clinicOptionLabel(slug)) + '</option>';
     }).join('');
     var base = '';
     try { base = location.href.replace(/[?#].*$/, '').replace(/admin\.html$/, ''); } catch (e) { base = './'; }
@@ -621,9 +653,10 @@
     code.textContent = link;
     code.dataset.href = link;
     $('#openPatient').setAttribute('href', clinic === 'default' ? './' : ('./?clinic=' + encodeURIComponent(clinic)));
+    var curName = clinicDisplayName(clinic);
     $('#clinicMeta').textContent = clinic === 'default'
-      ? 'default — 주소에 ?clinic= 없이 여는 기본 병원이에요.'
-      : 'clinic=' + clinic + ' — 환자 화면 주소에 ?clinic=' + clinic + ' 이 붙은 링크를 배포하세요.';
+      ? (curName ? curName + ' (default)' : 'default') + ' — 주소에 ?clinic= 없이 여는 기본 병원이에요.'
+      : (curName ? curName + ' (' + clinic + ')' : 'clinic=' + clinic) + ' — 환자 화면 주소에 ?clinic=' + clinic + ' 이 붙은 링크를 배포하세요.';
   }
 
   function switchClinic(slug){
@@ -643,29 +676,25 @@
   $('#clinicSelect').addEventListener('change', function (){ switchClinic(this.value); });
 
   $('#clinicAdd').addEventListener('click', function (){
-    var slug = prompt('새 병원 ID (영문 소문자·숫자·- _ , 최대 32자)\n예: house, withyou, seoul1');
-    if (slug === null) return;
-    slug = String(slug).trim().toLowerCase();
-    if (!/^[a-z0-9][a-z0-9_-]{0,31}$/.test(slug)){
-      toast('영문 소문자·숫자·- _ 로 된 ID를 입력해 주세요 (최대 32자)');
-      return;
-    }
-    if (slug === 'default'){
-      toast('default 는 기본 병원이에요 — 목록에서 선택해 주세요');
-      switchClinic('default');
-      return;
-    }
-    var arr = knownClinics();
-    if (arr.indexOf(slug) > -1){
-      toast('이미 있는 병원 ID예요 — 목록에서 선택했어요');
-      switchClinic(slug);
-      return;
-    }
-    var name = prompt('표시할 병원명을 입력해 주세요\n예: 하우스 내과', '');
+    var name = prompt('추가할 병원명을 입력해 주세요\n(한글·영문 자유 · 예: 하우스 내과)');
     if (name === null) return;
-    name = String(name).trim();
+    name = String(name).trim().replace(/\s+/g, ' ');
+    if (!name){
+      toast('병원명을 입력해 주세요');
+      return;
+    }
+    if (name.length > 40) name = name.slice(0, 40);
+    var arr = knownClinics();
+    var sameName = null;
+    arr.forEach(function (s){ if (!sameName && clinicDisplayName(s) === name) sameName = s; });
+    if (sameName){
+      toast('이미 있는 병원 「' + name + '」이에요 (주소 ID: ' + sameName + ') — 목록에서 선택했어요');
+      switchClinic(sameName);
+      return;
+    }
+    var slug = makeClinicSlug(name);
     var base = defaultConfig();
-    if (name) base.clinic = name;
+    base.clinic = name;
     base.showPrice = false;
     rememberClinic(slug);
     clinic = slug;
@@ -676,9 +705,10 @@
     draft = loadLocal();
     renderAll();
     renderClinicBar();
+    updateRemoteInfo(null, '');
     renderStats();
     loadArchive();
-    toast('새 병원 「' + (name || slug) + '」을(를) 만들었어요 · 설정을 편집하고 「원격 저장」을 눌러 주세요');
+    toast('새 병원 「' + name + '」을(를) 만들었어요 (주소 ID: ' + slug + ') · 설정을 편집하고 「원격 저장」을 눌러 주세요');
   });
 
   $('#copyClinicUrl').addEventListener('click', function (){
@@ -938,7 +968,10 @@
       if (j.data != null){
         var d = j.data;
         if (typeof d === 'string') d = JSON.parse(d);
-        if (validData(d)) applyRemote(d, j.version, j.updatedAt ? String(j.updatedAt) : '');
+        if (validData(d)) {
+          applyRemote(d, j.version, j.updatedAt ? String(j.updatedAt) : '');
+          renderClinicBar();
+        }
         else updateRemoteInfo(j.version, j.updatedAt ? String(j.updatedAt) : '');
       } else {
         updateRemoteInfo(j.version, j.updatedAt ? String(j.updatedAt) : '');
