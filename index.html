@@ -532,6 +532,13 @@
     .rc-foot{margin-top:2.6mm;padding-top:1.8mm;border-top:2.5px solid #000;font-size:10.5px;font-weight:800;text-align:center;line-height:1.4}
     .rc-foot2{margin:.8mm 0 0;font-size:9px;text-align:center;color:#000}
   }
+  .cfg-h{margin:18px 0 8px;font-size:15px}
+  .cfg-course summary{cursor:pointer;font-weight:800;padding:4px 0}
+  .cfg-sub{margin:10px 0 4px;font-size:12px;font-weight:800;color:var(--ink-2)}
+  .cfg-checks{display:flex;flex-wrap:wrap;gap:6px}
+  .cfg-checks label{display:inline-flex;align-items:center;gap:5px;font-size:12.8px;border:1px solid var(--line);border-radius:99px;padding:6px 10px}
+  .cfg-tools{display:flex;gap:7px;justify-content:flex-end;margin-top:10px}
+  .cfg-add{width:100%;margin-top:6px}
 </style>
 </head>
 <body>
@@ -599,7 +606,7 @@
       <div><h2 id="cfgTitle">병원 설정</h2></div>
       <button class="x-btn" id="cfgClose" type="button" aria-label="닫기">✕</button>
     </div>
-    <p class="modal__lead">병원명과 코스명·가격을 바꿀 수 있어요. 바꾼 내용은 이 태블릿에만 저장되고, 원래 화면은 그대로 남아 있어요.</p>
+    <p class="modal__lead">병원명, 수액 제품, 추천 코스, 패키지를 편집할 수 있어요. 저장을 눌러야 적용되고, 이 태블릿에만 저장돼요.</p>
 
     <label class="field">
       <span class="field__k">병원명 (상단에 표시)</span>
@@ -767,7 +774,35 @@
       blurb:'특별한 증상이 없어도 컨디션 관리로 가볍게 찾는 조합이에요.' }
   ];
 
-  var SECONDARY_FALLBACK = { 1:5, 2:5, 3:5, 4:1, 5:1 };
+  /* ---------------- 편집 가능한 데이터 (제품·코스) ---------------- */
+  var PRODUCT_NAMES = ['마이어스 칵테일','비타민 B·C','마그네슘','고용량 비타민 C','아미노산','글루타치온','타우린','수분·전해질',
+    '글루타치온 [백옥]','티옥트산 [신데렐라]','비타민 C','비타민 B군','비타민D','미네랄5','지질수액','은행엽추출물 외','ATP',
+    '싸이모신알파1','더블 태반','미네랄9','셀레늄','비타민D(IM)','싸이모신알파1(SC)','더블 태반(SC)'];
+  var PRODUCTS = PRODUCT_NAMES.map(function (n, i){
+    return { id:'p' + (i+1), name:n, exclude:(n.indexOf('티옥트산') > -1 || n === '고용량 비타민 C') ? ['pregnant'] : [] };
+  });
+  function weightsFor(list, cid){
+    var w = {};
+    list.forEach(function (x){ if (x.weights[cid]) w[x.id] = x.weights[cid]; });
+    return w;
+  }
+  COURSES.forEach(function (c){
+    c.components = c.components.map(function (n){ return PRODUCTS[PRODUCT_NAMES.indexOf(n)].id; });
+    c.cw = weightsFor(CONDITIONS, c.id);
+    c.pw = weightsFor(PATTERNS, c.id);
+    c.price = '별도 문의';
+  });
+  function productById(id){ return byId(PRODUCTS, id); }
+  function setData(d){
+    PRODUCTS.splice.apply(PRODUCTS, [0, PRODUCTS.length].concat(d.products));
+    COURSES.splice.apply(COURSES, [0, COURSES.length].concat(d.courses));
+  }
+  function usable(c, flags){
+    return c.components.some(function (pid){
+      var p = productById(pid);
+      return p && !p.exclude.some(function (f){ return flags.indexOf(f) > -1; });
+    });
+  }
 
   var NOTES = {
     diabetes:{ level:'caution', title:'당뇨·혈당 관리 중',
@@ -909,60 +944,46 @@
   /* ---------------- scoring / ranking ---------------- */
   function scoreCourses(condIds, patternIds, durationId){
     var scores = {};
-    COURSES.forEach(function (c){ scores[c.id] = 0; });
-    (condIds || []).forEach(function (cid){
-      var c = conditionById(cid);
-      if (!c) return;
-      Object.keys(c.weights).forEach(function (k){ scores[k] += c.weights[k]; });
+    COURSES.forEach(function (c){
+      var n = 0;
+      (condIds || []).forEach(function (id){ n += c.cw[id] || 0; });
+      (patternIds || []).forEach(function (id){ n += c.pw[id] || 0; });
+      if (durationId === 'month' && c.id === 1) n += 1;
+      scores[c.id] = n;
     });
-    (patternIds || []).forEach(function (pid){
-      var p = patternById(pid);
-      if (!p) return;
-      Object.keys(p.weights).forEach(function (k){ scores[k] += p.weights[k]; });
-    });
-    if (durationId === 'month') scores[1] += 1;
     return scores;
   }
 
+  /* 점수가 같으면 설정 화면의 목록 순서가 우선 */
   function rank(condIds, patternIds, durationId){
     var scores = scoreCourses(condIds, patternIds, durationId);
-    return COURSES.map(function (c){ return { id:c.id, score:scores[c.id] }; })
-      .sort(function (a,b){ return (b.score - a.score) || (a.id - b.id); });
+    return COURSES.map(function (c, i){ return { id:c.id, score:scores[c.id], order:i }; })
+      .sort(function (a,b){ return (b.score - a.score) || (a.order - b.order); });
   }
 
-  function adaptCourse(id, flags, nameOf){
+  function adaptCourse(id, flags){
     var c = courseById(id);
-    var comps = c.components.slice();
-    var removed = [];
-    var badges = [];
-    var base = c.base;
-
-    if (flags.indexOf('pregnant') > -1 && c.id === 4){
-      for (var i=comps.length-1;i>=0;i--){
-        if (comps[i].indexOf('티옥트산') > -1){ removed.push(comps.splice(i,1)[0]); }
-      }
-      badges.push('임신·수유로 티옥트산 제외');
-      base = '생리식염수 0.9% 단독 희석';
-    }
+    var comps = [], removed = [], badges = [], base = c.base;
+    var label = { pregnant:'임신·수유', diabetes:'당뇨', heart:'신장·심장', allergy:'알레르기' };
+    c.components.forEach(function (pid){
+      var p = productById(pid);
+      if (!p) return;
+      var why = p.exclude.filter(function (f){ return flags.indexOf(f) > -1; });
+      if (why.length){
+        removed.push(p.name);
+        badges.push(why.map(function (f){ return label[f]; }).join('·') + ' — ' + p.name + ' 제외');
+      } else comps.push(p.name);
+    });
+    if (removed.join().indexOf('티옥트산') > -1 && base.indexOf('티옥트산') > -1) base = '생리식염수 0.9% 기반';
     if (flags.indexOf('diabetes') > -1){
-      base = c.sugar ? '생리식염수 0.9% 기반 (포도당 수액 제외)'
-                     : '생리식염수 0.9% 기반 · 포도당 수액 제외';
+      base = '생리식염수 0.9% 기반 · 포도당 수액 제외';
       badges.push('당뇨 — 포도당 수액 제외');
     }
     if (flags.indexOf('heart') > -1) badges.push('주입 속도·용량 조절 (원장님 확인)');
     if (flags.indexOf('allergy') > -1) badges.push('성분 알레르기 확인 필요');
 
-    return {
-      id: c.id,
-      name: nameOf ? nameOf(c.id) : c.name,
-      components: comps,
-      removed: removed,
-      badges: badges,
-      base: base,
-      time: c.time,
-      mood: c.mood,
-      blurb: c.blurb
-    };
+    return { id:c.id, name:c.name, price:c.price, components:comps, removed:removed, badges:badges,
+      base:base, time:c.time, mood:c.mood, blurb:c.blurb };
   }
 
   function pad2(n){ return (n < 10 ? '0' : '') + n; }
@@ -990,18 +1011,16 @@
     var patternIds = uniq((sel.patterns || []).slice());
     var flags = (sel.flags || []).filter(function (f){ return f !== 'none'; });
     var durationId = sel.duration || null;
-    var nameOf = (cfg && cfg.courses) ? function (id){
-      var row = cfg.courses[id];
-      return (row && row.name) ? row.name : courseById(id).name;
-    } : null;
-
     var ranked = rank(condIds, patternIds, durationId);
-    var primaryId = ranked[0].score > 0 ? ranked[0].id : 5;
-    var secondaryId = null;
-    for (var i=1;i<ranked.length;i++){
-      if (ranked[i].score > 0 && ranked[i].id !== primaryId){ secondaryId = ranked[i].id; break; }
-    }
-    if (secondaryId === null || secondaryId === primaryId) secondaryId = SECONDARY_FALLBACK[primaryId] || 5;
+    /* 금기 제외 후 남는 성분이 있는 코스를 먼저 고른다 */
+    var pool = ranked.filter(function (r){ return usable(courseById(r.id), flags); });
+    if (!pool.length) pool = ranked;
+    var basic = pool.filter(function (r){ return courseById(r.id).cw.wellness; })[0] || pool[0];
+    var primaryId = pool[0].score > 0 ? pool[0].id : basic.id;
+    var rest = pool.filter(function (r){ return r.id !== primaryId; });
+    var second = rest.filter(function (r){ return r.score > 0; })[0]
+      || rest.filter(function (r){ return r.id === basic.id; })[0] || rest[0] || pool[0];
+    var secondaryId = second.id;
 
     var tags = [];
     condIds.forEach(function (cid){
@@ -1036,8 +1055,8 @@
       ? flagItems.map(function (f){ return f.label; }).join(' · ')
       : (sel.safetyUnknown ? '확인 미응답' : '해당 사항 없음');
 
-    var primary = adaptCourse(primaryId, flags, nameOf);
-    var secondary = adaptCourse(secondaryId, flags, nameOf);
+    var primary = adaptCourse(primaryId, flags);
+    var secondary = adaptCourse(secondaryId, flags);
 
     var now = new Date();
     var WEEK = ['일','월','화','수','목','금','토'];
@@ -1086,6 +1105,8 @@
     FLAGS: FLAGS,
     DURATIONS: DURATIONS,
     COURSES: COURSES,
+    PRODUCTS: PRODUCTS,
+    setData: setData,
     NOTES: NOTES,
     FLAG_SAY: FLAG_SAY,
     TOP_SAY: TOP_SAY,
@@ -1137,10 +1158,10 @@
 
   var DEFAULT_CLINIC = '수메디 클리닉 (샘플)';
 
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
   function defaultCfg(){
-    var courses = {};
-    CORE.COURSES.forEach(function (c){ courses[c.id] = { name: c.name, price: '별도 문의' }; });
-    return { clinic: DEFAULT_CLINIC, showPrice: false, key: '', courses: courses };
+    return { clinic: DEFAULT_CLINIC, showPrice: false, key: '' };
   }
 
   function loadCfg(){
@@ -1149,12 +1170,6 @@
     base.clinic = (clinic && clinic.trim()) ? clinic : DEFAULT_CLINIC;
     base.showPrice = LS.get('ivc.showPrice') === '1';
     base.key = LS.get('ivc.geminiKey') || '';
-    CORE.COURSES.forEach(function (c){
-      var n = LS.get('ivc.c' + c.id + '.name');
-      var p = LS.get('ivc.c' + c.id + '.price');
-      if (n && n.trim()) base.courses[c.id].name = n;
-      if (p && p.trim()) base.courses[c.id].price = p;
-    });
     return base;
   }
 
@@ -1206,16 +1221,48 @@
   /* 번호 01/02/03 정상화 · 02 번 가격 역전(30회 150→130만원) 수정 · 금액은 「코스 가격 표시」 설정과 연동(기본 숨김) */
   var PACKAGES = [
     { no:'01', name:'내맘대로 10', desc:'10회 중 원하는 수액을 골라 받아요',
-      items:['백옥(글루타치온)','신데렐라(치옥트산)','비타민B','비타민C','비타민D','미네랄5','지질수액','은행엽추출물 외','ATP'],
+      items:['글루타치온 [백옥]','티옥트산 [신데렐라]','비타민 B군','비타민 C','비타민D','미네랄5','지질수액','은행엽추출물 외','ATP'],
       plans:[{ label:'선택 10회', price:'30만원' }] },
     { no:'02', name:'프리미엄 내맘대로', desc:'프리미엄 성분으로 골라 받아요',
-      items:['싸이모신알파1','마이어스칵테일','더블 태반','미네랄9','셀레늄'],
+      items:['싸이모신알파1','마이어스 칵테일','더블 태반','미네랄9','셀레늄'],
       plans:[{ label:'15회', price:'70만원' }, { label:'30회', price:'130만원' }] },
     { no:'03', name:'안 아파요 10', desc:'수액 없이 빠른 IM·SC 주사로 가볍게',
       items:['비타민D(IM)','싸이모신알파1(SC)','더블 태반(SC)'],
       legend:'IM 근육주사 · SC 피하주사',
       plans:[{ label:'선택 10회', price:'40만원' }] }
   ];
+
+  PACKAGES.forEach(function (k){
+    k.items = k.items.map(function (n){
+      return CORE.PRODUCTS.filter(function (p){ return p.name === n; })[0].id;
+    });
+  });
+
+  var DEFAULT_DATA = clone({ products: CORE.PRODUCTS, courses: CORE.COURSES, packages: PACKAGES });
+
+  function validData(d){
+    return !!d && Array.isArray(d.products) && Array.isArray(d.courses) && Array.isArray(d.packages) &&
+      d.courses.length > 0 &&
+      d.products.every(function (p){ return p && p.id && p.name && Array.isArray(p.exclude); }) &&
+      d.courses.every(function (c){ return c && c.id && c.name && Array.isArray(c.components) && c.cw && c.pw; }) &&
+      d.packages.every(function (k){ return k && k.no && Array.isArray(k.items) && Array.isArray(k.plans) && k.plans.length; });
+  }
+
+  function applyData(d){
+    CORE.setData(clone(d));
+    PACKAGES = clone(d.packages);
+  }
+
+  (function loadData(){
+    var saved = null;
+    try { saved = JSON.parse(LS.get('ivc.data')); } catch (e) {}
+    if (validData(saved)){ applyData(saved); return; }
+    /* 이전 버전에서 바꾼 코스명·가격 이어받기 */
+    CORE.COURSES.forEach(function (c){
+      c.name = LS.get('ivc.c' + c.id + '.name') || c.name;
+      c.price = LS.get('ivc.c' + c.id + '.price') || c.price;
+    });
+  })();
 
   var pkgSel = null;   /* { no:'02', plan:0 } */
 
@@ -1232,7 +1279,7 @@
     grid.innerHTML = PACKAGES.map(function (p){
       var checked = !!(pkgSel && pkgSel.no === p.no);
       var onPlan = checked ? pkgSel.plan : -1;
-      var items = p.items.map(function (t){ return '<li class="pkg-item">' + esc(t) + '</li>'; }).join('');
+      var items = p.items.map(function (id){ var x = CORE.PRODUCTS.filter(function (q){ return q.id === id; })[0]; return x ? '<li class="pkg-item">' + esc(x.name) + '</li>' : ''; }).join('');
       var plans = p.plans.map(function (pl, i){
         return '<div class="pkg-plan' + (onPlan === i ? ' is-on' : '') + '" data-plan="' + i + '">' +
           '<span class="pkg-plan__n">' + esc(pl.label) + '</span>' +
@@ -1614,7 +1661,7 @@
   function analysisSteps(){
     var tags = CORE.uniq(st.conds.map(function (id){ var c = CORE.conditionById(id); return c ? c.tag : id; }));
     var filters = [];
-    if (st.flags.indexOf('pregnant') > -1) filters.push('임신·수유 — 티옥트산(신데렐라) 제외');
+    if (st.flags.indexOf('pregnant') > -1) filters.push('임신·수유 — 제한 성분 제외');
     if (st.flags.indexOf('diabetes') > -1) filters.push('당뇨 — 포도당 수액 제외');
     if (st.flags.indexOf('heart') > -1) filters.push('신장·심장 — 주입 속도·용량 조절');
     if (st.flags.indexOf('allergy') > -1) filters.push('약물 알레르기 — 성분 재확인');
@@ -1624,7 +1671,7 @@
     return [
       { k:'증상 패턴 분석', d:'「' + tags.join(' · ') + '」 ' + tags.length + '가지 신호를 확인했어요' },
       { k:'안전·금기 성분 필터링', d:flagTxt },
-      { k:'맞춤 수액 조합 도출', d:'5개 코스 중 적합도 1·2순위를 정리했어요' }
+      { k:'맞춤 수액 조합 도출', d:CORE.COURSES.length + '개 코스 중 적합도 순으로 정리했어요' }
     ];
   }
 
@@ -1682,7 +1729,7 @@
 
     var primaryPrice = '';
     if (cfg.showPrice){
-      var price = (cfg.courses[p.id] && cfg.courses[p.id].price) || '별도 문의';
+      var price = p.price || '별도 문의';
       primaryPrice = '<div class="price-row"><span class="price-label">비용</span><span class="price">' + esc(price) + '</span></div>';
     }
 
@@ -2383,19 +2430,146 @@
   /* ---------------- settings ---------------- */
   var modal = $('#settingsModal');
 
-  function renderCourseFields(){
-    $('#courseFields').innerHTML = CORE.COURSES.map(function (c){
-      var row = cfg.courses[c.id] || { name: c.name, price: '별도 문의' };
-      return '<div class="cfg-course">' +
-        '<div class="cfg-course__h"><span class="cfg-num">' + c.id + '</span>' +
-          '<span class="cfg-course__t">' + c.id + '번 코스</span></div>' +
-        '<div class="cfg-row"><span>코스명</span>' +
-          '<input type="text" data-cfg="name" data-id="' + c.id + '" maxlength="30" value="' + esc(row.name) + '"></div>' +
-        '<div class="cfg-row"><span>가격 문구</span>' +
-          '<input type="text" data-cfg="price" data-id="' + c.id + '" maxlength="20" value="' + esc(row.price) + '" placeholder="예: 120,000원 / 별도 문의"></div>' +
-        '</div>';
-    }).join('');
+  var draft = null;
+  var FLAG_OPTS = [['pregnant','임신·수유'],['diabetes','당뇨'],['heart','신장·심장'],['allergy','알레르기']];
+
+  function txt(path, label, val){
+    return '<div class="cfg-row"><span>' + label + '</span><input type="text" data-f="' + path + '" value="' + esc(val || '') + '"></div>';
   }
+  function checks(path, opts, on){
+    return '<div class="cfg-checks">' + opts.map(function (o){
+      return '<label><input type="checkbox" data-c="' + path + '" value="' + esc(o[0]) + '"' +
+        (on.indexOf(o[0]) > -1 ? ' checked' : '') + '>' + esc(o[1]) + '</label>';
+    }).join('') + '</div>';
+  }
+  function card(title, list, i, body){
+    return '<details class="cfg-course" data-key="' + list + i + '"><summary>' + esc(title || '(이름 없음)') + '</summary>' + body +
+      '<div class="cfg-tools">' +
+      (i > 0 ? '<button type="button" class="ghost-btn" data-up="' + list + '" data-i="' + i + '">위로</button>' : '') +
+      '<button type="button" class="ghost-btn" data-del="' + list + '" data-i="' + i + '">삭제</button></div></details>';
+  }
+  function section(title, list, addLabel, cards){
+    return '<h3 class="cfg-h">' + title + '</h3>' + cards.join('') +
+      '<button type="button" class="btn btn--ghost cfg-add" data-add="' + list + '">' + addLabel + '</button>';
+  }
+
+  function renderCourseFields(openKey){
+    var box = $('#courseFields');
+    var open = $$('details[open]', box).map(function (d){ return d.dataset.key; });
+    if (openKey) open.push(openKey);
+    var prodOpts = draft.products.map(function (p){ return [p.id, p.name]; });
+    var condOpts = CORE.CONDITIONS.map(function (c){ return [c.id, c.chip]; });
+    var patOpts = CORE.PATTERNS.map(function (c){ return [c.id, c.label]; });
+
+    box.innerHTML =
+      section('수액 제품', 'products', '+ 제품 추가', draft.products.map(function (p, i){
+        return card(p.name, 'products', i,
+          txt('products.' + i + '.name', '제품명', p.name) +
+          '<p class="cfg-sub">해당 환자에게는 추천에서 제외</p>' +
+          checks('products.' + i + '.exclude', FLAG_OPTS, p.exclude));
+      })) +
+      section('추천 코스 (위에 있을수록 우선)', 'courses', '+ 코스 추가', draft.courses.map(function (c, i){
+        var k = 'courses.' + i + '.';
+        return card(c.name, 'courses', i,
+          txt(k + 'name', '코스명', c.name) + txt(k + 'price', '가격 문구', c.price) +
+          txt(k + 'time', '소요 시간', c.time) + txt(k + 'base', '기반 수액', c.base) +
+          txt(k + 'blurb', '설명', c.blurb) +
+          '<p class="cfg-sub">포함 제품</p>' + checks(k + 'components', prodOpts, c.components) +
+          '<p class="cfg-sub">추천할 증상</p>' + checks(k + 'cw', condOpts, Object.keys(c.cw)) +
+          '<p class="cfg-sub">추천할 생활 패턴</p>' + checks(k + 'pw', patOpts, Object.keys(c.pw)));
+      })) +
+      section('메뉴판 패키지', 'packages', '+ 패키지 추가', draft.packages.map(function (g, i){
+        var k = 'packages.' + i + '.';
+        return card(g.name, 'packages', i,
+          txt(k + 'name', '패키지명', g.name) + txt(k + 'desc', '설명', g.desc) +
+          '<p class="cfg-sub">포함 제품</p>' + checks(k + 'items', prodOpts, g.items) +
+          g.plans.map(function (pl, n){
+            return txt(k + 'plans.' + n + '.label', '횟수 ' + (n+1), pl.label) + txt(k + 'plans.' + n + '.price', '가격 ' + (n+1), pl.price);
+          }).join(''));
+      })) +
+      '<h3 class="cfg-h">백업</h3><div class="cfg-tools">' +
+        '<button type="button" class="ghost-btn" id="cfgExport">파일로 내보내기</button>' +
+        '<label class="ghost-btn">파일 가져오기<input type="file" id="cfgImport" accept=".json,application/json" hidden></label></div>';
+
+    $$('details', box).forEach(function (d){ d.open = open.indexOf(d.dataset.key) > -1; });
+  }
+
+  function newId(prefix){ return prefix + Date.now().toString(36); }
+
+  function setPath(path, value){
+    var keys = path.split('.'), o = draft;
+    while (keys.length > 1) o = o[keys.shift()];
+    o[keys[0]] = value;
+  }
+
+  $('#courseFields').addEventListener('input', function (e){
+    var f = e.target.dataset.f;
+    if (!f) return;
+    setPath(f, e.target.value);
+    if (/\.name$/.test(f)) e.target.closest('details').querySelector('summary').textContent = e.target.value || '(이름 없음)';
+  });
+
+  $('#courseFields').addEventListener('change', function (e){
+    var el = e.target;
+    if (el.id === 'cfgImport'){
+      var file = el.files[0];
+      if (!file) return;
+      file.text().then(function (t){
+        var d = JSON.parse(t);
+        if (!validData(d)) throw new Error('bad');
+        draft = d;
+        renderCourseFields();
+        toast('가져왔어요. 저장을 눌러야 적용돼요');
+      }).catch(function (){ toast('이 앱에서 내보낸 파일이 아니에요'); });
+      return;
+    }
+    var path = el.dataset.c;
+    if (!path) return;
+    var keys = path.split('.'), item = draft[keys[0]][keys[1]], field = keys[2];
+    if (field === 'cw' || field === 'pw'){
+      if (el.checked) item[field][el.value] = 3; else delete item[field][el.value];
+    } else {
+      item[field] = item[field].filter(function (v){ return v !== el.value; });
+      if (el.checked) item[field].push(el.value);
+    }
+  });
+
+  $('#courseFields').addEventListener('click', function (e){
+    var b = e.target.closest('button');
+    if (!b) return;
+    var list = b.dataset.add || b.dataset.del || b.dataset.up;
+    var i = Number(b.dataset.i);
+    if (b.id === 'cfgExport'){
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2)], { type:'application/json' }));
+      a.download = 'iv-menu-backup.json';
+      a.click();
+      return;
+    }
+    if (!list) return;
+    var arr = draft[list], openKey = null;
+    if (b.dataset.add){
+      if (list === 'products') arr.push({ id:newId('p'), name:'새 제품', exclude:[] });
+      if (list === 'courses') arr.push({ id:Date.now(), name:'새 코스', price:'별도 문의', time:'약 30분',
+        base:'생리식염수 0.9% 기반', blurb:'', mood:'', components:[], cw:{}, pw:{} });
+      if (list === 'packages') arr.push({ no:newId('k'), name:'새 패키지', desc:'', items:[], plans:[{ label:'선택 10회', price:'별도 문의' }] });
+      openKey = list + (arr.length - 1);
+    } else {
+      if (b.dataset.del){
+        if (list === 'courses' && arr.length <= 1){ toast('추천 코스는 1개 이상 필요해요'); return; }
+        if (!confirm('삭제할까요?')) return;
+        var gone = arr.splice(i, 1)[0];
+        if (list === 'products'){
+          draft.courses.forEach(function (c){ c.components = c.components.filter(function (v){ return v !== gone.id; }); });
+          draft.packages.forEach(function (g){ g.items = g.items.filter(function (v){ return v !== gone.id; }); });
+        }
+      } else {
+        arr.splice(i - 1, 0, arr.splice(i, 1)[0]);
+      }
+      $$('#courseFields details').forEach(function (d){ d.open = false; });
+    }
+    renderCourseFields(openKey);
+  });
 
   function openModal(){
     $('#cfgClinic').value = cfg.clinic;
@@ -2403,6 +2577,8 @@
     $('#cfgKey').value = cfg.key || '';
     $('#cfgStatus').textContent = '';
     $('#cfgStatus').className = 'cfg-status';
+    draft = clone({ products: CORE.PRODUCTS, courses: CORE.COURSES, packages: PACKAGES });
+    $('#courseFields').innerHTML = '';
     renderCourseFields();
     modal.hidden = false;
   }
@@ -2422,6 +2598,12 @@
     var clinic = $('#cfgClinic').value.trim() || DEFAULT_CLINIC;
     var showPrice = $('#cfgShowPrice').checked ? '1' : '0';
     var key = $('#cfgKey').value.trim();
+    var bad = draft.products.some(function (p){ return !p.name.trim(); }) ||
+      draft.courses.some(function (c){ return !c.name.trim() || !c.components.length; });
+    if (bad){ toast('제품명·코스명을 입력하고, 코스마다 제품을 1개 이상 골라 주세요'); return; }
+    applyData(draft);
+    pkgSel = null;
+    LS.set('ivc.data', JSON.stringify(draft));
     LS.set('ivc.clinic', clinic);
     LS.set('ivc.showPrice', showPrice);
     if (key) LS.set('ivc.geminiKey', key); else LS.del('ivc.geminiKey');
@@ -2429,42 +2611,26 @@
     cfg.showPrice = showPrice === '1';
     cfg.key = key;
 
-    $$('#courseFields input[data-cfg="name"]').forEach(function (inpEl){
-      var id = inpEl.dataset.id;
-      var val = inpEl.value.trim() || CORE.courseById(Number(id)).name;
-      LS.set('ivc.c' + id + '.name', val);
-      cfg.courses[id].name = val;
-    });
-    $$('#courseFields input[data-cfg="price"]').forEach(function (inpEl){
-      var id = inpEl.dataset.id;
-      var val = inpEl.value.trim() || '별도 문의';
-      LS.set('ivc.c' + id + '.price', val);
-      cfg.courses[id].price = val;
-    });
-
     $('#clinicLabel').textContent = cfg.clinic;
     closeModal();
-    toast('병원 설정을 저장했어요');
-    if (!resultView.hidden && st.plan){
-      $('#resultInner').innerHTML = renderResult(st.plan);
-    }
+    toast('저장했어요');
+    if (st.plan) nextPatient();
   });
 
   $('#cfgReset').addEventListener('click', function (){
+    if (!confirm('추가한 제품·코스·패키지가 모두 지워져요. 기본값으로 되돌릴까요?')) return;
     CORE.COURSES.forEach(function (c){
       LS.del('ivc.c' + c.id + '.name');
       LS.del('ivc.c' + c.id + '.price');
     });
-    LS.del('ivc.clinic');
-    LS.del('ivc.showPrice');
+    ['ivc.data','ivc.clinic','ivc.showPrice','ivc.geminiKey'].forEach(LS.del);
+    applyData(DEFAULT_DATA);
     cfg = defaultCfg();
-    $('#cfgClinic').value = cfg.clinic;
-    $('#cfgShowPrice').checked = false;
-    $('#cfgKey').value = '';
-    renderCourseFields();
+    pkgSel = null;
     $('#clinicLabel').textContent = cfg.clinic;
-    if (!resultView.hidden && st.plan) paintResult();
-    toast('샘플 기본값으로 되돌렸어요');
+    closeModal();
+    toast('기본값으로 되돌렸어요');
+    if (st.plan) nextPatient();
   });
 
   $('#cfgTest').addEventListener('click', function (){
