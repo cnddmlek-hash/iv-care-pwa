@@ -312,7 +312,7 @@
 
     <div class="card">
       <h2 style="margin:0 0 4px;font-size:19px;font-weight:800">병원 설정</h2>
-      <p class="sec__lead">환자 화면(상담·결과·접수표·패키지 메뉴판)에 쓰이는 설정이에요. 저장을 눌러야 적용돼요.</p>
+      <p class="sec__lead">환자 화면(상담·결과·접수표·맞춤 수액 프로그램)에 쓰이는 설정이에요. 저장을 눌러야 적용돼요.</p>
 
       <label class="field">
         <span class="field__k">병원명 (환자 화면 상단에 표시)</span>
@@ -324,7 +324,7 @@
         <span class="switch__ui" aria-hidden="true"></span>
         <span>
           <span class="switch__t">코스 가격 표시</span>
-          <span class="switch__d">끄면 결과 화면과 패키지 메뉴판에 금액이 나오지 않아요. (기본: 표시 안 함)</span>
+          <span class="switch__d">끄면 결과 화면과 맞춤 수액 프로그램에 금액이 나오지 않아요. (기본: 표시 안 함)</span>
         </span>
       </label>
 
@@ -767,7 +767,7 @@
           '<p class="cfg-sub">추천할 증상</p>' + checks(k + 'cw', condOpts, Object.keys(c.cw)) +
           '<p class="cfg-sub">추천할 생활 패턴</p>' + checks(k + 'pw', patOpts, Object.keys(c.pw)));
       })) +
-      section('메뉴판 패키지', draft.packages.length + '개', 'packages', '+ 패키지 추가', draft.packages.map(function (g, i){
+      section('수액 프로그램', draft.packages.length + '개', 'packages', '+ 패키지 추가', draft.packages.map(function (g, i){
         var k = 'packages.' + i + '.';
         return card(g.name, 'packages', i,
           txt(k + 'name', '패키지명', g.name) + txt(k + 'desc', '설명', g.desc) +
@@ -1159,7 +1159,7 @@
     var grid = '<div class="stats__grid">' +
       statBlock('증상 TOP', '무기명 선택 기준 · 중복 선택 포함', sym.length ? barItems(sym, total) : '<p class="stats__empty">기록 없음</p>') +
       statBlock('추천 코스 TOP', '결과 화면 1순위 기준', courses.length ? barItems(courses) : '<p class="stats__empty">기록 없음</p>') +
-      statBlock('패키지 TOP', '메뉴판에서 선택된 패키지', pkgs.length ? barItems(pkgs) : '<p class="stats__empty">선택 기록 없음</p>') +
+      statBlock('패키지 TOP', '프로그램에서 선택된 패키지', pkgs.length ? barItems(pkgs) : '<p class="stats__empty">선택 기록 없음</p>') +
       statBlock('언어별 비율', '환자가 사용한 화면 언어', langs.length ? barItems(langs, total) : '<p class="stats__empty">기록 없음</p>') +
       statBlock('금기 항목', '안전 확인에서 선택된 항목', flagList.length ? barItems(flagList) : '<p class="stats__empty">해당 기록 없음</p>') +
     '</div>';

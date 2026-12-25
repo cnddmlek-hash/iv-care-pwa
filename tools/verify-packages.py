@@ -1,6 +1,6 @@
 """패키지 메뉴판 검증 — headless Chromium으로 로컬 index.html을 띄워 확인한다.
 
-1) 상단 「📋 패키지 메뉴판」 한 번 탭으로 모달이 열리는지
+1) 상단 「📋 맞춤 수액 프로그램」 한 번 탭으로 모달이 열리는지
 2) 01/02/03 구성·항목·배합금기 안내가 원본 기준으로 들어갔는지
 3) 금액이 기본(가격 표시 OFF)에서 0건, 설정 ON에서만 30/70/130/40만원이 뜨는지(150만원 없음)
 4) 실손·보험·보상 문구 0건
@@ -80,8 +80,8 @@ def run():
         page.screenshot(path=str(OUT / "tablet-first-screen.png"))
 
         btn = page.locator("#openPackages")
-        check(btn.is_visible(), "상단 패키지 메뉴판 버튼 보임")
-        check("패키지 메뉴판" in btn.inner_text(), "버튼 라벨 '패키지 메뉴판'")
+        check(btn.is_visible(), "상단 맞춤 수액 프로그램 버튼 보임")
+        check("맞춤 수액 프로그램" in btn.inner_text(), "버튼 라벨 '맞춤 수액 프로그램'")
         btn.click()
         page.wait_for_selector("#packagesModal:not([hidden])", timeout=5000)
         page.wait_for_timeout(250)
@@ -187,7 +187,8 @@ def run():
         page.wait_for_timeout(150)
         page.locator("#bundleBtn").click()
         page.wait_for_selector("#resultView:not([hidden]) #openPackagesResult", timeout=25000)
-        check(page.locator("#openPackagesResult").is_visible(), "결과 화면에 패키지 메뉴판 버튼")
+        check(page.locator("#openPackagesResult").is_visible(), "결과 화면에 맞춤 수액 프로그램 버튼")
+        check("맞춤 수액 프로그램" in page.locator("#openPackagesResult").inner_text(), "결과 버튼 라벨 '맞춤 수액 프로그램'")
         page.locator("#openPackagesResult").click()
         page.wait_for_selector("#packagesModal:not([hidden])", timeout=5000)
         check("30만원" not in page.locator("#packagesModal").inner_text(), "기본값 복귀 후 가격 숨김")
@@ -203,7 +204,8 @@ def run():
         ov = page.evaluate("() => ({sw: document.documentElement.scrollWidth, iw: window.innerWidth, th: document.querySelector('.topbar').getBoundingClientRect().height})")
         check(ov["sw"] <= ov["iw"], f"폰 화면 가로 넘침 없음 (scrollWidth={ov['sw']} innerWidth={ov['iw']})")
         check(ov["th"] < 80, f"폰 상단바 한 줄 유지 (height={ov['th']:.1f})")
-        check(page.locator("#openPackages").is_visible(), "폰에서도 패키지 메뉴판 버튼 보임")
+        check(page.locator("#openPackages").is_visible(), "폰에서도 맞춤 수액 프로그램 버튼 보임")
+        check("프로그램" in page.locator("#pkgBtnShort").inner_text() and page.locator("#pkgBtnShort").is_visible(), "폰에서는 짧은 라벨 '프로그램'")
         page.screenshot(path=str(OUT / "phone-first-screen.png"))
         page.locator("#openPackages").click()
         page.wait_for_selector("#packagesModal:not([hidden])", timeout=5000)

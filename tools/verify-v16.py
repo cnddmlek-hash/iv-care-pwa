@@ -332,7 +332,7 @@ def patient_flow(browser, base, mock, errors):
     page.wait_for_selector("#packagesModal:not([hidden])", timeout=5000)
     page.wait_for_timeout(200)
     mtxt = page.locator("#packagesModal").inner_text()
-    for w in ["Choose-Your-Own Package Menu", "Choose Your Own 10", "Premium Choose Your Own", "No-Pain 10",
+    for w in ["Tailored IV Program", "Choose Your Own 10", "Premium Choose Your Own", "No-Pain 10",
               "Mixing caution", "Cinderella (thioctic acid) and vitamin C", "IM intramuscular · SC subcutaneous"]:
         check(w in mtxt, f"EN 메뉴판: '{w}'")
     check("KRW" not in mtxt and "만원" not in mtxt, "EN 메뉴판: 가격 기본 숨김")

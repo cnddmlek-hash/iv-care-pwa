@@ -185,7 +185,7 @@ def admin_local(browser, ctx, patient):
           "admin: '← 환자 화면 열기' 링크(./)")
 
     cf_txt = admin.locator("#courseFields").inner_text()
-    for sec in ["수액 제품", "추천 코스", "메뉴판 패키지", "백업"]:
+    for sec in ["수액 제품", "추천 코스", "수액 프로그램", "백업"]:
         check(sec in cf_txt, f"admin: 편집 섹션 '{sec}' 존재")
     check(admin.locator('#courseFields details[data-key^="products"]').count() == 24, "admin: 수액 제품 24종")
     check(admin.locator('#courseFields details[data-key^="courses"]').count() == 5, "admin: 추천 코스 5개")
