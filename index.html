@@ -632,6 +632,121 @@
   #slideLabel,#warning22{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border:0;border-radius:28px;padding:14px 24px;font-size:16px;font-weight:700;color:white;background:rgba(31,44,43,.89);width:max-content;max-width:94vw;z-index:301;box-shadow:var(--shadow)}
   #warning22{cursor:pointer}
   @media print{#warning22,#idle22{display:none!important}}
+
+  /* ---------- v27: 첫 화면 런처 ---------- */
+  .modebar{flex:none;display:flex;align-items:center;gap:8px;width:100%;max-width:1020px;margin:0 auto;padding:0 16px 6px}
+  .modebar__back{font-family:inherit;font-size:12.5px;font-weight:800;color:var(--ink-2);background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:99px;padding:7px 12px;cursor:pointer;box-shadow:var(--shadow-s);white-space:nowrap;transition:transform .12s,color .15s}
+  .modebar__back:active{transform:scale(.95)}
+  .modebar__back:hover{color:var(--ink)}
+  .modebar__name{font-size:13px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .modebar__step{margin-left:auto;font-size:12px;font-weight:800;color:var(--coral-d);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  .launcher{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:center;padding:4px 16px calc(20px + env(safe-area-inset-bottom))}
+  .launcher__inner{width:100%;max-width:1020px;margin:0 auto;padding:6px 0 8px}
+  .launcher__hi{margin:0;font-size:clamp(21px,3.4vw,30px);font-weight:800;letter-spacing:-.02em;text-align:center;line-height:1.3;word-break:keep-all}
+  .launcher__sub{margin:7px 0 0;font-size:clamp(13.5px,1.5vw,15.5px);color:var(--ink-2);text-align:center;word-break:keep-all}
+  .launcher__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px 0 0}
+  .launcher__grid[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr));max-width:680px;margin-left:auto;margin-right:auto}
+  .launcher__grid[data-count="1"]{grid-template-columns:minmax(0,360px);justify-content:center}
+  .launcher-card{
+    position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;
+    min-height:230px;padding:22px 20px 18px;text-align:left;font-family:inherit;color:var(--ink);cursor:pointer;
+    background:linear-gradient(180deg,#FFFDFB,#FFFFFF 60%);border:1.5px solid var(--line);border-radius:26px;
+    box-shadow:var(--shadow);transition:transform .12s,border-color .15s,box-shadow .15s;
+  }
+  .launcher-card:hover{border-color:rgba(var(--coral-rgb),.5);box-shadow:0 16px 34px rgba(var(--coral-rgb),.16);transform:translateY(-2px)}
+  .launcher-card:active{transform:scale(.985)}
+  .launcher-card:focus-visible{outline:3px solid rgba(var(--coral-rgb),.42);outline-offset:2px}
+  .launcher-card__ico{width:60px;height:60px;border-radius:19px;display:grid;place-items:center;font-size:31px;line-height:1;flex:none;margin-bottom:6px}
+  .launcher-card[data-mode="preexam"] .launcher-card__ico{background:var(--mint-1)}
+  .launcher-card[data-mode="iv"] .launcher-card__ico{background:var(--coral-1)}
+  .launcher-card[data-mode="obesity"] .launcher-card__ico{background:var(--amber-1)}
+  .launcher-card__body{display:block;min-width:0}
+  .launcher-card__t{display:block;font-size:clamp(18px,2.1vw,22px);font-weight:800;letter-spacing:-.02em;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+  .launcher-card__d{display:block;margin-top:6px;font-size:13.6px;color:var(--ink-2);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+  .launcher-card__go{margin-top:auto;display:inline-flex;align-items:center;gap:4px;font-size:12.8px;font-weight:800;color:var(--coral-d)}
+  .launcher__fine{margin:18px 2px 0;font-size:11.4px;color:var(--ink-3);text-align:center;line-height:1.6;word-break:keep-all}
+
+  @media (max-width:640px){
+    .modebar{padding:0 10px 4px;gap:6px}
+    .launcher{align-items:flex-start;padding:6px 12px calc(16px + env(safe-area-inset-bottom))}
+    .launcher__grid,.launcher__grid[data-count="2"],.launcher__grid[data-count="1"]{grid-template-columns:1fr;max-width:none;gap:10px;margin-top:16px}
+    .launcher-card{flex-direction:row;align-items:center;min-height:0;padding:15px 14px;border-radius:20px;gap:12px}
+    .launcher-card__ico{width:48px;height:48px;border-radius:15px;font-size:25px;margin:0}
+    .launcher-card__body{flex:1}
+    .launcher-card__t{font-size:16.5px}
+    .launcher-card__d{margin-top:2px;font-size:12.4px}
+    .launcher-card__go{margin:0;flex:none;font-size:0}
+    .launcher-card__go::after{content:'›';font-size:24px;line-height:1;font-weight:800}
+    .launcher__fine{margin-top:12px;font-size:10.8px}
+  }
+
+  /* ---------- v27: 체크 흐름 (사전문진 · 비만·체중 문의) ---------- */
+  .check{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 16px calc(22px + env(safe-area-inset-bottom))}
+  .check__inner{max-width:880px;margin:0 auto}
+  .qcard{background:linear-gradient(180deg,#FFFDFB,#FFFFFF 55%);border:1.5px solid var(--line);border-radius:26px;padding:20px 20px 18px;box-shadow:var(--shadow)}
+  .qprog{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+  .qprog__step{font-size:12px;font-weight:800;color:var(--coral-d);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .qprog__dots{display:flex;gap:5px;flex:1}
+  .qprog__dots i{display:block;height:5px;flex:1;border-radius:99px;background:var(--bg-2)}
+  .qprog__dots i.is-done{background:var(--mint)}
+  .qprog__dots i.is-on{background:var(--coral)}
+  .qcard__q{margin:0;font-size:clamp(19px,2.6vw,23px);font-weight:800;letter-spacing:-.02em;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+  .qcard__h{margin:7px 0 0;font-size:13px;color:var(--ink-2);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+  .qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0 0}
+  .qopt{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:54px;
+    padding:12px 14px;text-align:left;font-family:inherit;font-size:14.6px;font-weight:700;line-height:1.35;color:var(--ink);
+    background:#fff;border:1.5px solid var(--line);border-radius:16px;cursor:pointer;box-shadow:var(--shadow-s);
+    transition:transform .12s,border-color .15s,background .15s,color .15s;
+  }
+  .qopt:active{transform:scale(.98)}
+  .qopt:focus-visible{outline:3px solid rgba(var(--coral-rgb),.42);outline-offset:2px}
+  .qopt__t{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+  .qopt__box{width:22px;height:22px;flex:none;border-radius:7px;border:1.5px solid #CBBFB3;background:#fff;display:grid;place-items:center;font-size:12px;font-weight:900;color:transparent;line-height:1}
+  .qopt[data-single="1"] .qopt__box{border-radius:50%}
+  .qopt[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-1);color:var(--coral-d)}
+  .qopt[aria-pressed="true"] .qopt__box{border-color:var(--coral);background:var(--coral);color:#fff}
+  .qopt[aria-pressed="true"] .qopt__box::after{content:'✓'}
+  .qopt[data-none="1"][aria-pressed="true"]{border-color:var(--mint);background:var(--mint-1);color:var(--mint-d)}
+  .qopt[data-none="1"][aria-pressed="true"] .qopt__box{border-color:var(--mint);background:var(--mint)}
+  .qfree{display:block;margin:14px 0 0}
+  .qfree__k{display:block;font-size:12.2px;font-weight:800;color:var(--ink-2);margin-bottom:6px}
+  .qfree input{width:100%;font-family:inherit;font-size:14.5px;color:var(--ink);background:#FFFDFB;border:1.5px solid var(--line);border-radius:14px;padding:12px 13px}
+  .qfree input:focus{outline:none;border-color:var(--coral);box-shadow:0 0 0 4px rgba(var(--coral-rgb),.13)}
+  .qfoot{display:flex;gap:9px;margin:14px 0 0}
+  .qfoot .btn{flex:1 1 0;font-size:15px;padding:15px 16px}
+  .qfoot .btn[disabled]{opacity:.42;cursor:default;box-shadow:none}
+  .qfoot #checkPrev{flex:0 0 auto;min-width:96px}
+
+  .check-sum .hv__head{border-bottom-color:rgba(237,227,216,.9);padding-bottom:11px}
+  .check-sum .hv__title{color:var(--coral-d);font-size:14px}
+  .sum-row{display:grid;grid-template-columns:132px 1fr;gap:10px;padding:12px 0;border-bottom:1px dashed var(--line)}
+  .sum-row:last-child{border-bottom:0}
+  .sum-row__k{font-size:11.8px;font-weight:800;color:var(--ink-2);padding-top:4px;line-height:1.4;word-break:keep-all}
+  .sum-row__v{font-size:14px;line-height:1.55;color:var(--ink);min-width:0}
+  .sum-row__v .pill{margin:0 4px 4px 0}
+  .sum-extra{margin:6px 0 0;font-size:12.8px;color:var(--ink-2);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+  .check-acts{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+  .check-acts .btn{font-size:14px;padding:14px 16px;flex:1 1 180px}
+  .check-acts .btn--primary{flex:1 1 200px}
+  .check-legal{margin:16px 2px 0;font-size:11.4px;line-height:1.65;color:var(--ink-3)}
+  .check-done{display:flex;align-items:center;gap:9px;margin:2px 0 12px;flex-wrap:wrap}
+  .check-done .rbadge{font-size:12px}
+
+  @media (min-width:700px){ .qopts{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  @media (max-width:560px){
+    .check{padding:2px 12px calc(18px + env(safe-area-inset-bottom))}
+    .qcard{padding:16px 14px 14px;border-radius:22px}
+    .qopt{font-size:13.8px;min-height:52px;padding:11px 11px}
+    .sum-row{grid-template-columns:1fr;gap:4px}
+    .sum-row__k{padding-top:0}
+    .check-acts .btn{flex:1 1 100%}
+  }
+  @media print{
+    .rc-row--stack{grid-template-columns:1fr;gap:0;padding:1.2mm 0}
+    .rc-row--stack .rc-row__k{font-size:9px;letter-spacing:.06em;margin-bottom:.5mm}
+  }
 </style>
 </head>
 <body>
@@ -662,6 +777,12 @@
     </div>
   </header>
 
+  <div class="modebar" id="modeBar" hidden>
+    <button class="modebar__back" id="homeBack" type="button" aria-label="처음 화면으로 돌아가기"><span aria-hidden="true">←</span> <span id="homeBackTxt">처음</span></button>
+    <span class="modebar__name" id="modeBarName"></span>
+    <span class="modebar__step" id="modeBarStep"></span>
+  </div>
+
   <div class="menu-list" id="menuList" hidden></div>
   <div class="rail">
     <div class="rail__track"><span class="rail__fill" id="railFill"></span></div>
@@ -675,6 +796,19 @@
 
   <main class="chat" id="chat">
     <div class="thread" id="thread"></div>
+  </main>
+
+  <main class="launcher" id="launcherView" hidden>
+    <div class="launcher__inner">
+      <h2 class="launcher__hi" id="homeHi">어떤 상담이 필요하신가요?</h2>
+      <p class="launcher__sub" id="homeSub">원하시는 항목을 선택해 주세요.</p>
+      <div class="launcher__grid" id="homeGrid" role="group" aria-labelledby="homeHi"></div>
+      <p class="launcher__fine" id="homeFine">진단이 아닌 진료 전 사전 정리예요 · 입력한 내용은 태블릿에 저장되지 않아요</p>
+    </div>
+  </main>
+
+  <main class="check" id="checkView" hidden>
+    <div class="check__inner" id="checkInner"></div>
   </main>
 
   <main class="result" id="resultView" hidden>
@@ -824,7 +958,7 @@
     return /^[a-z0-9][a-z0-9_-]{0,31}$/.test(s) ? s : 'default';
   }
   if(window.invalidClinic24)return;
-  var CLINIC = normClinic(QS.get('clinic'));
+  var CLINIC = normClinic(QS.get('clinic') || QS.get('c'));
   /* 기본(default)은 기존 키(ivc.data 등) 그대로, 다른 병원은 ivc.data.<clinic> 처럼 분리 */
   function lsKey(base){ return CLINIC === 'default' ? base : base + '.' + CLINIC; }
 
@@ -968,6 +1102,8 @@
     display22=Object.assign({idle:180,interval:8,slides:[]},d.display||{});
     if(!Array.isArray(display22.slides))display22.slides=[];
     if(resting)wake22();
+    homeModes = normHomeModes(d.homeModes);
+    if (typeof view === 'string' && view === 'launcher') renderLauncher();
     CORE.setData(clone(d));
     CORE.applyTheme(d);
     var shell = $('.shell');
@@ -1885,10 +2021,7 @@
 
   async function showResult(){
     st.busy = false;
-    resultView.hidden = false;
-    chatEl.hidden = true;
-    composer.hidden = true;
-    backBar.hidden = true;
+    setView('result');
     setRail(6);
     paintResult();
     try { resultView.scrollTop = 0; } catch (e) {}
@@ -2750,6 +2883,10 @@
     if (!resultView.hidden && st.plan) paintResult();
     if (consentModal && !consentModal.hidden) renderConsentStatic();
     if (!$('#summaryModal').hidden && st.plan) $('#sumText').value = plainSummary(st.plan);
+    if (view === 'launcher') renderLauncher();
+    else if (view === 'check' && check) renderCheck();
+    else if (view === 'checkResult' && check) renderCheckResult();
+    if (view !== 'launcher') syncModeBar();
   }
 
   function setLang(next){
@@ -2765,6 +2902,453 @@
     if (!b) return;
     setLang(b.dataset.lang);
   });
+
+  /* ================= v27: 첫 화면 런처 · 사전문진 / 비만·체중 문의 체크 ================= */
+  var HOME_KEYS = ['preexam', 'iv', 'obesity'];
+  var HOME_ICON = { preexam: '🩺', iv: '💧', obesity: '⚖️' };
+  var ROW_KEYS = {
+    preexam: ['prexRowSym', 'prexRowOnset', 'prexRowWarn', 'prexRowMed'],
+    obesity: ['obesRowGoal', 'obesRowExp', 'obesRowHealth', 'obesRowWay']
+  };
+  var CHECK_DEFS = {
+    preexam: {
+      questions: [
+        { id: 'q1', titleKey: 'prexQ1', hintKey: 'prexQ1h', optGroup: 'preexamQ1',
+          order: ['ear', 'nose', 'throat', 'cough', 'dizzy', 'feverish', 'fatigue', 'other'],
+          multi: true, none: ['none'], freeKey: 'q1text', freeLabel: 'ckFreeSym', freePh: 'ckFreeSymPh' },
+        { id: 'q2', titleKey: 'prexQ2', hintKey: 'prexQ2h', optGroup: 'preexamQ2',
+          order: ['today', 'd23', 'd47', 'week'], multi: false },
+        { id: 'q3', titleKey: 'prexQ3', hintKey: 'prexQ3h', optGroup: 'preexamQ3',
+          order: ['fever', 'pain', 'injury', 'dizzy', 'none'], multi: true, none: ['none'] },
+        { id: 'q4', titleKey: 'prexQ4', hintKey: 'prexQ4h', optGroup: 'preexamQ4',
+          order: ['meds', 'allergy', 'pregnant', 'none'], multi: true, none: ['none'],
+          freeKey: 'q4text', freeLabel: 'ckMemo', freePh: 'ckMemoPh' }
+      ],
+      warn: { q: 'q3', exclude: ['none'] }
+    },
+    obesity: {
+      questions: [
+        { id: 'q1', titleKey: 'obesQ1', hintKey: 'obesQ1h', optGroup: 'obesityQ1',
+          order: ['loss', 'appetite', 'shape', 'numbers', 'maintain'], multi: true },
+        { id: 'q2', titleKey: 'obesQ2', hintKey: 'obesQ2h', optGroup: 'obesityQ2',
+          order: ['first', 'diet', 'clinic', 'ongoing'], multi: false },
+        { id: 'q3', titleKey: 'obesQ3', hintKey: 'obesQ3h', optGroup: 'obesityQ3',
+          order: ['chronic', 'thyroid', 'meds', 'pregnant', 'none'], multi: true, none: ['none'] },
+        { id: 'q4', titleKey: 'obesQ4', hintKey: 'obesQ4h', optGroup: 'obesityQ4',
+          order: ['doctor', 'lifestyle', 'program'], multi: false }
+      ],
+      warn: { q: 'q3', exclude: ['none'] }
+    }
+  };
+  var checkView = $('#checkView');
+  var checkInner = $('#checkInner');
+  var launcherView = $('#launcherView');
+
+  function normHomeModes(v){
+    var keys = ['preexam', 'iv', 'obesity'];
+    var out = { preexam: true, iv: true, obesity: true };
+    if (v && typeof v === 'object'){
+      keys.forEach(function (k){ if (v[k] !== undefined) out[k] = !!v[k]; });
+    }
+    if (!keys.some(function (k){ return out[k]; })) out.iv = true;
+    return out;
+  }
+  /* loadData() 가 applyData() 로 먼저 채웠을 수 있으므로 덮어쓰지 않는다 */
+  var homeModes = homeModes || normHomeModes(null);
+  var view = 'launcher';
+  var check = null;
+
+  function normMode(m){
+    m = String(m == null ? '' : m).trim().toLowerCase();
+    if (m === 'iv' || m === 'chat') return 'iv';
+    if (m === 'preexam' || m === 'obesity') return m;
+    return '';
+  }
+  function modeText(mode){
+    var d = PD('home', mode);
+    if (d && d.name) return d;
+    var fb = { preexam: { name: '사전문진', desc: '' }, iv: { name: '수액상담', desc: '' }, obesity: { name: '비만·체중 문의', desc: '' } };
+    return fb[mode] || { name: mode, desc: '' };
+  }
+  function checkEmoji(mode){ return mode === 'preexam' ? HOME_ICON.preexam : HOME_ICON.obesity; }
+  function visibleHomeModes(){ return HOME_KEYS.filter(function (k){ return homeModes[k]; }); }
+
+  function renderLauncher(){
+    if (!launcherView) return;
+    $('#homeHi').textContent = T('homeHi');
+    $('#homeSub').textContent = T('homeSub');
+    $('#homeFine').textContent = T('homeFine');
+    var grid = $('#homeGrid');
+    if (!grid) return;
+    var list = visibleHomeModes();
+    grid.dataset.count = String(list.length);
+    grid.innerHTML = list.map(function (mode){
+      var mt = modeText(mode);
+      return '<button type="button" class="launcher-card" data-mode="' + mode + '">' +
+        '<span class="launcher-card__ico" aria-hidden="true">' + HOME_ICON[mode] + '</span>' +
+        '<span class="launcher-card__body">' +
+          '<span class="launcher-card__t">' + esc(mt.name) + '</span>' +
+          '<span class="launcher-card__d">' + esc(mt.desc) + '</span>' +
+        '</span>' +
+        '<span class="launcher-card__go" aria-hidden="true">' + esc(T('homeGo')) + ' →</span>' +
+      '</button>';
+    }).join('');
+  }
+
+  function syncModeBar(){
+    var bar = $('#modeBar');
+    if (!bar) return;
+    var backTxt = $('#homeBackTxt');
+    if (backTxt) backTxt.textContent = T('homeBack');
+    var backBtn = $('#homeBack');
+    if (backBtn) backBtn.setAttribute('aria-label', T('homeBackAria'));
+    var nameEl = $('#modeBarName'), stepEl = $('#modeBarStep');
+    if (!nameEl || !stepEl) return;
+    if (view === 'chat' || view === 'result'){
+      nameEl.textContent = HOME_ICON.iv + ' ' + modeText('iv').name;
+      stepEl.textContent = '';
+    } else if ((view === 'check' || view === 'checkResult') && check){
+      nameEl.textContent = checkEmoji(check.mode) + ' ' + modeText(check.mode).name;
+      if (view === 'check'){
+        stepEl.textContent = T('ckStep', { n: check.step + 1, total: CHECK_DEFS[check.mode].questions.length });
+      } else {
+        stepEl.textContent = check.mode === 'preexam' ? T('prexTitle') : T('obesTitle');
+      }
+    }
+  }
+
+  function setView(next){
+    view = next;
+    var isLauncher = next === 'launcher';
+    var isChat = next === 'chat';
+    var isResult = next === 'result';
+    var isCheck = next === 'check' || next === 'checkResult';
+    if (launcherView) launcherView.hidden = !isLauncher;
+    if (checkView) checkView.hidden = !isCheck;
+    chatEl.hidden = !isChat;
+    resultView.hidden = !isResult;
+    composer.hidden = !isChat;
+    var railEl = $('.rail');
+    if (railEl) railEl.hidden = !(isChat || isResult);
+    if (next !== 'result') backBar.hidden = true;
+    var mbar = $('#modeBar');
+    if (mbar) mbar.hidden = isLauncher;
+    $('.shell').classList.toggle('on-main', isLauncher || (isChat && st.stage <= 1));
+    document.body.setAttribute('data-view', next);
+    syncModeBar();
+  }
+
+  function showLauncher(){
+    if (pkgModal && !pkgModal.hidden) closePackages();
+    if (sumModal && !sumModal.hidden) sumModal.hidden = true;
+    if (consentModal && !consentModal.hidden) closeConsent();
+    resetState();
+    setView('launcher');
+    renderLauncher();
+  }
+
+  function goHome(){ showLauncher(); }
+
+  function startMode(mode){
+    mode = normMode(mode);
+    if (!mode || !homeModes[mode]){ showLauncher(); return; }
+    if (mode === 'iv'){
+      /* 런처의 우측 상단 '맞춤 수액 프로그램'에서 고른 패키지는 대화로 이어서 유지 */
+      var keepPkg = pkgSel;
+      resetState();
+      pkgSel = (keepPkg && pkgById(keepPkg.no)) ? keepPkg : null;
+      setView('chat');
+      setRail(0);
+      boot();
+      return;
+    }
+    resetState();
+    check = { mode: mode, step: 0, ans: initCheckAns(mode), at: '', atFull: '' };
+    setView('check');
+    renderCheck();
+    try { checkView.scrollTop = 0; } catch (e) {}
+  }
+
+  function initCheckAns(mode){
+    var ans = {};
+    CHECK_DEFS[mode].questions.forEach(function (q){
+      ans[q.id] = q.multi ? [] : null;
+      if (q.freeKey) ans[q.freeKey] = '';
+    });
+    return ans;
+  }
+  function checkLabel(group, id){
+    var o = PD(group, id);
+    return (o && o.label) ? o.label : id;
+  }
+  function checkCanNext(){
+    if (!check) return false;
+    var q = CHECK_DEFS[check.mode].questions[check.step];
+    if (q.multi){
+      var arr = check.ans[q.id] || [];
+      var typed = q.freeKey ? String(check.ans[q.freeKey] || '').trim() : '';
+      return arr.length > 0 || typed.length > 0;
+    }
+    return !!check.ans[q.id];
+  }
+  function updateCheckNext(){
+    var btn = $('#checkNext');
+    if (btn) btn.disabled = !checkCanNext();
+  }
+
+  function renderCheck(){
+    if (!check || !checkInner) return;
+    var def = CHECK_DEFS[check.mode];
+    var total = def.questions.length;
+    var q = def.questions[check.step];
+    var sel = check.ans[q.id];
+    var isLast = check.step === total - 1;
+    var opts = q.order.map(function (id){
+      var on = q.multi ? (sel || []).indexOf(id) > -1 : sel === id;
+      var isNone = (q.none || []).indexOf(id) > -1;
+      return '<button type="button" class="qopt" data-opt="' + id + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+        (q.multi ? '' : ' data-single="1"') + (isNone ? ' data-none="1"' : '') + '>' +
+        '<span class="qopt__t">' + esc(checkLabel(q.optGroup, id)) + '</span>' +
+        '<span class="qopt__box" aria-hidden="true"></span></button>';
+    }).join('');
+    var freeHtml = '';
+    if (q.freeKey){
+      var fv = String(check.ans[q.freeKey] || '');
+      freeHtml = '<label class="qfree"><span class="qfree__k">' + esc(T(q.freeLabel)) + '</span>' +
+        '<input type="text" id="checkFree" maxlength="60" autocomplete="off" spellcheck="false" value="' + esc(fv) + '" placeholder="' + esc(T(q.freePh)) + '"></label>';
+    }
+    var dots = def.questions.map(function (_, i){
+      return '<i class="' + (i < check.step ? 'is-done' : (i === check.step ? 'is-on' : '')) + '"></i>';
+    }).join('');
+    checkInner.innerHTML =
+      '<section class="qcard" aria-live="polite">' +
+        '<div class="qprog"><span class="qprog__step">' + esc(T('ckStep', { n: check.step + 1, total: total })) + '</span>' +
+          '<span class="qprog__dots" aria-hidden="true">' + dots + '</span></div>' +
+        '<h2 class="qcard__q" id="checkQ">' + esc(T(q.titleKey)) + '</h2>' +
+        '<p class="qcard__h">' + esc(T(q.hintKey)) + '</p>' +
+        '<div class="qopts" role="group" aria-labelledby="checkQ">' + opts + '</div>' +
+        freeHtml +
+      '</section>' +
+      '<div class="qfoot">' +
+        (check.step > 0 ? '<button type="button" class="btn btn--ghost" id="checkPrev">' + esc(T('ckPrev')) + '</button>' : '') +
+        '<button type="button" class="btn btn--primary" id="checkNext"' + (checkCanNext() ? '' : ' disabled') + '>' +
+          esc(isLast ? T('ckSee') : T('ckNext')) + '</button>' +
+      '</div>';
+    syncModeBar();
+  }
+
+  function toggleCheckOpt(id){
+    if (!check) return;
+    var q = CHECK_DEFS[check.mode].questions[check.step];
+    var none = (q.none || []).indexOf(id) > -1;
+    if (q.multi){
+      var arr = (check.ans[q.id] || []).slice();
+      if (none){
+        arr = arr.indexOf(id) > -1 ? [] : [id];
+      } else {
+        arr = arr.filter(function (x){ return (q.none || []).indexOf(x) === -1; });
+        if (arr.indexOf(id) > -1) arr = arr.filter(function (x){ return x !== id; });
+        else arr.push(id);
+        arr = q.order.filter(function (x){ return arr.indexOf(x) > -1; });
+      }
+      check.ans[q.id] = arr;
+    } else {
+      check.ans[q.id] = id;
+    }
+    renderCheck();
+  }
+
+  function checkStepBy(delta){
+    if (!check) return;
+    var total = CHECK_DEFS[check.mode].questions.length;
+    var next = check.step + delta;
+    if (next < 0) next = 0;
+    if (next >= total) return;
+    check.step = next;
+    renderCheck();
+    try { checkView.scrollTop = 0; } catch (e) {}
+  }
+
+  function checkNext(){
+    if (!check || !checkCanNext()) return;
+    var total = CHECK_DEFS[check.mode].questions.length;
+    if (check.step < total - 1){
+      check.step++;
+      renderCheck();
+      try { checkView.scrollTop = 0; } catch (e) {}
+      return;
+    }
+    finishCheck();
+  }
+
+  function checkNowStamp(){
+    var now = new Date();
+    var WD = ['일', '월', '화', '수', '목', '금', '토'];
+    var p2 = function (n){ return (n < 10 ? '0' : '') + n; };
+    var at = p2(now.getMonth() + 1) + '.' + p2(now.getDate()) + ' ' + p2(now.getHours()) + ':' + p2(now.getMinutes());
+    var wd = WD[now.getDay()];
+    if (LANG === 'en'){
+      var EWD = { '일': 'Sun', '월': 'Mon', '화': 'Tue', '수': 'Wed', '목': 'Thu', '금': 'Fri', '토': 'Sat' };
+      wd = EWD[wd] || wd;
+    }
+    var full = now.getFullYear() + '.' + p2(now.getMonth() + 1) + '.' + p2(now.getDate()) + ' (' + wd + ') ' + p2(now.getHours()) + ':' + p2(now.getMinutes());
+    return { at: at, atFull: full };
+  }
+
+  function finishCheck(){
+    var stamp = checkNowStamp();
+    check.at = stamp.at;
+    check.atFull = stamp.atFull;
+    setView('checkResult');
+    renderCheckResult();
+    try { checkView.scrollTop = 0; } catch (e) {}
+  }
+
+  function checkSummaryData(){
+    var def = CHECK_DEFS[check.mode];
+    var keys = ROW_KEYS[check.mode];
+    var rows = def.questions.map(function (q, i){
+      var labels = [];
+      if (q.multi) labels = (check.ans[q.id] || []).map(function (id){ return checkLabel(q.optGroup, id); });
+      else if (check.ans[q.id]) labels = [checkLabel(q.optGroup, check.ans[q.id])];
+      var extra = q.freeKey ? String(check.ans[q.freeKey] || '').trim() : '';
+      return { q: q, key: keys[i], labels: labels, extra: extra };
+    });
+    var wdef = def.warn;
+    var wq = def.questions.filter(function (q){ return q.id === wdef.q; })[0];
+    var warns = ((check.ans[wq.id] || []).filter(function (id){ return wdef.exclude.indexOf(id) === -1; }))
+      .map(function (id){ return checkLabel(wq.optGroup, id); });
+    return { rows: rows, warns: warns };
+  }
+
+  function renderCheckResult(){
+    if (!check || !checkInner) return;
+    var data = checkSummaryData();
+    var isPre = check.mode === 'preexam';
+    var title = isPre ? T('prexTitle') : T('obesTitle');
+    var warnK = isPre ? T('prexWarnK') : T('obesWarnK');
+    var warnT = isPre ? T('prexWarnT') : T('obesWarnT');
+    var warnD = isPre ? T('prexWarnD') : T('obesWarnD');
+    var note = isPre ? T('prexNote') : T('obesNote');
+    var banner = data.warns.length
+      ? '<div class="triage-banner' + (isPre ? '' : ' triage-banner--ent') + '" role="note" data-check-warn="1">' +
+          '<span class="triage-banner__ico" aria-hidden="true">' + (isPre ? '🚨' : '⚠️') + '</span>' +
+          '<div class="triage-banner__body">' +
+            '<span class="triage-banner__k">' + esc(warnK) + '</span>' +
+            '<b class="triage-banner__t">' + esc(warnT) + '</b>' +
+            '<p class="triage-banner__d">' + esc(warnD) + ' (' + esc(data.warns.join(' · ')) + ')</p>' +
+          '</div>' +
+        '</div>'
+      : '';
+    var rows = data.rows.map(function (r){
+      var chips = r.labels.length
+        ? '<div class="hv__chips">' + r.labels.map(function (l){ return '<span class="pill pill--soft">' + esc(l) + '</span>'; }).join('') + '</div>'
+        : (r.extra ? '' : '<span class="hv__empty">' + esc(T('ckNoPick')) + '</span>');
+      var extra = r.extra ? '<p class="sum-extra">' + esc(T('ckFreeTag')) + ': ' + esc(r.extra) + '</p>' : '';
+      return '<div class="sum-row"><span class="sum-row__k">' + esc(T(r.key)) + '</span>' +
+        '<div class="sum-row__v">' + chips + extra + '</div></div>';
+    }).join('');
+    checkInner.innerHTML =
+      '<div class="check-done"><span class="rbadge">' + checkEmoji(check.mode) + ' ' + esc(title) + '</span>' +
+        '<span class="rat">' + esc(cfg.clinic) + ' · ' + esc(check.at) + '</span></div>' +
+      banner +
+      '<section class="card check-sum">' +
+        '<div class="hv__head"><p class="hv__title">' + checkEmoji(check.mode) + ' ' + esc(title) + '</p>' +
+          '<span class="hv__at">' + esc(check.at) + '</span></div>' +
+        rows +
+      '</section>' +
+      '<div class="check-acts">' +
+        '<button type="button" class="btn btn--primary" id="checkNextPatient">' + esc(T('ckNextPatient')) + '</button>' +
+        '<button type="button" class="btn btn--ghost btn--print" id="checkPrint">' + PRINT_ICO + esc(T('ckPrint')) + '</button>' +
+        '<button type="button" class="btn btn--ghost" id="checkCopy">' + esc(T('ckCopy')) + '</button>' +
+        '<button type="button" class="btn btn--ghost" id="checkHome">' + esc(T('ckHome')) + '</button>' +
+      '</div>' +
+      '<p class="check-legal">' + esc(note) + '</p>';
+    syncModeBar();
+  }
+
+  function checkSummaryText(){
+    var data = checkSummaryData();
+    var isPre = check.mode === 'preexam';
+    var lines = [];
+    lines.push((isPre ? T('prexSummaryHead') : T('obesSummaryHead')) + ' ' + cfg.clinic + ' · ' + check.at);
+    data.rows.forEach(function (r){
+      var val = r.labels.join(' · ');
+      if (r.extra) val = val ? (val + ' (' + T('ckFreeTag') + ': ' + r.extra + ')') : (T('ckFreeTag') + ': ' + r.extra);
+      if (!val) val = '-';
+      lines.push(T(r.key) + ': ' + val);
+    });
+    if (data.warns.length) lines.push((isPre ? T('prexWarnK') : T('obesWarnK')) + ': ' + data.warns.join(' · '));
+    lines.push(isPre ? T('prexNote') : T('obesNote'));
+    return lines.join('\n');
+  }
+
+  function openCheckSummary(){
+    if (!check) return;
+    var el = $('#sumText');
+    el.value = checkSummaryText();
+    $('#sumTitle').textContent = check.mode === 'preexam' ? T('prexTitle') : T('obesTitle');
+    sumModal.hidden = false;
+    try { el.focus(); el.select(); } catch (e) {}
+  }
+
+  function renderCheckReceipt(){
+    var data = checkSummaryData();
+    var isPre = check.mode === 'preexam';
+    var rows = data.rows.map(function (r){
+      var val = r.labels.join(' · ');
+      if (r.extra) val = val ? (val + ' / ' + r.extra) : r.extra;
+      return '<div class="rc-row rc-row--stack"><div class="rc-row__k">' + esc(T(r.key)) + '</div>' +
+        '<div class="rc-row__v">' + esc(val || '-') + '</div></div>';
+    }).join('');
+    var warns = data.warns.length
+      ? '<div class="rc-warns"><div class="rc-warn rc-warn--strong"><span class="rc-warn__h">' + esc(isPre ? T('prexWarnK') : T('obesWarnK')) + '</span>' +
+          esc(data.warns.join(' · ')) + '</div></div>'
+      : '';
+    return '<div class="rc-clinic">' + esc(cfg.clinic) + '</div>' +
+      '<h1 class="rc-title">' + esc(isPre ? T('prexTitle') : T('obesTitle')) + '</h1>' +
+      '<p class="rc-when">' + esc(check.atFull || check.at) + '</p>' +
+      '<div class="rc-rows">' + rows + '</div>' + warns +
+      '<div class="rc-foot">' + esc(T('rcFoot')) + '</div>' +
+      '<div class="rc-foot2">' + esc(T('rcFoot2')) + '</div>';
+  }
+
+  function printCheckReceipt(){
+    if (!check) return;
+    var host = $('#receiptOut');
+    if (!host) return;
+    host.innerHTML = renderCheckReceipt();
+    if (typeof window.print !== 'function'){ toast(T('toastPrintUnsupported')); return; }
+    try { window.print(); } catch (e) { toast(T('toastPrintFail')); }
+  }
+
+  $('#homeGrid').addEventListener('click', function (e){
+    var card = e.target.closest('.launcher-card');
+    if (!card) return;
+    startMode(card.dataset.mode);
+  });
+  $('#homeBack').addEventListener('click', goHome);
+
+  if (checkInner){
+    checkInner.addEventListener('click', function (e){
+      var opt = e.target.closest('.qopt');
+      if (opt){ toggleCheckOpt(opt.dataset.opt); return; }
+      if (e.target.closest('#checkPrev')){ checkStepBy(-1); return; }
+      if (e.target.closest('#checkNext')){ checkNext(); return; }
+      if (e.target.closest('#checkPrint')){ printCheckReceipt(); return; }
+      if (e.target.closest('#checkCopy')){ openCheckSummary(); return; }
+      if (e.target.closest('#checkHome')){ goHome(); return; }
+      if (e.target.closest('#checkNextPatient')){ nextPatient(); return; }
+    });
+    checkInner.addEventListener('input', function (e){
+      if (!check || !e.target || e.target.id !== 'checkFree') return;
+      var q = CHECK_DEFS[check.mode].questions[check.step];
+      if (q && q.freeKey){
+        check.ans[q.freeKey] = e.target.value;
+        updateCheckNext();
+      }
+    });
+  }
 
   /* ---------------- reset / boot ---------------- */
   function resetState(){
@@ -2783,19 +3367,16 @@
     st.gemini = null;
     st.statLogged = false;
     pkgSel = null;
+    check = null;
     resetConsentForm();   /* 현재 입력 폼·서명만 초기화 — 보관함에 저장한 동의서는 그대로 남는다 */
     thread.innerHTML = '';
     $('#resultInner').innerHTML = '';
-    resultView.hidden = true;
-    chatEl.hidden = false;
-    composer.hidden = false;
-    backBar.hidden = true;
+    if (checkInner) checkInner.innerHTML = '';
     setChips(null, false);
     setRail(0);
   }
 
   async function boot(){
-    resetState();
     st.busy = true;
     inp.disabled = true;
     sendBtn.disabled = true;
@@ -2810,7 +3391,7 @@
 
   function nextPatient(){
     resetState();
-    boot();
+    showLauncher();
   }
 
   $('#resetTop').addEventListener('click', nextPatient);
@@ -2849,6 +3430,7 @@
     if (!st.plan) return;
     var el = $('#sumText');
     el.value = plainSummary(st.plan);
+    $('#sumTitle').textContent = T('sumTitle');
     sumModal.hidden = false;
     try { el.focus(); el.select(); } catch (e) {}
   }
@@ -2908,6 +3490,7 @@
   function refreshAfterDataChange(){
     var el = $('#clinicLabel');
     if (el) el.textContent = cfg.clinic;
+    if (view === 'launcher') renderLauncher();
     if (pkgModal && !pkgModal.hidden) renderPackages();
     if (st.plan && !resultView.hidden){
       st.plan = CORE.buildPlan({
@@ -3035,10 +3618,10 @@
     if(left<=0){
       warning.hidden=true;
       var ads=Array.isArray(display22.slides)&&display22.slides.some(validPhoto);
-      if(ads||st.stage!==1||inp.value||st.selConds.length||pkgSel||!pkgModal.hidden||!consentModal.hidden||!sumModal.hidden)resetPrivate();
+      if(ads||view!=='launcher'||st.stage!==1||inp.value||st.selConds.length||pkgSel||!pkgModal.hidden||!consentModal.hidden||!sumModal.hidden)resetPrivate();
       lastUse=Date.now();
       if(ads){resting=true;slideNo=0;showSlide();}
-    } else if(left<=10 && (st.plan||st.stage>1||inp.value||st.selConds.length||pkgSel||!pkgModal.hidden)){
+    } else if(left<=10 && (st.plan||st.stage>1||view==='check'||view==='checkResult'||inp.value||st.selConds.length||pkgSel||!pkgModal.hidden)){
       warning.textContent=String(left)+idleText()[1];warning.hidden=false;
     }
   }
@@ -3066,12 +3649,13 @@
   /* ---------------- init ---------------- */
   $('#clinicLabel').textContent = cfg.clinic;
   applyLang();
-  setRail(0);
+  showLauncher();
   if(CLINIC!=='default' && !LS.get(lsKey('ivc.data'))){
     $('#loadingClinic').hidden=false;$('.shell').hidden=true;
     setTimeout(clinicError24,15000);
   }else clinicReady24();
-  boot();
+  var startModeParam = normMode(QS.get('mode'));
+  if (startModeParam && homeModes[startModeParam]) startMode(startModeParam);
   pullRemoteConfig();
 })();
 </script>

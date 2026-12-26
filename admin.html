@@ -124,6 +124,9 @@
   .switch input:checked + .switch__ui::after{transform:translateX(18px)}
   .switch__t{font-size:13.6px;font-weight:700;color:var(--ink)}
   .switch__d{display:block;font-size:11.4px;font-weight:500;color:var(--ink-3);margin-top:2px;line-height:1.45}
+  .homemodes{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+  .homemodes label{display:inline-flex;align-items:center;gap:7px;font-size:13.2px;font-weight:700;border:1.5px solid var(--line);border-radius:99px;padding:8px 13px;background:#fff;cursor:pointer}
+  .homemodes input{width:17px;height:17px;margin:0;accent-color:var(--coral)}
   .cfg-sep{margin:16px 0 12px;border:0;border-top:1px dashed var(--line)}
   .cfg-h{margin:20px 0 8px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:7px}
   .cfg-h small{font-size:11.5px;font-weight:600;color:var(--ink-3)}
@@ -417,6 +420,16 @@
         </span>
       </label>
 
+      <div class="field" id="homeModesField">
+        <span class="field__k">첫 화면 선택지 (최소 1개는 켜져 있어야 해요)</span>
+        <span class="field__d">환자 화면 첫 화면에 보여 줄 상담 선택지예요. 끄면 나머지 카드만 가운데로 정렬돼요.</span>
+        <div class="homemodes">
+          <label><input type="checkbox" id="cfgHomePreexam"> <span>🩺 사전문진</span></label>
+          <label><input type="checkbox" id="cfgHomeIv"> <span>💧 수액상담</span></label>
+          <label><input type="checkbox" id="cfgHomeObesity"> <span>⚖️ 비만·체중 문의</span></label>
+        </div>
+      </div>
+
       <hr class="cfg-sep">
 
       <label class="field" style="margin-bottom:4px">
@@ -649,7 +662,16 @@
 
   /* ---------------- data ---------------- */
   function defaultConfig(){
-    return clone({ clinic: DEFAULT_CLINIC, showPrice: false, products: CORE.PRODUCTS, courses: CORE.COURSES, menus:[{id:"main",name:"맞춤 수액 프로그램"}], packages: CORE.PACKAGES });
+    return clone({ clinic: DEFAULT_CLINIC, showPrice: false, homeModes:{ preexam:true, iv:true, obesity:true }, products: CORE.PRODUCTS, courses: CORE.COURSES, menus:[{id:"main",name:"맞춤 수액 프로그램"}], packages: CORE.PACKAGES });
+  }
+
+  function normalizeHomeModes(v){
+    var base = { preexam:true, iv:true, obesity:true };
+    if (v && typeof v === 'object'){
+      ['preexam','iv','obesity'].forEach(function (k){ if (v[k] !== undefined) base[k] = !!v[k]; });
+    }
+    if (!base.preexam && !base.iv && !base.obesity) base.iv = true;
+    return base;
   }
 
   function validData(d){
@@ -672,6 +694,7 @@
     });
     out.clinic = (out.clinic && String(out.clinic).trim()) ? String(out.clinic) : fallback.clinic;
     out.showPrice = !!out.showPrice;
+    out.homeModes = normalizeHomeModes(out.homeModes);
     return out;
   }
 
@@ -698,6 +721,7 @@
     return clone({
       clinic: String(draft.clinic || '').trim() || DEFAULT_CLINIC,
       showPrice: !!draft.showPrice,
+      homeModes: normalizeHomeModes(draft.homeModes),
       themeColor: draft.themeColor || '',
       logo: draft.logo || '',
       mainBackground: draft.mainBackground || '',
@@ -971,6 +995,10 @@
     syncSaveRemoteLabel();
     $('#cfgClinic').value = draft.clinic || '';
     $('#cfgShowPrice').checked = !!draft.showPrice;
+    var hm = normalizeHomeModes(draft.homeModes);
+    $('#cfgHomePreexam').checked = hm.preexam;
+    $('#cfgHomeIv').checked = hm.iv;
+    $('#cfgHomeObesity').checked = hm.obesity;
     $('#cfgColor').value = draft.themeColor || '#e8766a';
     $('#cfgLogo').value = '';
     renderBackground();
@@ -1321,6 +1349,21 @@
   });
   $('#cfgShowPrice').addEventListener('change', function (){
     draft.showPrice = this.checked;
+  });
+  var HOME_TOGGLE_IDS = { cfgHomePreexam:'preexam', cfgHomeIv:'iv', cfgHomeObesity:'obesity' };
+  Object.keys(HOME_TOGGLE_IDS).forEach(function (id){
+    $('#' + id).addEventListener('change', function (){
+      var key = HOME_TOGGLE_IDS[id];
+      draft.homeModes = normalizeHomeModes(draft.homeModes);
+      draft.homeModes[key] = this.checked;
+      var hm = draft.homeModes;
+      if (!hm.preexam && !hm.iv && !hm.obesity){
+        this.checked = true;
+        hm[key] = true;
+        toast('첫 화면 선택지는 최소 1개는 켜져 있어야 해요');
+      }
+      updateCapacity();
+    });
   });
 
   $('#courseFields').addEventListener('input', function (e){

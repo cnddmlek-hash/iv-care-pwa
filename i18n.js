@@ -107,7 +107,36 @@
       csSaved: '태블릿 보관함에 저장했어요 (관리자 페이지 → 📋 동의서 보관함)',
       csSaveFail: '보관함에 저장하지 못했어요', csPngSaved: '보관용 동의서 이미지를 저장했어요', csPngFail: '이미지를 만들지 못했어요',
       csPrintUnsupported: '이 화면에서는 인쇄 창을 열 수 없어요 · 크롬에서 열어 주세요',
-      sumUnused: ''
+      sumUnused: '',
+      /* v27 첫 화면 런처 · 사전문진 · 비만·체중 문의 */
+      homeHi: '어떤 상담이 필요하신가요?', homeSub: '원하시는 항목을 선택해 주세요.',
+      homeFine: '진단이 아닌 진료 전 사전 정리예요 · 입력한 내용은 태블릿에 저장되지 않아요',
+      homeBack: '처음', homeBackAria: '처음 화면으로 돌아가기', homeGo: '시작하기',
+      ckStep: '{n} / {total}', ckPrev: '이전', ckNext: '다음', ckSee: '결과 보기',
+      ckFreeSym: '기타 증상 직접 입력 (선택)', ckFreeSymPh: '예: 오른쪽 귀가 먹먹해요',
+      ckMemo: '간단 메모 (선택)', ckMemoPh: '예: 혈압약 아침에 복용 중',
+      ckFreeTag: '직접 입력', ckNoPick: '선택 없음',
+      ckHome: '처음으로', ckNextPatient: '다음 환자', ckPrint: '80mm 접수표 인쇄', ckCopy: '요약 복사',
+      prexTitle: '사전문진 접수 요약',
+      prexQ1: '오늘 어디가 가장 불편하신가요?', prexQ1h: '해당하는 곳을 모두 골라 주세요. 직접 입력도 할 수 있어요.',
+      prexQ2: '언제부터 불편하셨나요?', prexQ2h: '하나만 선택해 주세요.',
+      prexQ3: '발열·심한 통증·다침 같은 증상이 있으신가요?', prexQ3h: '있는 항목을 모두 골라 주세요. 없으면 ‘없음’을 선택해 주세요.',
+      prexQ4: '복용약·알레르기·특이사항이 있으신가요?', prexQ4h: '있는 항목을 모두 골라 주세요. 없으면 ‘특이사항 없음’을 선택해 주세요.',
+      prexWarnK: '진찰 시 꼭 알려 주세요', prexWarnT: '주의 표시가 있는 항목이 있어요',
+      prexWarnD: '접수할 때 원장님께 먼저 알려 주세요. 진찰 때 상태를 함께 확인합니다.',
+      prexRowSym: '불편한 부위·증상', prexRowOnset: '시작 시점', prexRowWarn: '주의 표시', prexRowMed: '복용약·알레르기·특이사항',
+      prexSummaryHead: '[사전문진 접수 요약]',
+      prexNote: '※ 진단이 아닌 진료 전 사전 정리예요. 원장님 진찰 후 확인됩니다.',
+      obesTitle: '비만·체중 문의 요약',
+      obesQ1: '어떤 부분이 가장 궁금하신가요?', obesQ1h: '해당하는 항목을 모두 골라 주세요.',
+      obesQ2: '이전에 체중 관리를 해 보신 경험이 있으신가요?', obesQ2h: '하나만 선택해 주세요.',
+      obesQ3: '건강 상태나 복용 중인 약이 있으신가요?', obesQ3h: '해당하는 항목을 모두 골라 주세요. 없으면 ‘특이사항 없음’을 선택해 주세요.',
+      obesQ4: '원하시는 상담 방식은 무엇인가요?', obesQ4h: '하나만 선택해 주세요.',
+      obesWarnK: '원장님 확인이 필요한 항목', obesWarnT: '건강 상태·복용약 등 확인이 필요한 항목이 있어요',
+      obesWarnD: '접수할 때 원장님께 먼저 알려 주세요. 원장님 상담 때 함께 확인합니다.',
+      obesRowGoal: '관심 목표', obesRowExp: '이전 관리 경험', obesRowHealth: '건강 상태·복용약', obesRowWay: '원하는 상담 방식',
+      obesSummaryHead: '[비만·체중 문의 요약]',
+      obesNote: '※ 진단이 아닌 사전 정리예요. 구체적인 방법과 비용은 원장님 상담 후 안내받아요.'
     },
     ja: {
       brandTitle: '輸液 AI 事前カウンセリング',
@@ -207,7 +236,35 @@
       csNeedAgree: '必須の同意項目にチェックしてください', csNeedName: '患者氏名を入力してください', csNeedSign: '署名欄にご署名ください',
       csSaved: 'タブレット保管庫に保存しました（管理ページ → 📋 同意書保管庫）',
       csSaveFail: '保管庫に保存できませんでした', csPngSaved: '保管用の同意書画像を保存しました', csPngFail: '画像を作成できませんでした',
-      csPrintUnsupported: 'この画面では印刷を開けません · Chromeで開いてください'
+      csPrintUnsupported: 'この画面では印刷を開けません · Chromeで開いてください',
+      homeHi: 'どのようなご相談をご希望ですか？', homeSub: 'ご希望の項目をお選びください。',
+      homeFine: '診断ではなく診察前の事前整理です · 入力内容はタブレットに保存されません',
+      homeBack: '最初', homeBackAria: '最初の画面に戻る', homeGo: 'はじめる',
+      ckStep: '{n} / {total}', ckPrev: '前へ', ckNext: '次へ', ckSee: '結果を見る',
+      ckFreeSym: 'その他の症状を記入（任意）', ckFreeSymPh: '例：右耳が詰まった感じがする',
+      ckMemo: '簡単なメモ（任意）', ckMemoPh: '例：血圧の薬を朝服用中',
+      ckFreeTag: '記入', ckNoPick: '選択なし',
+      ckHome: '最初へ', ckNextPatient: '次の患者', ckPrint: '80mm受付票を印刷', ckCopy: 'サマリーをコピー',
+      prexTitle: '事前問診 受付サマリー',
+      prexQ1: '今日はどこが一番つらいですか？', prexQ1h: '当てはまるものをすべてお選びください。直接の記入もできます。',
+      prexQ2: 'いつからつらいですか？', prexQ2h: '1つだけお選びください。',
+      prexQ3: '発熱・強い痛み・けがなどはありますか？', prexQ3h: '当てはまるものをすべてお選びください。なければ「なし」を選んでください。',
+      prexQ4: '服用中の薬・アレルギー・特記事項はありますか？', prexQ4h: '当てはまるものをすべてお選びください。なければ「特になし」を選んでください。',
+      prexWarnK: '診察の際にお伝えください', prexWarnT: '注意が必要な項目が選ばれています',
+      prexWarnD: '受付で院長に先にお伝えください。診察時に状態を確認します。',
+      prexRowSym: 'つらい部位・症状', prexRowOnset: 'いつから', prexRowWarn: '注意サイン', prexRowMed: '服用薬・アレルギー・特記事項',
+      prexSummaryHead: '［事前問診 受付サマリー］',
+      prexNote: '※ 診断ではなく診察前の事前整理です。院長の診察後に確認されます。',
+      obesTitle: '体重・ボディ ご相談サマリー',
+      obesQ1: 'どのようなことが一番気になりますか？', obesQ1h: '当てはまるものをすべてお選びください。',
+      obesQ2: 'これまで体重管理をされた経験はありますか？', obesQ2h: '1つだけお選びください。',
+      obesQ3: '持病や服用中の薬はありますか？', obesQ3h: '当てはまるものをすべてお選びください。なければ「特になし」を選んでください。',
+      obesQ4: 'ご希望の相談方法はどれですか？', obesQ4h: '1つだけお選びください。',
+      obesWarnK: '院長の確認が必要な項目', obesWarnT: '健康状態・服用薬など確認が必要な項目があります',
+      obesWarnD: '受付で院長に先にお伝えください。診察の際に確認します。',
+      obesRowGoal: '関心のある目標', obesRowExp: 'これまでの管理経験', obesRowHealth: '健康状態・服用薬', obesRowWay: '希望の相談方法',
+      obesSummaryHead: '［体重・ボディ ご相談サマリー］',
+      obesNote: '※ 診断ではなく事前整理です。具体的な方法や費用は院長の診察後にご案内します。'
     },
     zh: {
       brandTitle: '输液 AI 预诊咨询',
@@ -307,7 +364,35 @@
       csNeedAgree: '请勾选必填同意项', csNeedName: '请输入患者姓名', csNeedSign: '请在签名栏签名',
       csSaved: '已保存到平板保管箱（管理页面 → 📋 同意书保管箱）',
       csSaveFail: '保存到保管箱失败', csPngSaved: '已保存同意书图片', csPngFail: '无法生成图片',
-      csPrintUnsupported: '此页面无法打开打印窗口 · 请用 Chrome 打开'
+      csPrintUnsupported: '此页面无法打开打印窗口 · 请用 Chrome 打开',
+      homeHi: '您今天想咨询哪一项？', homeSub: '请选择您需要的项目。',
+      homeFine: '这不是诊断，而是就诊前的预先整理 · 输入内容不会保存在平板上',
+      homeBack: '开始', homeBackAria: '返回开始画面', homeGo: '开始',
+      ckStep: '{n} / {total}', ckPrev: '上一步', ckNext: '下一步', ckSee: '查看结果',
+      ckFreeSym: '其他症状请直接填写（可选）', ckFreeSymPh: '例：右耳有闷堵感',
+      ckMemo: '简单备注（可选）', ckMemoPh: '例：每天早上服用降压药',
+      ckFreeTag: '直接填写', ckNoPick: '未选择',
+      ckHome: '返回开始', ckNextPatient: '下一位患者', ckPrint: '打印80mm接诊单', ckCopy: '复制摘要',
+      prexTitle: '预诊登记摘要',
+      prexQ1: '今天哪里最不舒服？', prexQ1h: '可多选，也可以直接填写。',
+      prexQ2: '什么时候开始不舒服的？', prexQ2h: '请选择一项。',
+      prexQ3: '有发热、剧烈疼痛或受伤吗？', prexQ3h: '可多选；没有请选择“无”。',
+      prexQ4: '有正在服用的药、过敏或特殊情况吗？', prexQ4h: '可多选；没有请选择“无特殊情况”。',
+      prexWarnK: '就诊时请务必告知', prexWarnT: '您选择了需要留意的项目',
+      prexWarnD: '请先告知前台医生，就诊时一并确认。',
+      prexRowSym: '不适部位·症状', prexRowOnset: '开始时间', prexRowWarn: '注意提示', prexRowMed: '服药·过敏·特殊情况',
+      prexSummaryHead: '［预诊登记摘要］',
+      prexNote: '※ 这不是诊断，而是就诊前的预先整理。经医生诊查后确认。',
+      obesTitle: '体重·体形咨询摘要',
+      obesQ1: '您最关心哪方面？', obesQ1h: '可多选。',
+      obesQ2: '之前有过体重管理经历吗？', obesQ2h: '请选择一项。',
+      obesQ3: '有基础疾病或正在服用的药吗？', obesQ3h: '可多选；没有请选择“无特殊情况”。',
+      obesQ4: '您希望以哪种方式咨询？', obesQ4h: '请选择一项。',
+      obesWarnK: '需要医生确认的项目', obesWarnT: '您选择了需要确认的健康状况或用药项目',
+      obesWarnD: '请先告知前台医生，就诊时一并确认。',
+      obesRowGoal: '关注目标', obesRowExp: '以往管理经验', obesRowHealth: '健康状况·服药', obesRowWay: '希望的咨询方式',
+      obesSummaryHead: '［体重·体形咨询摘要］',
+      obesNote: '※ 这不是诊断，而是就诊前的预先整理。具体方法与费用将在医生诊查后说明。'
     },
     en: {
       brandTitle: 'IV Therapy AI Pre-Consult',
@@ -408,7 +493,35 @@
       csSaved: 'Saved to the tablet archive (Admin page → 📋 Consent archive)',
       csSaveFail: 'Couldn’t save to the archive', csPngSaved: 'Consent image saved for records', csPngFail: 'Couldn’t create the image',
       csPrintUnsupported: 'The print window can’t open on this screen · Please open in Chrome',
-      sumUnused: ''
+      sumUnused: '',
+      homeHi: 'What can we help you with today?', homeSub: 'Please choose what you’d like to do.',
+      homeFine: 'This is a pre-visit summary, not a diagnosis · What you enter is not stored on this tablet',
+      homeBack: 'Home', homeBackAria: 'Back to the start screen', homeGo: 'Start',
+      ckStep: '{n} / {total}', ckPrev: 'Back', ckNext: 'Next', ckSee: 'See summary',
+      ckFreeSym: 'Describe another symptom (optional)', ckFreeSymPh: 'e.g. My right ear feels muffled',
+      ckMemo: 'Short note (optional)', ckMemoPh: 'e.g. Taking blood pressure medicine each morning',
+      ckFreeTag: 'Entered', ckNoPick: 'No selection',
+      ckHome: 'Start over', ckNextPatient: 'Next patient', ckPrint: 'Print 80mm slip', ckCopy: 'Copy summary',
+      prexTitle: 'Pre-Exam Intake Summary',
+      prexQ1: 'Where do you feel most uncomfortable today?', prexQ1h: 'Choose all that apply. You can also type it in.',
+      prexQ2: 'How long have you felt this way?', prexQ2h: 'Please choose one.',
+      prexQ3: 'Do you have fever, severe pain, or an injury?', prexQ3h: 'Choose all that apply. If none, choose “None”.',
+      prexQ4: 'Any medications, allergies, or other notes?', prexQ4h: 'Choose all that apply. If none, choose “No special notes”.',
+      prexWarnK: 'Please tell the doctor first', prexWarnT: 'You selected items that need attention',
+      prexWarnD: 'Let the reception know so the doctor checks them first during the exam.',
+      prexRowSym: 'Area · symptom', prexRowOnset: 'When it started', prexRowWarn: 'Attention signs', prexRowMed: 'Medications · allergies · notes',
+      prexSummaryHead: '[Pre-Exam Intake Summary]',
+      prexNote: '※ This is a pre-visit summary, not a diagnosis. The doctor confirms after the exam.',
+      obesTitle: 'Weight & Body Inquiry Summary',
+      obesQ1: 'What would you like help with?', obesQ1h: 'Choose all that apply.',
+      obesQ2: 'Have you tried weight management before?', obesQ2h: 'Please choose one.',
+      obesQ3: 'Do you have any health conditions or take medication?', obesQ3h: 'Choose all that apply. If none, choose “No special notes”.',
+      obesQ4: 'How would you like to be consulted?', obesQ4h: 'Please choose one.',
+      obesWarnK: 'Items for the doctor to check', obesWarnT: 'You selected health or medication items the doctor should check',
+      obesWarnD: 'Let the reception know so the doctor checks them first during the consultation.',
+      obesRowGoal: 'Goals', obesRowExp: 'Previous experience', obesRowHealth: 'Health · medication', obesRowWay: 'Preferred consultation',
+      obesSummaryHead: '[Weight & Body Inquiry Summary]',
+      obesNote: '※ This is a pre-visit summary, not a diagnosis. Options and costs are explained after the doctor’s consultation.'
     }
   };
 
@@ -496,7 +609,23 @@
         '내맘대로 10': { name: '내맘대로 10', desc: '10회 중 원하는 수액을 골라 받아요' },
         '프리미엄 내맘대로': { name: '프리미엄 내맘대로', desc: '프리미엄 성분으로 골라 받아요' },
         '안 아파요 10': { name: '안 아파요 10', desc: '수액 없이 빠른 IM·SC 주사로 가볍게', legend: 'IM 근육주사 · SC 피하주사' }
-      }
+      },
+      home: {
+        preexam: { name: '사전문진', desc: '진료 전 불편한 부위·기간·복용약을 간단히 정리해요' },
+        iv: { name: '수액상담', desc: '컨디션에 맞는 맞춤 수액 프로그램을 대화로 찾아요' },
+        obesity: { name: '비만·체중 문의', desc: '목표·경험·관심 사항을 체크해 원장님 상담 전 정리해요' }
+      },
+      preexamQ1: {
+        ear: { label: '귀·청력' }, nose: { label: '코·비염' }, throat: { label: '목·인후' }, cough: { label: '기침·감기' },
+        dizzy: { label: '어지럼·두통' }, feverish: { label: '발열·몸살' }, fatigue: { label: '피로·컨디션' }, other: { label: '기타' }
+      },
+      preexamQ2: { today: { label: '오늘' }, d23: { label: '2~3일' }, d47: { label: '4~7일' }, week: { label: '1주일 이상' } },
+      preexamQ3: { fever: { label: '발열' }, pain: { label: '심한 통증' }, injury: { label: '다침·출혈' }, dizzy: { label: '어지러움' }, none: { label: '없음' } },
+      preexamQ4: { meds: { label: '복용 중인 약 있음' }, allergy: { label: '약 알레르기 있음' }, pregnant: { label: '임신·수유 가능성' }, none: { label: '특이사항 없음' } },
+      obesityQ1: { loss: { label: '체중 감량' }, appetite: { label: '식욕·식습관 관리' }, shape: { label: '체형·라인 관리' }, numbers: { label: '건강검진 수치 개선' }, maintain: { label: '유지·요요 관리' } },
+      obesityQ2: { first: { label: '처음 문의해요' }, diet: { label: '식이·운동만 해봤어요' }, clinic: { label: '병원 상담·진료 경험 있어요' }, ongoing: { label: '다른 관리 중이에요' } },
+      obesityQ3: { chronic: { label: '고혈압·당뇨 등 기저질환' }, thyroid: { label: '갑상선·심혈관 질환' }, meds: { label: '복용 중인 약 있음' }, pregnant: { label: '임신·수유 가능성' }, none: { label: '특이사항 없음' } },
+      obesityQ4: { doctor: { label: '원장님 진료 시 함께 상담' }, lifestyle: { label: '식습관·생활 위주 안내' }, program: { label: '관리 프로그램·비용 안내 희망' } }
     },
     ja: {
       cond: {
@@ -588,7 +717,23 @@
         '내맘대로 10': { name: 'お好み 10', desc: '10回の中で好きな輸液を選んで受けられます' },
         '프리미엄 내맘대로': { name: 'プレミアムお好み', desc: 'プレミアム成分から選んで受けられます' },
         '안 아파요 10': { name: '痛くない 10', desc: '輸液なしで素早いIM・SC注射で気軽に', legend: 'IM 筋肉注射 · SC 皮下注射' }
-      }
+      },
+      home: {
+        preexam: { name: '事前問診', desc: '診察前に気になる部位・期間・服用薬を簡単に整理します' },
+        iv: { name: '点滴相談', desc: '体調に合わせたカスタム点滴プログラムを会話で見つけます' },
+        obesity: { name: '体重・ボディ相談', desc: '目標・経験・気になることをチェックして院長の診察前に整理します' }
+      },
+      preexamQ1: {
+        ear: { label: '耳・聴力' }, nose: { label: '鼻・鼻炎' }, throat: { label: '喉・咽頭' }, cough: { label: '咳・風邪' },
+        dizzy: { label: 'めまい・頭痛' }, feverish: { label: '発熱・だるさ' }, fatigue: { label: '疲労・体調' }, other: { label: 'その他' }
+      },
+      preexamQ2: { today: { label: '今日' }, d23: { label: '2〜3日' }, d47: { label: '4〜7日' }, week: { label: '1週間以上' } },
+      preexamQ3: { fever: { label: '発熱' }, pain: { label: '強い痛み' }, injury: { label: 'けが・出血' }, dizzy: { label: 'めまい' }, none: { label: 'なし' } },
+      preexamQ4: { meds: { label: '服用中の薬あり' }, allergy: { label: '薬のアレルギーあり' }, pregnant: { label: '妊娠・授乳の可能性' }, none: { label: '特になし' } },
+      obesityQ1: { loss: { label: '体重減少' }, appetite: { label: '食欲・食習慣の管理' }, shape: { label: '体型・ライン管理' }, numbers: { label: '健康診断の数値改善' }, maintain: { label: '維持・リバウンド対策' } },
+      obesityQ2: { first: { label: '初めての相談' }, diet: { label: '食事・運動だけ経験' }, clinic: { label: '病院での相談・診療経験あり' }, ongoing: { label: '他の管理を継続中' } },
+      obesityQ3: { chronic: { label: '高血圧・糖尿病などの持病' }, thyroid: { label: '甲状腺・心血管の病気' }, meds: { label: '服用中の薬あり' }, pregnant: { label: '妊娠・授乳の可能性' }, none: { label: '特になし' } },
+      obesityQ4: { doctor: { label: '院長の診察と一緒に相談' }, lifestyle: { label: '食習慣・生活中心の案内' }, program: { label: '管理プログラム・費用の案内希望' } }
     },
     zh: {
       cond: {
@@ -680,7 +825,23 @@
         '내맘대로 10': { name: '自选 10', desc: '10次内可任选想要的输液' },
         '프리미엄 내맘대로': { name: '高级自选', desc: '从高级成分中任选' },
         '안 아파요 10': { name: '无痛 10', desc: '无需输液，快速 IM·SC 注射轻松完成', legend: 'IM 肌肉注射 · SC 皮下注射' }
-      }
+      },
+      home: {
+        preexam: { name: '预诊登记', desc: '就诊前简单整理不适部位、时间与服药情况' },
+        iv: { name: '输液咨询', desc: '通过对话寻找适合您状态的定制输液方案' },
+        obesity: { name: '体重·体形咨询', desc: '勾选目标、经历与关注事项，在见医生前整理好' }
+      },
+      preexamQ1: {
+        ear: { label: '耳·听力' }, nose: { label: '鼻·鼻炎' }, throat: { label: '咽喉' }, cough: { label: '咳嗽·感冒' },
+        dizzy: { label: '头晕·头痛' }, feverish: { label: '发热·酸痛' }, fatigue: { label: '疲劳·状态' }, other: { label: '其他' }
+      },
+      preexamQ2: { today: { label: '今天' }, d23: { label: '2~3天' }, d47: { label: '4~7天' }, week: { label: '一周以上' } },
+      preexamQ3: { fever: { label: '发热' }, pain: { label: '剧烈疼痛' }, injury: { label: '受伤·出血' }, dizzy: { label: '头晕' }, none: { label: '无' } },
+      preexamQ4: { meds: { label: '正在服药' }, allergy: { label: '药物过敏' }, pregnant: { label: '可能怀孕或哺乳' }, none: { label: '无特殊情况' } },
+      obesityQ1: { loss: { label: '减轻体重' }, appetite: { label: '食欲·饮食习惯管理' }, shape: { label: '体形·线条管理' }, numbers: { label: '改善体检指标' }, maintain: { label: '维持·防反弹管理' } },
+      obesityQ2: { first: { label: '第一次咨询' }, diet: { label: '只做过饮食·运动' }, clinic: { label: '有医院咨询·诊疗经历' }, ongoing: { label: '正在做其他管理' } },
+      obesityQ3: { chronic: { label: '高血压·糖尿病等基础病' }, thyroid: { label: '甲状腺·心血管疾病' }, meds: { label: '正在服药' }, pregnant: { label: '可能怀孕或哺乳' }, none: { label: '无特殊情况' } },
+      obesityQ4: { doctor: { label: '希望就诊时与医生一起咨询' }, lifestyle: { label: '以饮食·生活方式为主指导' }, program: { label: '希望介绍管理方案·费用' } }
     },
     en: {
       cond: {
@@ -772,7 +933,23 @@
         '내맘대로 10': { name: 'Choose Your Own 10', desc: 'Pick the IV you want across 10 sessions' },
         '프리미엄 내맘대로': { name: 'Premium Choose Your Own', desc: 'Choose from premium ingredients' },
         '안 아파요 10': { name: 'No-Pain 10', desc: 'No IV — quick IM·SC injections, light and easy', legend: 'IM intramuscular · SC subcutaneous' }
-      }
+      },
+      home: {
+        preexam: { name: 'Pre-Exam Intake', desc: 'Organize your symptoms, timing and medications before the exam' },
+        iv: { name: 'IV Consultation', desc: 'Find a tailored IV program for your condition through a chat' },
+        obesity: { name: 'Weight & Body Inquiry', desc: 'Check your goals, history and interests before seeing the doctor' }
+      },
+      preexamQ1: {
+        ear: { label: 'Ear · hearing' }, nose: { label: 'Nose · rhinitis' }, throat: { label: 'Throat' }, cough: { label: 'Cough · cold' },
+        dizzy: { label: 'Dizziness · headache' }, feverish: { label: 'Fever · aches' }, fatigue: { label: 'Fatigue · condition' }, other: { label: 'Other' }
+      },
+      preexamQ2: { today: { label: 'Today' }, d23: { label: '2–3 days' }, d47: { label: '4–7 days' }, week: { label: 'A week or more' } },
+      preexamQ3: { fever: { label: 'Fever' }, pain: { label: 'Severe pain' }, injury: { label: 'Injury · bleeding' }, dizzy: { label: 'Dizziness' }, none: { label: 'None' } },
+      preexamQ4: { meds: { label: 'Taking medication' }, allergy: { label: 'Drug allergy' }, pregnant: { label: 'Pregnant or breastfeeding' }, none: { label: 'No special notes' } },
+      obesityQ1: { loss: { label: 'Weight loss' }, appetite: { label: 'Appetite · eating habits' }, shape: { label: 'Body shape · line' }, numbers: { label: 'Health check numbers' }, maintain: { label: 'Maintenance · yo-yo care' } },
+      obesityQ2: { first: { label: 'First time asking' }, diet: { label: 'Only tried diet or exercise' }, clinic: { label: 'Had clinic consultation or care' }, ongoing: { label: 'Under other management now' } },
+      obesityQ3: { chronic: { label: 'Hypertension · diabetes etc.' }, thyroid: { label: 'Thyroid · cardiovascular disease' }, meds: { label: 'Taking medication' }, pregnant: { label: 'Pregnant or breastfeeding' }, none: { label: 'No special notes' } },
+      obesityQ4: { doctor: { label: 'Consult with the doctor during the exam' }, lifestyle: { label: 'Guidance on diet and lifestyle' }, program: { label: 'Program and cost information' } }
     }
   };
 
