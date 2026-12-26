@@ -1,4 +1,4 @@
-> **V24 설치는 V24_START_KR.md를 먼저 확인하세요.** 아래 공용 비밀번호와 서버 설치 설명은 이전 버전 기록입니다. V24 시트 서버는 server-v24/ClinicServerV24.gs입니다.
+> **V25 설치는 V25_START_KR.md를 먼저 확인하세요.** 아래 공용 비밀번호와 서버 설치 설명은 이전 버전 기록입니다. V25 시트 서버는 `server-v25/ClinicServerV25.gs` 입니다. (V24 서버는 V24 배포 ZIP의 `server-v24/ClinicServerV24.gs`.)
 
 # 수액 AI 사전 상담 (PWA)
 

@@ -96,5 +96,24 @@
     remember(url,src);
     return url;
   }
-  window.Photos={bind,images,logo,remote,inline,send,read,valid:s=>inline(s)||remote(s)};
+  /* 서버(메인 Apps Script)가 사진 업로드 키를 보관하는 프록시 모드 — 브라우저에는 키가 없다. */
+  async function sendProxy(upload,src){
+    if(typeof upload!=='function'||!src)throw Error('AUTH');
+    if(src instanceof File){
+      if(src.size>8388608)throw Error('SIZE');
+      src=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(src);
+      });
+    }
+    if(!inline(src))throw Error('TYPE');
+    const img=new Image();img.src=src;await img.decode();
+    const data=await upload({mime:src.slice(5,src.indexOf(';')),bytes:src.split(',')[1]});
+    if(!data||!data.ok)throw Error((data&&data.error)||'NETWORK');
+    const url=data.url;
+    if(!remote(url))throw Error('URL');
+    remember(url,src);
+    return url;
+  }
+  window.Photos={bind,images,logo,remote,inline,send,sendProxy,read,valid:s=>inline(s)||remote(s)};
 })();
