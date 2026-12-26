@@ -1,5 +1,5 @@
-/* 수액 AI 사전 상담 — Service Worker (offline-first app shell, v25) */
-var CACHE = 'iv-care-v25';
+/* 수액 AI 사전 상담 — Service Worker (offline-first app shell, v26) */
+var CACHE = 'iv-care-v26';
 var ASSETS = [
   './',
   './index.html',

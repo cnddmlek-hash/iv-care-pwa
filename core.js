@@ -63,6 +63,116 @@
       kw:[['모르',2],['글쎄',2],['기억',1],['얼마나',1]] }
   ];
 
+  /* ---------------- v26: 진찰 우선 분류 (외상·응급 / 이비인후 국소 / 감정·무관) ----------------
+   * 규칙 기반(무API) — 환자 입력은 이 기기 밖으로 나가지 않는다.
+   * 우선순위: 외상·응급(urgent) > 이비인후 국소(ent) > 감정·무관(mind) > 매칭 없음(fallback) */
+  var TRIAGE = {
+    urgent: { id:'urgent', level:'strong', tag:'진찰 우선 · 외상·응급', short:'진찰 우선',
+      title:'진찰 우선 — 외상·응급 증상',
+      text:'다침·충격·출혈·갑작스러운 심한 증상은 수액보다 먼저 원장님 진찰(또는 응급·외상 진료)이 필요해요.' },
+    ent: { id:'ent', level:'strong', tag:'진찰 우선 · 이비인후 증상', short:'진찰 우선',
+      title:'진찰 우선 — 이비인후 국소 증상',
+      text:'귀·코·목의 국소 증상은 수액만으로 다룰 수 없어요. 먼저 원장님 진찰로 원인을 확인해요.' }
+  };
+  var TRIAGE_AREAS = {
+    trauma:{ tag:'외상·충격' }, bleeding:{ tag:'출혈' }, emergency:{ tag:'갑작스러운 심한 증상' },
+    ear:{ tag:'귀 증상' }, nose:{ tag:'코 증상' }, throat:{ tag:'목 증상' }, dizzy:{ tag:'어지럼·현기증' }
+  };
+  /* 4개 국어(KO·EN·JA·ZH) 키워드를 함께 대조한다. 라틴 문자는 낱말 경계로, 그 외는 공백 제거 문자열로 찾는다. */
+  var TRIAGE_KW = {
+    urgent: {
+      trauma: [
+        '싸워','싸웠','싸우','싸움','맞았','맞고','맞아서','폭행','때렸','때려','얻어맞','구타',
+        '넘어져','넘어졌','넘어지','부딪','다쳤','다쳐','다치','찢어졌','찢어져','찢어지','베였','베여',
+        '골절','뼈가부러','부러졌','부러져','화상','데였','데여','삐었','삐져','접질','깁스','교통사고','사고가','사고로','추락','미끄러져','미끄러졌',
+        'fought','fight','fighting','punched','attacked','beaten','hit','fell','fallen','tripped','slipped','bumped','collided','crash','accident',
+        'injured','injury','wounded','cut','cuts','bruise','bruised','fracture','broken bone','burn','burned','burning','burnt','sprain','sprained','stitches',
+        '転ん','転び','転倒','ぶつけ','ぶつか','怪我','けが','刺さ','切った','切れ','殴','けんか','喧嘩','骨折','やけど','火傷','事故','ねんざ','捻挫','打撲',
+        '摔','跌倒','跌伤','撞到','撞伤','碰伤','受伤','骨折','烫伤','烧伤','割伤','刀伤','打架','被打','挨打','扭伤','外伤','车祸'
+      ],
+      bleeding: ['피가','피나','피를','피흘','출혈','bleed','bleeding','bleeds','bled','blood','出血','血が','血を','流血','血止不住'],
+      emergency: [
+        '숨이차','숨쉬기힘','숨쉬기어','호흡곤란','가슴이아','가슴아파','가슴통증','흉통','실신','기절','의식이','의식잃',
+        '쓰러졌','쓰러져','경련','마비','말이안','입이돌아','한쪽팔다리','팔다리힘','갑자기심','심한두통','벼락두통','목이뻣뻣','목뻣뻣',
+        '피를토','토혈','각혈','흑색변','검은변','39도','40도','고열',
+        'chest pain','shortness of breath','short of breath','can\'t breathe','cannot breathe','trouble breathing','difficulty breathing',
+        'fainted','fainting','passed out','unconscious','seizure','numbness','paralyzed','severe headache','vomiting blood','throwing up blood','high fever','sudden severe',
+        '胸が痛','胸痛','息が苦','息切れ','呼吸困難','倒れ','失神','気を失','意識','けいれん','痙攣','しびれ','麻痺','高熱','激しい頭痛','血を吐','吐血',
+        '胸痛','胸口痛','胸闷','气短','喘不上','呼吸困难','晕倒','昏倒','昏迷','抽搐','麻木','瘫痪','高烧','剧烈头痛','吐血','急救'
+      ]
+    },
+    ent: {
+      ear: [
+        '귀가아','귀가먹','귀가멍','귀가이상','귀가울','귀가잘','귀가안들','귀가들리','귀에서','귀아','귀통증','귀먹','귀멍','귀울','이명','중이염','외이염','고막','귓속','귓가','귀가뭉','귀가찢',
+        'ear','ears','earache','tinnitus','ear infection','otitis','eardrum','earwax','hearing loss','muffled hearing',
+        '耳','耳鳴','中耳炎','外耳炎','耳が痛','耳が聞こ','耳が詰','耳が変','耳が遠','鼓膜',
+        '耳朵','耳鸣','中耳炎','外耳炎','耳痛','耳道','耳闷','听力','耳屎','鼓膜'
+      ],
+      nose: [
+        '코가','코안','콧속','코막','비염','콧물','코피','비강','부비동','축농증',
+        'nose','nosebleed','rhinitis','sinus','sinusitis','stuffy nose','blocked nose','runny nose','nasal','congestion',
+        '鼻','鼻炎','鼻水','鼻づまり','鼻が詰','鼻血','蓄膿','副鼻腔','鼻声',
+        '鼻塞','鼻炎','鼻涕','流鼻','鼻血','鼻窦','鼻腔','鼻音'
+      ],
+      throat: [
+        '목이아','목아','목이부','목붓','목이붓','목이따','목따','인후','편도','목쉼','목이쉬','목쉬','쉰목소리','침삼키','삼키기','삼켜','목에이물','목이물','목안','목이칼칼','목칼칼','후두','성대','기침','가래',
+        'throat','sore throat','tonsil','tonsillitis','pharyngitis','laryngitis','hoarse','cough','coughing','phlegm','swallowing','swallow',
+        '喉','のど','扁桃','咽頭','声がかす','声が出','咳','せき','痰','飲み込','飲みこ',
+        '喉咙','嗓子','咽喉','扁桃','咽炎','喉炎','声音嘶','失声','吞咽','咳嗽','咳','痰'
+      ],
+      dizzy: [
+        '어지러','어지럼','현기증','빙빙',
+        'dizzy','dizziness','vertigo','lightheaded','lightheadedness',
+        'めまい','ふらつ','くらくら','目が回',
+        '头晕','眩晕','天旋地转','晕乎乎'
+      ]
+    },
+    mind: [
+      '속상','우울','불안','슬퍼','슬프','눈물','울었','울어','울고','화가','화나','짜증','억울','외로','스트레스','마음','기분','힘들','지겹','공허','포기','자해','죽고','살기싫','무서','두려','잡생각','잠이안','잠안와',
+      'sad','upset','depressed','depression','anxious','anxiety','crying','cried','lonely','angry','stressed','stress','worried','hopeless','broke up','breakup','insomnia','can\'t sleep','feel empty','harm myself','suicidal',
+      '悲し','つらい','辛い','泣','怒','不安','うつ','ストレス','寂し','イライラ','落ち込','死にたい','消えたい','眠れない',
+      '难过','伤心','哭','生气','焦虑','抑郁','压力','孤独','寂寞','失眠','睡不着','想死'
+    ]
+  };
+
+  function escapeRe(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function triageHit(rawLow, txtLow, kw){
+    if (/^[a-z0-9' -]+$/.test(kw)){
+      var parts = kw.split(' ').map(escapeRe);
+      var re = new RegExp('(^|[^a-z])' + parts.join('[^a-z]*') + '([^a-z]|$)');
+      return re.test(rawLow);
+    }
+    return txtLow.indexOf(kw) > -1;
+  }
+  function triageAny(rawLow, txtLow, list){
+    for (var i=0;i<list.length;i++){ if (triageHit(rawLow, txtLow, list[i])) return true; }
+    return false;
+  }
+  /* 증상 없음·컨디션 관리를 분명히 말한 입력은 되묻지 않고 웰니스 상담으로 넘긴다 */
+  var WELLNESS_KW = ['특별한증상없','특별히없','특별히아프','아픈데없','아픈곳없','아무문제없','아무렇지않','아무데도안','그냥관리','컨디션관리','컨디션을위해','웰니스','예방차원','보충받','보충하려',
+    'no particular symptoms','no symptoms','just wellness','condition care','nothing in particular','nothing wrong',
+    '特に症状','症状はない','症状なし','特になし','コンディション管理',
+    '没有特别症状','没有症状','没什么特别','身体调理'];
+
+  function classifyTriage(raw, txt, hasCond){
+    var rawLow = String(raw == null ? '' : raw).toLowerCase();
+    var txtLow = String(txt == null ? '' : txt).toLowerCase();
+    var uReasons = [];
+    ['trauma','bleeding','emergency'].forEach(function (r){
+      if (triageAny(rawLow, txtLow, TRIAGE_KW.urgent[r])) uReasons.push(r);
+    });
+    var eReasons = [];
+    ['ear','nose','throat','dizzy'].forEach(function (r){
+      if (triageAny(rawLow, txtLow, TRIAGE_KW.ent[r])) eReasons.push(r);
+    });
+    if (uReasons.length) return { level:'urgent', reasons: uReasons.concat(eReasons) };
+    if (eReasons.length) return { level:'ent', reasons: eReasons };
+    if (hasCond) return null;
+    if (triageAny(rawLow, txtLow, WELLNESS_KW)) return null;
+    if (triageAny(rawLow, txtLow, TRIAGE_KW.mind)) return { level:'mind', reasons: [] };
+    return { level:'fallback', reasons: [] };
+  }
+
   /* ---------------- 5 IV courses ---------------- */
   var COURSES = [
     { id:1, name:'활력·피로 회복 코스',
@@ -299,6 +409,9 @@
     if (out.flags.length) out.noneFlag = false;
     if (out.flags.length || out.noneFlag || out.negFlags.length) out.safetyAnswered = true;
 
+    /* v26: 진찰 우선·감정·무관 분류 */
+    out.triage = classifyTriage(raw, txt, out.conds.length > 0);
+
     return out;
   }
 
@@ -367,8 +480,11 @@
   /* ---------------- plan builder ---------------- */
   function buildPlan(sel, cfg){
     sel = sel || {};
+    /* v26: 외상·응급 / 이비인후 국소 증상이면 진찰 우선 플래그 */
+    var triage = (sel.triage && (sel.triage.level === 'urgent' || sel.triage.level === 'ent')) ? sel.triage : null;
+    var triageFirst = !!triage;
     var condIds = uniq((sel.conds || []).slice());
-    if (!condIds.length) condIds = ['wellness'];
+    if (!condIds.length && !triageFirst) condIds = ['wellness'];
     var patternIds = uniq((sel.patterns || []).slice());
     var flags = (sel.flags || []).filter(function (f){ return f !== 'none'; });
     var durationId = sel.duration || null;
@@ -384,13 +500,26 @@
     var secondaryId = second.id;
 
     var tags = [];
-    condIds.forEach(function (cid){
-      var c = conditionById(cid);
-      if (c && tags.indexOf(c.tag) === -1) tags.push(c.tag);
-    });
+    if (triageFirst){
+      uniq(triage.reasons || []).forEach(function (r){
+        var a = TRIAGE_AREAS[r];
+        if (a && tags.indexOf(a.tag) === -1) tags.push(a.tag);
+      });
+      if (!tags.length) tags.push(TRIAGE[triage.level].tag);
+    } else {
+      condIds.forEach(function (cid){
+        var c = conditionById(cid);
+        if (c && tags.indexOf(c.tag) === -1) tags.push(c.tag);
+      });
+    }
 
     var notes = flags.map(function (f){ return Object.assign({ id:f }, NOTES[f]); })
       .filter(function (n){ return !!n.title; });
+    if (triageFirst){
+      var tdef = TRIAGE[triage.level];
+      notes.unshift({ id: triage.level === 'urgent' ? 'triageUrgent' : 'triageEnt', level:'strong',
+        title: tdef.title, text: tdef.text });
+    }
     if (sel.intensity === 'high'){
       notes.push({ id:'intensity', level:'caution', title:'증상이 심하다고 하심',
         text:'증상 정도가 심하다고 하셨어요. 접수할 때 원장님께 먼저 알려 주세요.' });
@@ -424,17 +553,39 @@
     var atFull = now.getFullYear() + '.' + pad2(now.getMonth()+1) + '.' + pad2(now.getDate())
       + ' (' + WEEK[now.getDay()] + ') ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
 
-    var opinion = '말씀하신 내용을 정리하면 「' + tags.join(' · ') + '」' + josa(tags[tags.length-1], '이', '가') + ' 오늘 가장 크게 겹쳐요.';
-    if (duration && duration.id !== 'unknown') opinion += ' ' + duration.say;
-    if (patternLabels.length){
-      opinion += ' 생활 패턴으로는 「' + patternLabels.join(' · ') + '」' + josa(patternLabels[patternLabels.length-1], '을', '를') + ' 말씀하셨어요.';
+    var opinion;
+    if (triageFirst){
+      var tline = triage.level === 'urgent'
+        ? '수액보다 먼저 원장님 진찰(또는 응급·외상 진료)이 필요해요.'
+        : '귀·코·목의 국소 증상은 먼저 원장님 진찰로 원인을 확인하는 게 좋아요.';
+      opinion = '「' + tags.join(' · ') + '」' + josa(tags[tags.length-1], '이', '가') + ' 확인됐어요. ' + tline;
+      if (patternLabels.length){
+        opinion += ' 생활 패턴으로는 「' + patternLabels.join(' · ') + '」' + josa(patternLabels[patternLabels.length-1], '을', '를') + ' 말씀하셨어요.';
+      }
+      if (flagItems.length){
+        opinion += ' 안전 확인에서 「' + safetyLabel + '」 항목이 있어서, 조제 전에 원장님이 꼭 확인합니다.';
+      } else if (!sel.safetyUnknown){
+        opinion += ' 안전 확인에서는 특이사항이 없었어요.';
+      }
+      opinion += ' 진찰 후 보조 수액 상담으로 참고할 수 있는 조합은 「' + primary.name + '」' + eoyo(primary.name) + '.';
+    } else {
+      opinion = '말씀하신 내용을 정리하면 「' + tags.join(' · ') + '」' + josa(tags[tags.length-1], '이', '가') + ' 오늘 가장 크게 겹쳐요.';
+      if (duration && duration.id !== 'unknown') opinion += ' ' + duration.say;
+      if (patternLabels.length){
+        opinion += ' 생활 패턴으로는 「' + patternLabels.join(' · ') + '」' + josa(patternLabels[patternLabels.length-1], '을', '를') + ' 말씀하셨어요.';
+      }
+      if (flagItems.length){
+        opinion += ' 안전 확인에서 「' + safetyLabel + '」 항목이 있어서, 조제 전에 원장님이 꼭 확인합니다.';
+      } else if (!sel.safetyUnknown){
+        opinion += ' 안전 확인에서는 특이사항이 없었어요.';
+      }
+      opinion += ' 이럴 때 원내에서 많이 찾는 조합이 「' + primary.name + '」' + eoyo(primary.name) + '.';
     }
-    if (flagItems.length){
-      opinion += ' 안전 확인에서 「' + safetyLabel + '」 항목이 있어서, 조제 전에 원장님이 꼭 확인합니다.';
-    } else if (!sel.safetyUnknown){
-      opinion += ' 안전 확인에서는 특이사항이 없었어요.';
-    }
-    opinion += ' 이럴 때 원내에서 많이 찾는 조합이 「' + primary.name + '」' + eoyo(primary.name) + '.';
+
+    var triageOut = triage ? {
+      level: triage.level, reasons: uniq(triage.reasons || []), tag: TRIAGE[triage.level].tag, short: TRIAGE[triage.level].short,
+      title: TRIAGE[triage.level].title, text: TRIAGE[triage.level].text, tags: tags.slice()
+    } : null;
 
     return {
       conds: condIds,
@@ -454,6 +605,7 @@
       secondary: secondary,
       notes: notes,
       hasStrong: notes.some(function (n){ return n.level === 'strong'; }),
+      triage: triageOut,
       opinion: opinion,
       at: nowLabel(),
       atFull: atFull
@@ -466,6 +618,8 @@
     FLAGS: FLAGS,
     DURATIONS: DURATIONS,
     COURSES: COURSES,
+    TRIAGE: TRIAGE,
+    TRIAGE_AREAS: TRIAGE_AREAS,
     PRODUCTS: PRODUCTS,
     PACKAGES: PACKAGES,
     setData: setData,

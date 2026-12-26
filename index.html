@@ -304,6 +304,19 @@
   }
   .rat{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 
+  /* v26: 진찰 우선 안내 배너 (외상·응급 / 이비인후 국소 증상) */
+  .triage-banner{display:flex;gap:11px;align-items:flex-start;margin:0 0 14px;padding:15px 17px;border-radius:var(--r-l);
+    border:1.5px solid #E5A39B;background:linear-gradient(180deg,#FFF3F1,#FFF9F8);box-shadow:0 10px 22px rgba(184,72,63,.10)}
+  .triage-banner--ent{border-color:#E8C58C;background:linear-gradient(180deg,#FFF8EC,#FFFDF8);box-shadow:0 10px 22px rgba(184,120,31,.10)}
+  .triage-banner__ico{font-size:22px;line-height:1.25;flex:none}
+  .triage-banner__body{min-width:0}
+  .triage-banner__k{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--rose)}
+  .triage-banner--ent .triage-banner__k{color:var(--amber)}
+  .triage-banner__t{display:block;margin-top:2px;font-size:16.5px;font-weight:800;line-height:1.38;color:#7E2F27;letter-spacing:-.01em;word-break:keep-all}
+  .triage-banner--ent .triage-banner__t{color:#6E4A12}
+  .triage-banner__d{margin:5px 0 0;font-size:13.4px;line-height:1.6;color:#6B3A33;word-break:keep-all}
+  .triage-banner--ent .triage-banner__d{color:#7A5312}
+
   .rgrid{display:grid;gap:15px}
   @media (min-width:900px){.rgrid{grid-template-columns:1.04fr .96fr;align-items:start;gap:18px}}
 
@@ -846,6 +859,7 @@
     duration: null,
     patterns: [],
     flags: [],
+    triage: null,
     safetyUnknown: false,
     intensity: null,
     plan: null,
@@ -1212,6 +1226,59 @@
     return { id:id, emoji:x.emoji || '', label:label, short:d.short || x.short || label, say:d.say || x.say || '' };
   }
 
+  /* v26: 진찰 우선(외상·응급 / 이비인후 국소) 분류 도우미 */
+  function isTriage(){
+    return !!(st.triage && (st.triage.level === 'urgent' || st.triage.level === 'ent'));
+  }
+  function mergeTriage(cur, tri){
+    if (!tri || (tri.level !== 'urgent' && tri.level !== 'ent')) return cur;
+    var reasons = CORE.uniq((cur && cur.reasons ? cur.reasons : []).concat(tri.reasons || []));
+    var level = ((cur && cur.level === 'urgent') || tri.level === 'urgent') ? 'urgent' : 'ent';
+    return { level: level, reasons: reasons };
+  }
+  function saidOf(text){
+    var s = String(text == null ? '' : text).replace(/[「」]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (s.length <= 40) return s;
+    var cut = s.slice(0, 40);
+    if (/[A-Za-z0-9]$/.test(cut) && /\s/.test(cut)) cut = cut.replace(/\s\S*$/, '');
+    return cut + '…';
+  }
+  function saidJosa(text){
+    var s = String(text == null ? '' : text).replace(/[?!.。~…,\s]+$/g, '').replace(/[「」]/g, '');
+    return CORE.josa(s, '이라고', '라고');
+  }
+  function cap1(s){ s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function triageAreaTag(id){
+    var d = PD('triage', 'area_' + id);
+    if (d && d.tag) return d.tag;
+    var c = CORE.TRIAGE_AREAS && CORE.TRIAGE_AREAS[id];
+    return c ? c.tag : id;
+  }
+  function triageTags(tri){
+    if (!tri) return [];
+    var out = [];
+    (tri.reasons || []).forEach(function (r){
+      var t = triageAreaTag(r);
+      if (t && out.indexOf(t) === -1) out.push(t);
+    });
+    if (!out.length){
+      var info = PD('triage', tri.level) || {};
+      if (info.tag) out.push(info.tag);
+    }
+    return out;
+  }
+  function triageView(tri){
+    if (!tri) return null;
+    var info = PD('triage', tri.level) || {};
+    return { level: tri.level, title: info.title || tri.title || '', text: info.text || tri.text || '',
+      tag: info.tag || tri.tag || '', tags: triageTags(tri) };
+  }
+  function triageEntReasons(tri){
+    return (tri && tri.reasons ? tri.reasons : []).filter(function (r){
+      return r === 'ear' || r === 'nose' || r === 'throat' || r === 'dizzy';
+    });
+  }
+
   /* 결과·접수표·동의서에 쓰는 표시용 플랜(현재 언어) */
   function viewPlan(raw){
     if (!raw) return raw;
@@ -1239,8 +1306,10 @@
       };
     }
 
-    var tags = (raw.conds && raw.conds.length ? raw.conds : []).map(function (id){ return condOf(id).tag; });
-    if (!tags.length && raw.tags) tags = raw.tags.slice();
+    var tri = triageView(raw.triage);
+    var tags = tri ? tri.tags.slice()
+      : (raw.conds && raw.conds.length ? raw.conds : []).map(function (id){ return condOf(id).tag; });
+    if (!tri && !tags.length && raw.tags) tags = raw.tags.slice();
     var patternLabels = (raw.patterns || []).map(function (id){ return patternOf(id).label; });
     var flagItems = (raw.flagItems || []).map(function (f){ return { id:f.id, label:flagOf(f.id).label, level:f.level }; });
     var notes = (raw.notes || []).map(function (n){
@@ -1258,7 +1327,34 @@
 
     /* 소견 문장 — 언어별 문장 틀 */
     var parts = [];
-    if (LANG === 'ja'){
+    if (tri){
+      var tline = tri.level === 'urgent'
+        ? (LANG === 'ja' ? '輸液より先に院長の診察（または救急・外傷診療）が必要です。'
+          : LANG === 'en' ? 'Seeing the doctor (or emergency/trauma care) comes before any IV.'
+          : '比起输液，更需要先让医生诊查（或去急诊、外伤门诊）。')
+        : (LANG === 'ja' ? '耳・鼻・のどの局所症状は、まず院長の診察で原因を確認しましょう。'
+          : LANG === 'en' ? 'For local ear, nose, or throat symptoms, please have the doctor check the cause first.'
+          : '耳、鼻、喉的局部症状，请先让医生诊查确认原因。');
+      if (LANG === 'ja'){
+        parts.push('「' + tags.join(' · ') + '」が確認されました。' + tline);
+        if (patternLabels.length) parts.push('生活習慣では「' + patternLabels.join(' · ') + '」とのことでした。');
+        if (flagItems.length) parts.push('安全確認で「' + safetyLabel + '」に該当するため、調合前に院長が必ず確認します。');
+        else if (!raw.safetyUnknown) parts.push('安全確認では特に問題ありませんでした。');
+        parts.push('診察後の補助的な輸液の相談で参考になる組み合わせは「' + primary.name + '」です。');
+      } else if (LANG === 'en'){
+        parts.push('“' + tags.join(' · ') + '” confirmed. ' + tline);
+        if (patternLabels.length) parts.push('For lifestyle, you mentioned “' + patternLabels.join(' · ') + '”.');
+        if (flagItems.length) parts.push('Your safety check includes “' + safetyLabel + '”, so the doctor will make sure to check it before preparation.');
+        else if (!raw.safetyUnknown) parts.push('There were no special findings on the safety check.');
+        parts.push('For reference in a supportive IV consultation after the exam, the combination often chosen here is “' + primary.name + '”.');
+      } else {
+        parts.push('已确认「' + tags.join(' · ') + '」。' + tline);
+        if (patternLabels.length) parts.push('生活习惯方面，您提到「' + patternLabels.join(' · ') + '」。');
+        if (flagItems.length) parts.push('安全确认中有「' + safetyLabel + '」项，调配前院长会务必确认。');
+        else if (!raw.safetyUnknown) parts.push('安全确认中没有特别情况。');
+        parts.push('诊查后辅助输液咨询可参考的组合是「' + primary.name + '」。');
+      }
+    } else if (LANG === 'ja'){
       parts.push('お話しいただいた内容をまとめると、「' + tags.join(' · ') + '」が今日もっとも重なっています。');
       if (dur && dur.id !== 'unknown' && dur.say) parts.push(dur.say);
       if (patternLabels.length) parts.push('生活習慣では「' + patternLabels.join(' · ') + '」とのことでした。');
@@ -1293,6 +1389,7 @@
       tags: tags, durationLabel: durationLabel, patternLabels: patternLabels,
       safetyLabel: safetyLabel, notes: notes, primary: primary, secondary: secondary,
       hasStrong: (raw.notes || []).some(function (n){ return n.level === 'strong'; }),
+      triage: tri,
       opinion: parts.join(' '),
       at: raw.at, atFull: locAtFull(raw.atFull)
     };
@@ -1394,7 +1491,7 @@
     setRail(2);
     redrawChipsForStage();
     setComposerForStage(2);
-    return say(T('q2'));
+    return say(T(isTriage() ? 'q2Triage' : 'q2'));
   }
 
   function askPattern(){
@@ -1402,7 +1499,7 @@
     setRail(3);
     redrawChipsForStage();
     setComposerForStage(3);
-    return say(T('q3'));
+    return say(T(isTriage() ? 'q3Triage' : 'q3'));
   }
 
   function askSafety(){
@@ -1434,13 +1531,55 @@
 
   async function handleSymptom(text, forced){
     var res = CORE.parseInput(text);
-    var conds = (forced && forced.length) ? forced.slice() : res.conds.slice();
-    if (!conds.length) conds = ['wellness'];
-    st.conds = conds;
+    var forcedList = (forced && forced.length) ? forced.slice() : null;
+    var tri = forcedList ? null : res.triage;
+
     if (res.intensity) st.intensity = res.intensity;
     if (res.flags.length) st.flags = CORE.uniq(st.flags.concat(res.flags));
     if (res.patterns.length) st.patterns = CORE.uniq(st.patterns.concat(res.patterns));
     if (res.duration) st.duration = res.duration;
+
+    /* v26: 감정·관계·무관 입력 — 핵심만 짧게 되받아 묻고 같은 단계에 머문다 (칩은 그대로) */
+    if (tri && (tri.level === 'mind' || tri.level === 'fallback') && !res.conds.length){
+      var saidM = saidOf(text);
+      var askLines = tri.level === 'mind'
+        ? [T('triageMind', { said: saidM, josa: saidJosa(saidM) }), T('triageMind2')]
+        : [T('triageFallback', { said: saidM, josa: saidJosa(saidM) }), T('triageFallback2')];
+      await sayAll(askLines);
+      return;
+    }
+
+    /* v26: 외상·응급 / 이비인후 국소 증상 — 수액보다 원장님 진찰이 먼저 */
+    if (tri && (tri.level === 'urgent' || tri.level === 'ent')){
+      st.triage = mergeTriage(st.triage, tri);
+      st.conds = [];
+      setChips(null, false);
+      var said = saidOf(text);
+      if (tri.level === 'urgent'){
+        var entHere = triageEntReasons(tri);
+        var areaWord = entHere.map(function (r){ return PD('triage', 'word_' + r) || r; }).join(' · ');
+        var areaPart = areaWord ? T('triageUrgentArea', { area: areaWord }) : '';
+        var uLines = [T('triageUrgent', { said: said, josa: saidJosa(said), areaPart: areaPart })];
+        if ((tri.reasons || []).indexOf('emergency') > -1) uLines.push(T('triageUrgentNow'));
+        await sayAll(uLines);
+      } else {
+        var er = triageEntReasons(tri);
+        var areaSay = er.length === 1 ? (PD('triage', 'say_' + er[0]) || T('triageEntGeneric')) : T('triageEntGeneric');
+        await sayAll([T('triageEnt', { said: said, josa: saidJosa(said), areaSay: areaSay }), T('triageEnt2')]);
+      }
+      if (st.duration){
+        var td = durOf(st.duration);
+        await say(td.id === 'unknown' ? T('durTriageUnknown')
+          : T('durOkTriage', { label: td.label, say: T('durTriage' + cap1(td.id)), josa: CORE.josa(td.label, '이라고', '라고') }));
+        return continueAfterDuration();
+      }
+      await askDuration();
+      return;
+    }
+
+    var conds = forcedList ? forcedList.slice() : res.conds.slice();
+    if (!conds.length) conds = ['wellness'];
+    st.conds = conds;
 
     setChips(null, false);
     await sayAll(symptomAck(conds, res));
@@ -1450,7 +1589,7 @@
       if (d.id === 'unknown'){
         await say(T('durUnknownInMsg'));
       } else {
-        await say(T('durInMsg', { label: d.label, say: d.say }));
+        await say(T('durInMsg', { label: d.label, say: d.say, josa: CORE.josa(d.label, '이라고', '라고') }));
       }
       return continueAfterDuration();
     }
@@ -1460,7 +1599,7 @@
   async function continueAfterDuration(){
     if (st.patterns.length){
       var pl = st.patterns.map(function (id){ return patternOf(id).label; });
-      await say(T('patInMsg', { labels: pl.join(' · ') }));
+      await say(T(isTriage() ? 'patInMsgTriage' : 'patInMsg', { labels: pl.join(' · ') }));
       return askSafety();
     }
     await askPattern();
@@ -1473,9 +1612,15 @@
     st.duration = dur;
     if (res.patterns.length) st.patterns = CORE.uniq(st.patterns.concat(res.patterns));
     if (res.flags.length) st.flags = CORE.uniq(st.flags.concat(res.flags));
+    st.triage = mergeTriage(st.triage, res.triage);
     setChips(null, false);
     var d = durOf(dur);
-    await say(d.id === 'unknown' ? T('durUnknown') : T('durOk', { label: d.label, say: d.say }));
+    if (isTriage()){
+      await say(d.id === 'unknown' ? T('durTriageUnknown')
+        : T('durOkTriage', { label: d.label, say: T('durTriage' + cap1(d.id)), josa: CORE.josa(d.label, '이라고', '라고') }));
+    } else {
+      await say(d.id === 'unknown' ? T('durUnknown') : T('durOk', { label: d.label, say: d.say, josa: CORE.josa(d.label, '이라고', '라고') }));
+    }
     await continueAfterDuration();
   }
 
@@ -1485,14 +1630,22 @@
     if (!pats.length) pats = ['none'];
     st.patterns = pats;
     if (res.flags.length) st.flags = CORE.uniq(st.flags.concat(res.flags));
+    st.triage = mergeTriage(st.triage, res.triage);
     setChips(null, false);
     var lines = [];
     var first = pats[0];
-    if (first === 'none'){
+    if (isTriage()){
+      if (first === 'none'){
+        lines.push(T('patNoneTriage'));
+      } else {
+        var pt = patternOf(first).label;
+        lines.push(T('patAckTriage', { label: pt, josa: CORE.josa(pt, '이라고', '라고') }));
+      }
+    } else if (first === 'none'){
       lines.push(T('patNone'));
     } else {
       var p = patternOf(first);
-      lines.push(T('patAck', { label: p.label }));
+      lines.push(T('patAck', { label: p.label, josa: CORE.josa(p.label, '이라고', '라고') }));
       var psy = PD('patternSay', first);
       if (psy) lines.push(psy);
     }
@@ -1509,6 +1662,7 @@
       if (res.noneFlag) picked = [];
     }
     st.flags = picked.filter(function (f){ return f !== 'none'; });
+    st.triage = mergeTriage(st.triage, res.triage);
     if (st.flags.length) st.safetyUnknown = false;
     setChips(null, false);
 
@@ -1525,7 +1679,8 @@
 
   /* ---------------- analysis animation ---------------- */
   function analysisSteps(){
-    var tags = CORE.uniq(st.conds.map(function (id){ return condOf(id).tag; }));
+    var tri = isTriage() ? st.triage : null;
+    var tags = tri ? triageTags(tri) : CORE.uniq(st.conds.map(function (id){ return condOf(id).tag; }));
     var filters = [];
     if (st.flags.indexOf('pregnant') > -1) filters.push(T('anaFilterPregnant'));
     if (st.flags.indexOf('diabetes') > -1) filters.push(T('anaFilterDiabetes'));
@@ -1576,7 +1731,8 @@
       duration: st.duration,
       flags: st.flags,
       intensity: st.intensity,
-      safetyUnknown: st.safetyUnknown
+      safetyUnknown: st.safetyUnknown,
+      triage: isTriage() ? st.triage : null
     }, cfg);
 
     await say(T('anaDoneSay'), { force:true });
@@ -1594,6 +1750,17 @@
     var p = plan.primary;
     var s = plan.secondary;
 
+    var triBanner = plan.triage
+      ? '<div class="triage-banner triage-banner--' + esc(plan.triage.level) + '" role="note" data-triage="' + esc(plan.triage.level) + '">' +
+          '<span class="triage-banner__ico" aria-hidden="true">' + (plan.triage.level === 'urgent' ? '🚨' : '🩺') + '</span>' +
+          '<div class="triage-banner__body">' +
+            '<span class="triage-banner__k">' + esc(T('triageBannerK')) + '</span>' +
+            '<b class="triage-banner__t">' + esc(plan.triage.title) + '</b>' +
+            '<p class="triage-banner__d">' + esc(plan.triage.text) + '</p>' +
+          '</div>' +
+        '</div>'
+      : '';
+    var primaryBadge = plan.triage ? T('badgeTriageRef') : T('badgePrimary');
     var primaryPrice = '';
     if (cfg.showPrice){
       var price = p.price || T('priceInquiry');
@@ -1641,6 +1808,7 @@
         '<span class="rbadge">' + esc(T('rBadge')) + '</span>' +
         '<span class="rat">' + esc(cfg.clinic) + ' · ' + esc(plan.at) + '</span>' +
       '</div>' +
+      triBanner +
       '<div class="rgrid">' +
         '<div>' +
           '<div class="card">' +
@@ -1655,7 +1823,7 @@
           '</div>' +
 
           '<div class="card card--primary">' +
-            '<span class="badge-1">' + esc(T('badgePrimary')) + '</span>' +
+            '<span class="badge-1">' + esc(primaryBadge) + '</span>' +
             '<h2 class="course-name">' + esc(p.name) + '</h2>' +
             '<p class="course-blurb">' + esc(p.blurb) + '</p>' +
             '<div class="pills">' + pillList(p.components) + removedPills + '</div>' +
@@ -1750,6 +1918,7 @@
     if (LANG === 'ko'){
       lines.push('[사전 컨디션 상담 요약] ' + cfg.clinic + ' · ' + plan.at);
       lines.push('주 증상: ' + (plan.tags.join(' · ') || '-'));
+      if (plan.triage) lines.push(T('hvTriage') + ': ' + plan.triage.title);
       lines.push('기간: ' + (plan.durationLabel || '-'));
       lines.push('생활 패턴: ' + (plan.patternLabels.join(' · ') || '-'));
       lines.push('안전 확인: ' + plan.safetyLabel);
@@ -1760,6 +1929,7 @@
     } else if (LANG === 'ja'){
       lines.push('[事前カウンセリング サマリー] ' + cfg.clinic + ' · ' + plan.at);
       lines.push('主な症状: ' + (plan.tags.join(' · ') || '-'));
+      if (plan.triage) lines.push(T('hvTriage') + ': ' + plan.triage.title);
       lines.push('期間: ' + (plan.durationLabel || '-'));
       lines.push('生活習慣: ' + (plan.patternLabels.join(' · ') || '-'));
       lines.push('安全確認: ' + plan.safetyLabel);
@@ -1770,6 +1940,7 @@
     } else if (LANG === 'en'){
       lines.push('[Pre-Consultation Summary] ' + cfg.clinic + ' · ' + plan.at);
       lines.push('Main symptoms: ' + (plan.tags.join(' · ') || '-'));
+      if (plan.triage) lines.push(T('hvTriage') + ': ' + plan.triage.title);
       lines.push('Duration: ' + (plan.durationLabel || '-'));
       lines.push('Lifestyle: ' + (plan.patternLabels.join(' · ') || '-'));
       lines.push('Safety check: ' + plan.safetyLabel);
@@ -1780,6 +1951,7 @@
     } else {
       lines.push('[预诊咨询摘要] ' + cfg.clinic + ' · ' + plan.at);
       lines.push('主要症状: ' + (plan.tags.join(' · ') || '-'));
+      if (plan.triage) lines.push(T('hvTriage') + ': ' + plan.triage.title);
       lines.push('持续时间: ' + (plan.durationLabel || '-'));
       lines.push('生活习惯: ' + (plan.patternLabels.join(' · ') || '-'));
       lines.push('安全确认: ' + plan.safetyLabel);
@@ -1864,7 +2036,7 @@
       '<div class="rc-rows">' + rcRows(plan) + '</div>' +
       '<div class="rc-sec"><div class="rc-k">' + esc(T('hvSafety')) + '</div>' + rcSafety(plan) + '</div>' +
       rcNotes(plan) +
-      '<div class="rc-sec"><div class="rc-k">' + esc(T('badgePrimary')) + '</div>' +
+      '<div class="rc-sec"><div class="rc-k">' + esc(plan.triage ? T('badgeTriageRef') : T('badgePrimary')) + '</div>' +
         '<div class="rc-course">' + esc(p.name) + '</div>' +
         '<div class="rc-ing">' + esc(rp.comps) + '</div>' + removed + badges +
         '<div class="rc-ing rc-ing--sub">' + esc(p.base) + ' · ' + esc(p.time) + '</div>' +
@@ -2604,6 +2776,7 @@
     st.duration = null;
     st.patterns = [];
     st.flags = [];
+    st.triage = null;
     st.safetyUnknown = false;
     st.intensity = null;
     st.plan = null;
@@ -2739,7 +2912,8 @@
     if (st.plan && !resultView.hidden){
       st.plan = CORE.buildPlan({
         conds: st.conds, patterns: st.patterns, duration: st.duration,
-        flags: st.flags, intensity: st.intensity, safetyUnknown: st.safetyUnknown
+        flags: st.flags, intensity: st.intensity, safetyUnknown: st.safetyUnknown,
+        triage: isTriage() ? st.triage : null
       }, cfg);
       paintResult();
     }
