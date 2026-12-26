@@ -1481,7 +1481,7 @@
     if (!res) return '연결하지 못했어요. 네트워크를 확인하고 잠시 후 다시 시도해 주세요.';
     if(res.error==='INVALID_PASSWORD')return '아이디 또는 비밀번호를 확인해 주세요.';
     if(res.error==='RATE')return '로그인 시도가 많습니다. 잠시 후 다시 시도해 주세요.';
-    if(res.error==='FORBIDDEN')return '이 병원의 관리 권한이 없습니다.';
+    if(res.error==='FORBIDDEN')return '이 병원의 관리 권한이 없습니다. (아이디·비밀번호 직접 저장은 V25 서버 배포 후 사용할 수 있어요)';
     if(res.error==='BUSY')return '잠시 후 다시 시도하세요.';
     if(res.error==='SESSION')return '로그인이 만료됐어요. 다시 로그인해 주세요.';
     var acct=accountErrorText(res.error);
@@ -1589,7 +1589,11 @@
     $('#accountPanel').inert=true;$('#clinicSelect').disabled=true;$('#clinicAdd').disabled=true;
     try{
       var r=await apiPost({action:'setAccount',clinic:dest,username:uname,password:pw});
-      if(!r||!r.ok){toast(authErrorText(r));return;}
+      if(!r||!r.ok){
+        var code=r&&r.error;
+        toast(code==='FORBIDDEN'?'아이디·비밀번호 직접 저장은 V25 서버(Apps Script 버전 5)부터 쓸 수 있어요. 아직이면 ClinicServerV25.gs를 배포해 주세요.':authErrorText(r));
+        return;
+      }
       if(dest!==clinic)return;
       $('#accountPassword').value='';
       $('#accountPassword').type='password';$('#toggleAccountPassword').textContent='보기';$('#toggleAccountPassword').setAttribute('aria-pressed','false');

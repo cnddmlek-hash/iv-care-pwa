@@ -528,6 +528,7 @@ class V25MockApi:
             "busan": {"name": "부산 내과", "data": clinic_data("부산 내과"), "version": 1},
         }
         self.accounts = {"kwangan": {"custom": "kwangan", "password": "pw-start"}}
+        self.old_server = False
         self.sessions = {}
         self.calls = []
         self.uploads = []
@@ -630,7 +631,7 @@ class V25MockApi:
             self._ok(route, {"ok": True, "clinic": clinic, "version": c["version"], "updatedAt": "2026-12-27 01:05:00"})
             return
         if action in ("accountStatus", "setAccount", "issue", "suspend"):
-            if not owner:
+            if not owner or (self.old_server and action in ("setAccount", "photoProxyStatus", "photoProxyCheck", "photoProxyUpload")):
                 self._ok(route, {"ok": False, "error": "FORBIDDEN"})
                 return
             exists = clinic in self.clinics
@@ -999,6 +1000,13 @@ def part_c_ui(browser):
     page3.wait_for_timeout(600)
     check("연결됨" in page3.locator("#driveStatus").inner_text(), f"수동 모드 연결 확인 → 연결됨 ({page3.locator('#driveStatus').inner_text()})")
     page3.screenshot(path=str(OUT / "08-photo-manual-fallback.png"))
+    # 구 V24 서버(버전 4)에 새 admin.html 이 붙었을 때: setAccount 가 FORBIDDEN → V25 배포 안내
+    mock2.old_server = True
+    page3.fill("#accountUsername", "kwangan_new")
+    page3.fill("#accountPassword", "x1")
+    page3.click("#saveAccount")
+    page3.wait_for_timeout(500)
+    check("V25 서버" in page3.locator("#toast").inner_text(), f"구 V24 서버에서 setAccount 거부 시 V25 배포 안내 ({page3.locator('#toast').inner_text()})")
     ctx3.close()
 
     check(errs == [], f"C1 콘솔/페이지 에러 0건 ({errs[:3]})")
