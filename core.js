@@ -456,7 +456,7 @@
     if (flags.indexOf('heart') > -1) badges.push('주입 속도·용량 조절 (원장님 확인)');
     if (flags.indexOf('allergy') > -1) badges.push('성분 알레르기 확인 필요');
 
-    /* v29: 조제 전 제외된 성분을 뺀 최종 구성 기준으로 ATP + 미네랄 계열 배합금기를 감지 */
+    /* v29·v30: 조제 전 제외된 성분을 뺀 최종 구성 기준으로 배합금기(ATP+미네랄 · 글루타치온+치옥트산)를 감지 */
     return { id:c.id, name:c.name, price:c.price, components:comps, removed:removed, badges:badges,
       base:base, time:c.time, mood:c.mood, blurb:c.blurb, mixing: mixingIssues(comps) };
   }
@@ -478,20 +478,32 @@
     return pad2(d.getMonth()+1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
   }
 
-  /* ---------------- v29: 배합금기 — ATP + 미네랄 계열 (별도 라인 분리 투여) ---------------- */
+  /* ---------------- v29·v30: 배합금기 — 별도 라인 분리 투여 ----------------
+   * v29: ATP + 미네랄 계열 / v30: 글루타치온(백옥) + 치옥트산·티옥트산(신데렐라) */
   /* 제품명 기준 매칭 (한국어·영어·일본어·중국어 표기 모두) */
   var ATP_NAME_RE = /(^|[^a-z])atp([^a-z]|$)|아데노신|트리포스페이트|アデノシン|三リン酸|三磷酸|腺苷/i;
   var MINERAL_NAME_RE = /미네랄|마그네슘|mineral|magnesium|ミネラル|マグネシウム|矿物质|礦物質|镁|鎂/i;
+  /* v30: 글루타치온(백옥) · 치옥트산/티옥트산(신데렐라) — 별칭·4개 국어 표기 포함 */
+  var GLUTATHIONE_NAME_RE = /글루타치온|백옥|glutathione|グルタチオン|白玉|谷胱甘肽/i;
+  var THIOCTIC_NAME_RE = /치옥트산|티옥트산|신데렐라|thioctic|lipoic|알파리포산|チオクト|シンデレラ|硫辛酸|辛德瑞拉/i;
   var MIXING_TEXT = {
     atpMineral: {
       id: 'atpMineral',
       title: '배합금기 — ATP + 미네랄 계열',
       text: 'ATP 성분과 미네랄 계열(마그네슘·미네랄5·미네랄9 등)은 혼합 금지예요. 한 수액에 섞지 않고 별도 라인으로 따로 맞으셔야 합니다.',
       short: '배합금기: ATP + 미네랄 계열 혼합 금지 → 별도 라인 분리 투여'
+    },
+    glutathioneThioctic: {
+      id: 'glutathioneThioctic',
+      title: '배합금기 — 글루타치온 + 치옥트산(티옥트산)',
+      text: '글루타치온(백옥)과 치옥트산(티옥트산·신데렐라)은 혼합 금지예요. 한 수액에 섞지 않고 별도 라인으로 따로 맞으셔야 합니다.',
+      short: '배합금기: 글루타치온 + 치옥트산(티옥트산) 혼합 금지 → 별도 라인 분리 투여'
     }
   };
   function isAtpIngredient(name){ return ATP_NAME_RE.test(String(name == null ? '' : name)); }
   function isMineralIngredient(name){ return MINERAL_NAME_RE.test(String(name == null ? '' : name)); }
+  function isGlutathioneIngredient(name){ return GLUTATHIONE_NAME_RE.test(String(name == null ? '' : name)); }
+  function isThiocticIngredient(name){ return THIOCTIC_NAME_RE.test(String(name == null ? '' : name)); }
   function resolveProdName(x, products){
     if (x && typeof x === 'object') return String(x.name || '').trim();
     var s = String(x == null ? '' : x).trim();
@@ -501,18 +513,25 @@
   }
   /* items: 제품 id · 제품명 · {id,name} 혼용 가능 — products 를 넘기면 그 목록으로 id 를 해석한다(관리자 draft 등) */
   function mixingIssues(items, products){
-    var atp = [], minerals = [];
+    var atp = [], minerals = [], gsh = [], thioctic = [];
     (items || []).forEach(function (x){
       var nm = resolveProdName(x, products);
       if (!nm) return;
       if (isAtpIngredient(nm) && atp.indexOf(nm) === -1) atp.push(nm);
       if (isMineralIngredient(nm) && minerals.indexOf(nm) === -1) minerals.push(nm);
+      if (isGlutathioneIngredient(nm) && gsh.indexOf(nm) === -1) gsh.push(nm);
+      if (isThiocticIngredient(nm) && thioctic.indexOf(nm) === -1) thioctic.push(nm);
     });
     var out = [];
     if (atp.length && minerals.length){
       var t = MIXING_TEXT.atpMineral;
       out.push({ id: t.id, rule: 'atpMineral', level: 'strong', title: t.title, text: t.text, short: t.short,
         atp: atp.slice(), minerals: minerals.slice(), noteId: 'mixAtpMineral' });
+    }
+    if (gsh.length && thioctic.length){
+      var g = MIXING_TEXT.glutathioneThioctic;
+      out.push({ id: g.id, rule: 'glutathioneThioctic', level: 'strong', title: g.title, text: g.text, short: g.short,
+        glutathione: gsh.slice(), thioctic: thioctic.slice(), noteId: 'mixGlutathioneThioctic' });
     }
     return out;
   }
@@ -588,7 +607,7 @@
     var primary = adaptCourse(primaryId, flags);
     var secondary = adaptCourse(secondaryId, flags);
 
-    /* v29: 1순위·보조 코스 구성에 ATP 성분과 미네랄 계열이 함께 있으면 혼합 금지 → 별도 라인 분리 투여 안내 */
+    /* v29·v30: 1순위·보조 코스 구성에 배합금기 성분이 함께 있으면 혼합 금지 → 별도 라인 분리 투여 안내 */
     var mixNotes = [], mixSeen = {};
     [primary, secondary].forEach(function (c){
       (c.mixing || []).forEach(function (m){
@@ -596,7 +615,8 @@
         mixSeen[m.id] = true;
         var nid = 'mix' + m.id.charAt(0).toUpperCase() + m.id.slice(1);
         mixNotes.push({ id: nid, rule: m.id, level: 'strong', title: m.title, text: m.text, short: m.short,
-          atp: m.atp.slice(), minerals: m.minerals.slice(), courses: [] });
+          atp: (m.atp || []).slice(), minerals: (m.minerals || []).slice(),
+          glutathione: (m.glutathione || []).slice(), thioctic: (m.thioctic || []).slice(), courses: [] });
       });
     });
     mixNotes.forEach(function (n){
@@ -687,6 +707,8 @@
     MIXING_TEXT: MIXING_TEXT,
     isAtpIngredient: isAtpIngredient,
     isMineralIngredient: isMineralIngredient,
+    isGlutathioneIngredient: isGlutathioneIngredient,
+    isThiocticIngredient: isThiocticIngredient,
     mixingIssues: mixingIssues,
     setData: setData,
     applyTheme: applyTheme,

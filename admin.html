@@ -935,25 +935,31 @@
       '<div class="cfg-addprod"><input type="text" class="cfg-addprod__in" data-prodname="' + path + '" placeholder="새 제품명" aria-label="포함할 새 제품명" autocomplete="off" maxlength="40">' +
       '<button type="button" class="ghost-btn cfg-addprod__btn" data-prodadd="' + path + '">+ 제품 추가</button></div>';
   }
-  /* v29: 포함 제품에 ATP 성분 + 미네랄 계열이 함께 있으면 배합금기 경고 */
+  /* v29·v30: 포함 제품에 배합금기 성분이 함께 있으면 규칙마다 경고 (ATP+미네랄 · 글루타치온+치옥트산) */
   function mixWarn(items){
     var list = CORE.mixingIssues(items, draft.products);
-    return list.length ? '<div class="cfg-mix" data-mix="' + esc(list[0].id) + '">⚠️ ' + esc(list[0].short) + '</div>' : '';
+    return list.map(function (m){
+      return '<div class="cfg-mix" data-mix="' + esc(m.id) + '">⚠️ ' + esc(m.short) + '</div>';
+    }).join('');
   }
   function refreshMixNear(el, items){
     var det = el.closest('details');
     if (!det) return;
-    var old = det.querySelector('.cfg-mix');
+    var old = det.querySelectorAll('.cfg-mix');
+    for (var i = 0; i < old.length; i++){ if (old[i].parentNode) old[i].parentNode.removeChild(old[i]); }
     var list = CORE.mixingIssues(items, draft.products);
-    if (!list.length){ if (old && old.parentNode) old.parentNode.removeChild(old); return; }
-    if (old){ old.setAttribute('data-mix', list[0].id); old.textContent = '⚠️ ' + list[0].short; return; }
+    if (!list.length) return;
     var anchor = det.querySelector('.cfg-addprod');
     if (!anchor) return;
-    var div = document.createElement('div');
-    div.className = 'cfg-mix';
-    div.setAttribute('data-mix', list[0].id);
-    div.textContent = '⚠️ ' + list[0].short;
-    anchor.parentNode.insertBefore(div, anchor.nextSibling);
+    var after = anchor;
+    list.forEach(function (m){
+      var div = document.createElement('div');
+      div.className = 'cfg-mix';
+      div.setAttribute('data-mix', m.id);
+      div.textContent = '⚠️ ' + m.short;
+      after.parentNode.insertBefore(div, after.nextSibling);
+      after = div;
+    });
   }
   function addProductTo(path, rawName){
     var keys = String(path || '').split('.');
@@ -1022,7 +1028,7 @@
     box.innerHTML =
       '<h3 class="cfg-h">환자 화면 메뉴 <small>병원별 설정</small></h3>' +
       '<p class="sec__lead">메뉴를 펼쳐 이름을 바꾸거나 패키지를 추가하세요. 숨김 또는 비어 있는 메뉴는 표시되지 않습니다. 기간은 한국 시간 기준이며 종료일을 포함합니다. 날짜를 비우면 기간 제한이 없습니다.</p>' +
-      '<p class="cfg-mix-hint" id="cfgMixHint">배합금기 자동 안내 · 같은 코스·패키지에 ATP 성분과 미네랄 계열(마그네슘·미네랄5·미네랄9 등)을 함께 넣으면 환자 결과·접수표·동의서에 「배합금기: ATP + 미네랄 계열 혼합 금지 → 별도 라인 분리 투여」가 자동으로 표시됩니다.</p>' +
+      '<p class="cfg-mix-hint" id="cfgMixHint">배합금기 자동 안내 · 같은 코스·패키지에 ATP 성분과 미네랄 계열(마그네슘·미네랄5·미네랄9 등), 또는 글루타치온과 치옥트산(티옥트산·신데렐라)을 함께 넣으면 환자 결과·접수표·동의서에 「배합금기: … 혼합 금지 → 별도 라인 분리 투여」 경고가 자동으로 표시됩니다.</p>' +
       draft.menus.map(function(m,j){
         var count = draft.packages.filter(function(g){return (g.menuId || 'main') === m.id;}).length;
         return card(m.name,'menus',j,

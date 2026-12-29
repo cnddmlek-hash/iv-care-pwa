@@ -873,6 +873,7 @@
     <div class="pkg-bar" id="pkgBar"></div>
     <div class="pkg-safe"><span aria-hidden="true">⚠️</span><span><b id="pkgSafeB">배합금기 주의</b> · <span id="pkgSafeT">신데렐라(치옥트산)와 비타민C는 한 수액에 섞지 않고 분리해 단독으로 투여해요. 조제 전 원장님이 확인합니다.</span></span></div>
     <div class="pkg-safe pkg-safe--mix" id="pkgSafeMix"><span aria-hidden="true">⚠️</span><span><b id="pkgMixB">배합금기 주의</b> · <span id="pkgMixT">ATP 성분과 미네랄 계열(마그네슘·미네랄5·미네랄9 등)은 혼합 금지예요. 한 수액에 섞지 않고 별도 라인으로 따로 맞으셔야 합니다.</span></span></div>
+    <div class="pkg-safe pkg-safe--mix" id="pkgSafeMix2"><span aria-hidden="true">⚠️</span><span><b id="pkgMix2B">배합금기 주의</b> · <span id="pkgMix2T">글루타치온(백옥)과 치옥트산(티옥트산·신데렐라)은 혼합 금지예요. 한 수액에 섞지 않고 별도 라인으로 따로 맞으셔야 합니다.</span></span></div>
     <p class="pkg-fine" id="pkgFine">구성·횟수·금액은 원내 기준에 따라 조정될 수 있어요. 실제 조제와 투여는 원장님 진찰 후 결정됩니다.</p>
   </div>
 </div>
@@ -969,6 +970,14 @@
   var LANG = I18N.norm(QS.get('lang') || LS.get('ivc.lang') || 'ko');
   function T(key, vars){ return I18N.t(LANG, key, vars); }
   function PD(group, id){ return I18N.pick(LANG, group, id); }
+  /* v30: 배합금기 규칙 id ↔ i18n note 키(mixAtpMineral · mixGlutathioneThioctic) */
+  function mixNoteId(rule){ var s = String(rule || ''); return 'mix' + s.charAt(0).toUpperCase() + s.slice(1); }
+  function mixShort(rule){ var d = PD('note', mixNoteId(rule)); return (d && d.short) || ''; }
+  function noteMixRule(n){
+    var id = (n && n.id) ? String(n.id) : '';
+    if (/^mix[A-Z]/.test(id)) return id.charAt(3).toLowerCase() + id.slice(4);
+    return (n && n.rule) ? String(n.rule) : '';
+  }
 
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
 
@@ -1169,8 +1178,11 @@
         var x = CORE.PRODUCTS.filter(function (q){ return q.id === id; })[0];
         return x ? '<li class="pkg-item">' + esc(I18N.product(LANG, x.name)) + '</li>' : '';
       }).join('');
-      /* v29: 패키지 선택 항목에 ATP 성분과 미네랄 계열이 함께 있으면 혼합 금지 안내 */
+      /* v29·v30: 패키지 선택 항목에 배합금기 성분이 함께 있으면 규칙마다 혼합 금지 안내 */
       var mixList = CORE.mixingIssues(p.items);
+      var mixHtml = mixList.map(function (m){
+        return '<div class="pkg-card__mix" data-mix="' + esc(m.id) + '">⚠️ ' + esc(mixShort(m.id)) + '</div>';
+      }).join('');
       var plans = p.plans.map(function (pl, i){
         return '<div class="pkg-plan' + (onPlan === i ? ' is-on' : '') + '" data-plan="' + i + '">' +
           '<span class="pkg-plan__n">' + esc(I18N.label(LANG, pl.label)) + '</span>' +
@@ -1186,7 +1198,7 @@
         '</div>' +
         '<ul class="pkg-items">' + items + '</ul>' +
         (pi.legend ? '<p class="pkg-legend">' + esc(pi.legend) + '</p>' : '') +
-        (mixList.length ? '<div class="pkg-card__mix" data-mix="' + esc(mixList[0].id) + '">⚠️ ' + esc(T('pkgMixShort')) + '</div>' : '') +
+        mixHtml +
         '<div class="pkg-price">' + plans + '</div>' +
       '</div>';
     }).join('');
@@ -1198,9 +1210,12 @@
       var pl = pick.plans[pkgSel.plan] || pick.plans[0];
       var ppi = packageText(pick);
       var pickMix = CORE.mixingIssues(pick.items);
+      var pickMixHtml = pickMix.map(function (m){
+        return '<span class="pkg-bar__mix" data-mix="' + esc(m.id) + '">⚠️ ' + esc(mixShort(m.id)) + '</span>';
+      }).join('');
       barHtml += '<span class="pkg-bar__pick"><b>' + esc(T('pkgSelectedVal', { no: packageNumber(pick), name: ppi.name })) + '</b> · ' + esc(I18N.label(LANG, pl.label)) +
         (cfg.showPrice ? ' · ' + esc(I18N.price(LANG, pl.price)) : '') +
-        (pickMix.length ? '<span class="pkg-bar__mix" data-mix="' + esc(pickMix[0].id) + '">⚠️ ' + esc(T('pkgMixShort')) + '</span>' : '') + '</span>' +
+        pickMixHtml + '</span>' +
         '<span class="pkg-bar__act">' +
           '<button class="pkg-bar__btn pkg-bar__btn--clear" id="pkgClear" type="button">' + esc(T('pkgClear')) + '</button>' +
           '<button class="pkg-bar__btn" id="pkgDone" type="button">' + esc(T('pkgDone')) + '</button>' +
@@ -1917,13 +1932,22 @@
       ? p.removed.map(function (r){ return '<span class="pill pill--off">' + esc(T('removedFmt', { name: r })) + '</span>'; }).join('')
       : '';
     var badgePills = p.badges.map(function (b){ return '<span class="pill pill--warn">' + esc(b) + '</span>'; }).join('');
-    var pMix = (p.mixing && p.mixing.length) ? '<div class="pills" data-mix="' + esc(p.mixing[0].id) + '"><span class="pill pill--strong">⚠️ ' + esc(T('pkgMixShort')) + '</span></div>' : '';
-    var sMix = (s.mixing && s.mixing.length) ? '<span class="pill pill--strong">⚠️ ' + esc(T('pkgMixShort')) + '</span>' : '';
+    var pMix = (p.mixing && p.mixing.length)
+      ? '<div class="pills">' + p.mixing.map(function (m){
+          return '<span class="pill pill--strong" data-mix="' + esc(m.id) + '">⚠️ ' + esc(mixShort(m.id)) + '</span>';
+        }).join('') + '</div>'
+      : '';
+    var sMix = (s.mixing && s.mixing.length)
+      ? s.mixing.map(function (m){
+          return '<span class="pill pill--strong" data-mix="' + esc(m.id) + '">⚠️ ' + esc(mixShort(m.id)) + '</span>';
+        }).join('')
+      : '';
     var secBadges = (s.badges.length || sMix) ? '<div class="pills">' + pillList(s.badges, 'pill--soft') + sMix + '</div>' : '';
 
     var notes = plan.notes.length
       ? '<p class="notes__k">' + esc(T('notesK')) + '</p>' + plan.notes.map(function (n){
-          return '<div class="note note--' + n.level + '"' + (n.id === 'mixAtpMineral' ? ' data-mix="atpMineral"' : '') + '>' +
+          var mr = noteMixRule(n);
+          return '<div class="note note--' + n.level + '"' + (mr ? ' data-mix="' + esc(mr) + '"' : '') + '>' +
             '<span aria-hidden="true">' + (n.level === 'strong' ? '🛑' : '⚠️') + '</span>' +
             '<span><b>' + esc(n.title) + '</b>' + esc(n.text) + '</span></div>';
         }).join('')
@@ -2147,8 +2171,9 @@
   function rcNotes(plan){
     if (!plan.notes.length) return '';
     return '<div class="rc-warns">' + plan.notes.map(function (n){
+      var mr = noteMixRule(n);
       return '<div class="rc-warn' + (n.level === 'strong' ? ' rc-warn--strong' : '') + '"' +
-        (n.id === 'mixAtpMineral' ? ' data-mix="atpMineral"' : '') + '>' +
+        (mr ? ' data-mix="' + esc(mr) + '"' : '') + '>' +
         '<span class="rc-warn__h">' + esc((n.level === 'strong' ? T('rcRequired') : T('rcCaution')) + n.title) + '</span>' +
         esc(n.short || n.text) + '</div>';
     }).join('') + '</div>';
@@ -2892,6 +2917,8 @@
       $('#pkgSafeT').textContent = T('pkgSafeT');
       if ($('#pkgMixB')) $('#pkgMixB').textContent = T('pkgSafeB');
       if ($('#pkgMixT')) $('#pkgMixT').textContent = T('pkgMixT');
+      if ($('#pkgMix2B')) $('#pkgMix2B').textContent = T('pkgSafeB');
+      if ($('#pkgMix2T')) $('#pkgMix2T').textContent = T('pkgMixT2');
       $('#pkgFine').textContent = T('pkgFine');
       $('#pkgClose').setAttribute('aria-label', T('closeAria'));
       $('#pkgGrid').setAttribute('aria-label', T('pkgAria'));
