@@ -141,6 +141,13 @@
   .cfg-sub{margin:10px 0 4px;font-size:12px;font-weight:800;color:var(--ink-2)}
   .cfg-checks{display:flex;flex-wrap:wrap;gap:6px}
   .cfg-checks label{display:inline-flex;align-items:center;gap:5px;font-size:12.8px;border:1px solid var(--line);border-radius:99px;padding:6px 10px;background:#fff;cursor:pointer}
+  .cfg-chip{display:inline-flex;align-items:stretch}
+  .cfg-chip label{border-radius:99px 0 0 99px;border-right:0}
+  .cfg-chip-x{border:1px solid var(--line);border-radius:0 99px 99px 0;background:#fff;color:var(--ink-3);font-size:13px;font-weight:800;line-height:1;padding:0 8px;cursor:pointer}
+  .cfg-chip-x:hover{background:var(--coral-1);color:var(--coral-d)}
+  .cfg-addprod{display:flex;gap:6px;margin-top:7px;align-items:stretch}
+  .cfg-addprod__in{flex:1;min-width:0;font-size:12.8px;padding:7px 10px;border-radius:10px}
+  .cfg-addprod__btn{flex:none;font-size:12px;padding:7px 11px;border-radius:10px;white-space:nowrap}
   .cfg-tools{display:flex;gap:7px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap;align-items:center}
   .cfg-add{width:100%;margin-top:6px}
   .cfg-status{margin:6px 0 0;font-size:12px;line-height:1.5;min-height:1em}
@@ -915,6 +922,55 @@
         (on.indexOf(o[0]) > -1 ? ' checked' : '') + '>' + esc(o[1]) + '</label>';
     }).join('') + '</div>';
   }
+  /* 포함 제품: 체크박스 옆 ×로 바로 삭제 + 그 자리에서 새 제품 추가 */
+  function prodChecks(path, opts, on){
+    return '<div class="cfg-checks">' + opts.map(function (o){
+      var nm = esc(o[1]);
+      return '<span class="cfg-chip"><label><input type="checkbox" data-c="' + path + '" value="' + esc(o[0]) + '"' +
+        (on.indexOf(o[0]) > -1 ? ' checked' : '') + '>' + nm + '</label>' +
+        '<button type="button" class="cfg-chip-x" data-proddel="' + esc(o[0]) + '" title="' + nm + ' 제품 삭제" aria-label="' + nm + ' 제품 삭제">×</button></span>';
+    }).join('') + '</div>' +
+      '<div class="cfg-addprod"><input type="text" class="cfg-addprod__in" data-prodname="' + path + '" placeholder="새 제품명" aria-label="포함할 새 제품명" autocomplete="off" maxlength="40">' +
+      '<button type="button" class="ghost-btn cfg-addprod__btn" data-prodadd="' + path + '">+ 제품 추가</button></div>';
+  }
+  function addProductTo(path, rawName){
+    var keys = String(path || '').split('.');
+    var owner = draft[keys[0]] && draft[keys[0]][Number(keys[1])];
+    var field = keys[2];
+    if (!owner || (field !== 'items' && field !== 'components')) return false;
+    var name = String(rawName || '').trim().replace(/\s+/g, ' ');
+    if (!name){ toast('추가할 제품명을 입력해 주세요'); return false; }
+    if (name.length > 40) name = name.slice(0, 40);
+    var lower = name.toLowerCase(), prod = null;
+    draft.products.forEach(function (p){ if (!prod && String(p.name || '').trim().toLowerCase() === lower) prod = p; });
+    var list = owner[field];
+    if (!Array.isArray(list)) list = owner[field] = [];
+    if (prod){
+      if (list.indexOf(prod.id) > -1){ toast('「' + prod.name + '」은(는) 이미 포함되어 있어요'); return false; }
+      list.push(prod.id);
+      toast('이미 있는 제품 「' + prod.name + '」을(를) 포함했어요');
+      return true;
+    }
+    var id = newId('p');
+    while (draft.products.some(function (p){ return p.id === id; })) id = newId('p');
+    prod = { id: id, name: name, exclude: [] };
+    draft.products.push(prod);
+    list.push(prod.id);
+    toast('「' + name + '」 제품을 새로 추가하고 포함했어요');
+    return true;
+  }
+  function removeProduct(id){
+    var idx = -1;
+    draft.products.forEach(function (p, i){ if (idx < 0 && p.id === id) idx = i; });
+    if (idx < 0) return null;
+    var gone = draft.products[idx];
+    if (!confirm('「' + gone.name + '」 제품을 전체 목록에서 삭제할까요?')) return false;
+    draft.products.splice(idx, 1);
+    draft.courses.forEach(function (c){ if (Array.isArray(c.components)) c.components = c.components.filter(function (v){ return v !== id; }); });
+    draft.packages.forEach(function (g){ if (Array.isArray(g.items)) g.items = g.items.filter(function (v){ return v !== id; }); });
+    toast('「' + gone.name + '」 제품을 삭제했어요');
+    return gone;
+  }
   function previousPackage(i){
     var key = draft.packages[i].menuId || 'main';
     for (var j=i-1;j>=0;j--) if ((draft.packages[j].menuId || 'main')===key) return j;
@@ -957,7 +1013,7 @@
               txt(k+'name','패키지명',g.name)+txt(k+'desc','설명',g.desc)+extraFields(g,k,i)+
               (draft.menus.length>1 ? '<label class="cfg-row"><span>소속 메뉴</span><select data-move="'+i+'">'+
                 draft.menus.map(function(opt,n){return '<option value="'+n+'"'+(n===j?' selected':'')+'>'+esc(opt.name)+'</option>';}).join('')+'</select></label>' : '')+
-              '<p class="cfg-sub">포함 제품</p>'+checks(k+'items',prodOpts,g.items)+
+              '<p class="cfg-sub">포함 제품</p>'+prodChecks(k+'items',prodOpts,g.items)+
               g.plans.map(function(pl,n){
                 return txt(k+'plans.'+n+'.label','횟수 '+(n+1),pl.label)+txt(k+'plans.'+n+'.price','가격 '+(n+1),pl.price)+
                   (g.plans.length>1?'<div class="cfg-tools"><button type="button" class="ghost-btn" data-plan="'+i+'" data-remove="'+n+'">이 횟수 삭제</button></div>':'');
@@ -977,7 +1033,7 @@
           txt(k + 'name', '코스명', c.name) + txt(k + 'price', '가격 문구', c.price) +
           txt(k + 'time', '소요 시간', c.time) + txt(k + 'base', '기반 수액', c.base) +
           txt(k + 'blurb', '설명', c.blurb) +
-          '<p class="cfg-sub">포함 제품</p>' + checks(k + 'components', prodOpts, c.components) +
+          '<p class="cfg-sub">포함 제품</p>' + prodChecks(k + 'components', prodOpts, c.components) +
           '<p class="cfg-sub">추천할 증상</p>' + checks(k + 'cw', condOpts, Object.keys(c.cw)) +
           '<p class="cfg-sub">추천할 생활 패턴</p>' + checks(k + 'pw', patOpts, Object.keys(c.pw)));
       })) +
@@ -1412,6 +1468,17 @@
   $('#courseFields').addEventListener('click', function (e){
     var b = e.target.closest('button');
     if (!b) return;
+    if (b.hasAttribute('data-prodadd')){
+      var addWrap = b.closest('.cfg-addprod');
+      var addIn = addWrap ? addWrap.querySelector('[data-prodname]') : null;
+      if (addProductTo(b.getAttribute('data-prodadd'), addIn ? addIn.value : '')) renderCourseFields();
+      else if (addIn) addIn.focus();
+      return;
+    }
+    if (b.hasAttribute('data-proddel')){
+      if (removeProduct(b.getAttribute('data-proddel'))) renderCourseFields();
+      return;
+    }
     if(b.hasAttribute('data-dup')){
       var gi=Number(b.dataset.dup),g=clone(draft.packages[gi]);
       g.no=newId('k');g.name+=' (복사)';
@@ -1479,6 +1546,16 @@
     }
     renderCourseFields(openKey);
     if (b.dataset.add==='menus') $('#courseFields [data-f="menus.'+(arr.length-1)+'.name"]').select();
+  });
+
+  $('#courseFields').addEventListener('keydown', function (e){
+    if (e.key !== 'Enter') return;
+    var t = e.target;
+    if (!t || !t.hasAttribute || !t.hasAttribute('data-prodname')) return;
+    e.preventDefault();
+    var wrap = t.closest('.cfg-addprod');
+    var btn = wrap ? wrap.querySelector('[data-prodadd]') : null;
+    if (btn) btn.click();
   });
 
   /* ---------------- 저장 ---------------- */

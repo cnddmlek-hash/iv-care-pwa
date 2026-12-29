@@ -18,6 +18,19 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
   - iPad(Safari): 공유 → 홈 화면에 추가
   - Android(Chrome): ⋮ → 앱 설치 / 홈 화면에 추가
 
+## v28 — 관리자 '포함 제품'에서 제품 직접 추가·삭제 (추천 코스 · 패키지)
+
+> 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs` 무수정 (**Apps Script 재배포 불필요** — `admin.html` 편집 화면만 변경)
+
+| 항목 | 내용 |
+| --- | --- |
+| 포함 제품 추가 | `추천 코스` 카드와 `패키지` 카드의 `포함 제품` 아래에 `새 제품명` 입력칸 + `+ 제품 추가` 버튼(입력칸에서 Enter로도 추가). 이름을 넣고 추가하면 `draft.products`에 `{id, name, exclude:[]}`가 생기고, 그 코스의 `components`(또는 패키지의 `items`)에 자동 체크되며, 위 `수액 제품` 섹션과 다른 모든 코스·패키지의 `포함 제품` 목록에도 즉시 나타난다 |
+| 중복 이름 | 같은 이름의 제품이 이미 있으면 새로 만들지 않고 그 제품을 현재 코스/패키지에 자동 체크 + 토스트 안내. 이미 체크되어 있으면 `이미 포함되어 있어요` 안내만 |
+| 포함 제품 삭제 | 각 `포함 제품` 체크박스 옆 `×` 버튼(aria-label·title `「제품명」 제품 삭제`) → confirm `「제품명」 제품을 전체 목록에서 삭제할까요?` 확인 후 `draft.products`와 모든 코스 `components`·패키지 `items`에서 제거. `×`는 체크박스 라벨 밖에 있어 토글과 충돌하지 않음 |
+| 기존 기능 | 위쪽 `수액 제품` 섹션의 `+ 제품 추가`·`삭제`·금기(`exclude`)·`↑ 위로`, 체크박스 토글, JSON 백업·복원, 원격 저장, PhotoDrive, 멀티병원(`?clinic=`) 그대로 |
+| 캐시 | `sw.js` `CACHE = 'iv-care-v28'` |
+| 검증 | `tools/verify-v28.py` — 83 PASS (정적 · 모의 서버 로그인 admin.html에서 코스/패키지 추가·중복·빈 이름·Enter·confirm 취소/확인 삭제·전체 목록 반영·기존 기능 회귀·모바일 390px 넘침 0·원격 저장 미호출·콘솔 에러 0) |
+
 ## v27 — 첫 화면 3개 선택지 런처 + 사전문진 / 비만·체중 문의 체크 → 접수표 요약
 
 > 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs` 무수정 (**Apps Script 재배포 불필요** — `admin.html` 의 `homeModes` 토글은 기존 `saveConfig`·`getConfig` 가 data JSON 을 그대로 저장·반환하므로 서버 변경 없음)
