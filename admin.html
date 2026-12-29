@@ -148,6 +148,8 @@
   .cfg-addprod{display:flex;gap:6px;margin-top:7px;align-items:stretch}
   .cfg-addprod__in{flex:1;min-width:0;font-size:12.8px;padding:7px 10px;border-radius:10px}
   .cfg-addprod__btn{flex:none;font-size:12px;padding:7px 11px;border-radius:10px;white-space:nowrap}
+  .cfg-mix{margin:7px 0 0;padding:8px 10px;border-radius:10px;background:var(--amber-1);color:#7A5312;font-size:12.2px;font-weight:700;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+  .cfg-mix-hint{margin:6px 0 10px;padding:8px 11px;border-radius:10px;background:var(--amber-1);color:#7A5312;font-size:12.2px;font-weight:700;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
   .cfg-tools{display:flex;gap:7px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap;align-items:center}
   .cfg-add{width:100%;margin-top:6px}
   .cfg-status{margin:6px 0 0;font-size:12px;line-height:1.5;min-height:1em}
@@ -933,6 +935,26 @@
       '<div class="cfg-addprod"><input type="text" class="cfg-addprod__in" data-prodname="' + path + '" placeholder="새 제품명" aria-label="포함할 새 제품명" autocomplete="off" maxlength="40">' +
       '<button type="button" class="ghost-btn cfg-addprod__btn" data-prodadd="' + path + '">+ 제품 추가</button></div>';
   }
+  /* v29: 포함 제품에 ATP 성분 + 미네랄 계열이 함께 있으면 배합금기 경고 */
+  function mixWarn(items){
+    var list = CORE.mixingIssues(items, draft.products);
+    return list.length ? '<div class="cfg-mix" data-mix="' + esc(list[0].id) + '">⚠️ ' + esc(list[0].short) + '</div>' : '';
+  }
+  function refreshMixNear(el, items){
+    var det = el.closest('details');
+    if (!det) return;
+    var old = det.querySelector('.cfg-mix');
+    var list = CORE.mixingIssues(items, draft.products);
+    if (!list.length){ if (old && old.parentNode) old.parentNode.removeChild(old); return; }
+    if (old){ old.setAttribute('data-mix', list[0].id); old.textContent = '⚠️ ' + list[0].short; return; }
+    var anchor = det.querySelector('.cfg-addprod');
+    if (!anchor) return;
+    var div = document.createElement('div');
+    div.className = 'cfg-mix';
+    div.setAttribute('data-mix', list[0].id);
+    div.textContent = '⚠️ ' + list[0].short;
+    anchor.parentNode.insertBefore(div, anchor.nextSibling);
+  }
   function addProductTo(path, rawName){
     var keys = String(path || '').split('.');
     var owner = draft[keys[0]] && draft[keys[0]][Number(keys[1])];
@@ -1000,6 +1022,7 @@
     box.innerHTML =
       '<h3 class="cfg-h">환자 화면 메뉴 <small>병원별 설정</small></h3>' +
       '<p class="sec__lead">메뉴를 펼쳐 이름을 바꾸거나 패키지를 추가하세요. 숨김 또는 비어 있는 메뉴는 표시되지 않습니다. 기간은 한국 시간 기준이며 종료일을 포함합니다. 날짜를 비우면 기간 제한이 없습니다.</p>' +
+      '<p class="cfg-mix-hint" id="cfgMixHint">배합금기 자동 안내 · 같은 코스·패키지에 ATP 성분과 미네랄 계열(마그네슘·미네랄5·미네랄9 등)을 함께 넣으면 환자 결과·접수표·동의서에 「배합금기: ATP + 미네랄 계열 혼합 금지 → 별도 라인 분리 투여」가 자동으로 표시됩니다.</p>' +
       draft.menus.map(function(m,j){
         var count = draft.packages.filter(function(g){return (g.menuId || 'main') === m.id;}).length;
         return card(m.name,'menus',j,
@@ -1014,6 +1037,7 @@
               (draft.menus.length>1 ? '<label class="cfg-row"><span>소속 메뉴</span><select data-move="'+i+'">'+
                 draft.menus.map(function(opt,n){return '<option value="'+n+'"'+(n===j?' selected':'')+'>'+esc(opt.name)+'</option>';}).join('')+'</select></label>' : '')+
               '<p class="cfg-sub">포함 제품</p>'+prodChecks(k+'items',prodOpts,g.items)+
+              mixWarn(g.items)+
               g.plans.map(function(pl,n){
                 return txt(k+'plans.'+n+'.label','횟수 '+(n+1),pl.label)+txt(k+'plans.'+n+'.price','가격 '+(n+1),pl.price)+
                   (g.plans.length>1?'<div class="cfg-tools"><button type="button" class="ghost-btn" data-plan="'+i+'" data-remove="'+n+'">이 횟수 삭제</button></div>':'');
@@ -1034,6 +1058,7 @@
           txt(k + 'time', '소요 시간', c.time) + txt(k + 'base', '기반 수액', c.base) +
           txt(k + 'blurb', '설명', c.blurb) +
           '<p class="cfg-sub">포함 제품</p>' + prodChecks(k + 'components', prodOpts, c.components) +
+          mixWarn(c.components) +
           '<p class="cfg-sub">추천할 증상</p>' + checks(k + 'cw', condOpts, Object.keys(c.cw)) +
           '<p class="cfg-sub">추천할 생활 패턴</p>' + checks(k + 'pw', patOpts, Object.keys(c.pw)));
       })) +
@@ -1462,6 +1487,7 @@
     } else {
       item[field] = item[field].filter(function (v){ return v !== el.value; });
       if (el.checked) item[field].push(el.value);
+      if (field === 'items' || field === 'components') refreshMixNear(el, item[field]);
     }
   });
 

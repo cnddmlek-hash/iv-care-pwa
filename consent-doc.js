@@ -20,6 +20,7 @@
       sec2d: '시술 후에는 충분한 수분을 섭취하고, 당일 음주와 격한 운동은 피해 주세요.',
       sec3: '3. 배합금기 및 분리 투여 안내',
       sec3a: '신데렐라(치옥트산)와 비타민C는 한 수액에 섞지 않고 분리하여 단독으로 투여합니다.',
+      sec3c: 'ATP 성분과 미네랄 계열(마그네슘·미네랄5·미네랄9 등)은 한 수액에 섞지 않고 별도 라인으로 분리하여 투여합니다.',
       sec3b: '조제 전 원장님이 환자의 건강 상태와 금기 여부를 확인합니다.',
       sec4: '4. 동의',
       agree1: '위 시술 안내와 주의사항을 안내받았으며 이해했습니다.',
@@ -45,6 +46,7 @@
       sec2d: '施術後は十分に水分をとり、当日の飲酒や激しい運動はお控えください。',
       sec3: '3. 配合禁忌・分離投与のご案内',
       sec3a: 'シンデレラ（チオクト酸）とビタミンCは同じ輸液に混ぜず、分けて単独で投与します。',
+      sec3c: 'ATP成分とミネラル系（マグネシウム・ミネラル5・ミネラル9など）は同じ輸液に混ぜず、別ラインに分けて投与します。',
       sec3b: '調合前に医師が患者さんの健康状態と禁忌の有無を確認します。',
       sec4: '4. 同意',
       agree1: '上記の施術説明と注意事項の説明を受け、理解しました。',
@@ -70,6 +72,7 @@
       sec2d: '治疗后请充分补水，当天避免饮酒和剧烈运动。',
       sec3: '3. 配伍禁忌及分开输注说明',
       sec3a: '辛德瑞拉（硫辛酸）与维生素C不混合在同一袋输液中，分开单独输注。',
+      sec3c: 'ATP成分与矿物质类（镁、矿物质5、矿物质9等）不混合在同一袋输液中，分另一条管路单独输注。',
       sec3b: '调配前由医生确认患者的健康状况及禁忌情况。',
       sec4: '4. 同意',
       agree1: '我已接受上述治疗说明及注意事项的告知，并已理解。',
@@ -95,6 +98,7 @@
       sec2d: 'After the treatment, drink plenty of fluids and avoid alcohol and strenuous exercise on the same day.',
       sec3: '3. Mixing caution and separate administration',
       sec3a: 'Cinderella (thioctic acid) and vitamin C are not mixed in the same IV; they are administered separately on their own.',
+      sec3c: 'ATP and mineral ingredients (magnesium, Minerals 5, Minerals 9, etc.) are not mixed in the same IV; they are administered separately on a separate line.',
       sec3b: 'Before preparation, the doctor checks the patient’s health status and contraindications.',
       sec4: '4. Consent',
       agree1: 'I have been informed of and understand the treatment information and precautions above.',
@@ -215,7 +219,7 @@
         '<section class="csdoc__sec"><h2 class="csdoc__h">' + esc(t.sec2) + '</h2><ul class="csdoc__ul">' +
           '<li>' + esc(t.sec2a) + '</li><li>' + esc(t.sec2b) + '</li><li>' + esc(t.sec2c) + '</li><li>' + esc(t.sec2d) + '</li></ul></section>' +
         '<section class="csdoc__sec"><h2 class="csdoc__h">' + esc(t.sec3) + '</h2><ul class="csdoc__ul">' +
-          '<li>' + esc(t.sec3a) + '</li><li>' + esc(t.sec3b) + '</li></ul></section>' +
+          '<li>' + esc(t.sec3a) + '</li><li>' + esc(t.sec3c) + '</li><li>' + esc(t.sec3b) + '</li></ul></section>' +
         '<section class="csdoc__sec"><h2 class="csdoc__h">' + esc(t.sec4) + '</h2>' +
           check(d.consented && d.agree1, t.agree1) + check(d.consented && d.agree2, t.agree2) +
           '<div class="csdoc__sign">' +
@@ -376,7 +380,7 @@
     heading(t.sec2);
     bullet(t.sec2a); bullet(t.sec2b); bullet(t.sec2c); bullet(t.sec2d);
     heading(t.sec3);
-    bullet(t.sec3a); bullet(t.sec3b);
+    bullet(t.sec3a); bullet(t.sec3c); bullet(t.sec3b);
     heading(t.sec4);
 
     function checkbox(on, label) {

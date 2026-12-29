@@ -507,6 +507,9 @@
     background:var(--amber-1);color:#7A5312;font-size:12.8px;line-height:1.6;word-break:keep-all;
   }
   .pkg-safe b{font-weight:800}
+  .pkg-safe--mix{margin-top:6px}
+  .pkg-card__mix{margin:0 15px 12px;padding:9px 11px;border-radius:12px;background:var(--amber-1);color:#7A5312;font-size:11.8px;font-weight:700;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+  .pkg-bar__mix{display:block;margin-top:3px;font-size:11.8px;font-weight:700;color:#7A5312;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
   .pkg-fine{margin:9px 2px 0;font-size:11.4px;line-height:1.6;color:var(--ink-3);word-break:keep-all}
 
   .toast{
@@ -869,6 +872,7 @@
     <div class="pkg-grid" id="pkgGrid" role="radiogroup" aria-label="선택별 패키지"></div>
     <div class="pkg-bar" id="pkgBar"></div>
     <div class="pkg-safe"><span aria-hidden="true">⚠️</span><span><b id="pkgSafeB">배합금기 주의</b> · <span id="pkgSafeT">신데렐라(치옥트산)와 비타민C는 한 수액에 섞지 않고 분리해 단독으로 투여해요. 조제 전 원장님이 확인합니다.</span></span></div>
+    <div class="pkg-safe pkg-safe--mix" id="pkgSafeMix"><span aria-hidden="true">⚠️</span><span><b id="pkgMixB">배합금기 주의</b> · <span id="pkgMixT">ATP 성분과 미네랄 계열(마그네슘·미네랄5·미네랄9 등)은 혼합 금지예요. 한 수액에 섞지 않고 별도 라인으로 따로 맞으셔야 합니다.</span></span></div>
     <p class="pkg-fine" id="pkgFine">구성·횟수·금액은 원내 기준에 따라 조정될 수 있어요. 실제 조제와 투여는 원장님 진찰 후 결정됩니다.</p>
   </div>
 </div>
@@ -1165,6 +1169,8 @@
         var x = CORE.PRODUCTS.filter(function (q){ return q.id === id; })[0];
         return x ? '<li class="pkg-item">' + esc(I18N.product(LANG, x.name)) + '</li>' : '';
       }).join('');
+      /* v29: 패키지 선택 항목에 ATP 성분과 미네랄 계열이 함께 있으면 혼합 금지 안내 */
+      var mixList = CORE.mixingIssues(p.items);
       var plans = p.plans.map(function (pl, i){
         return '<div class="pkg-plan' + (onPlan === i ? ' is-on' : '') + '" data-plan="' + i + '">' +
           '<span class="pkg-plan__n">' + esc(I18N.label(LANG, pl.label)) + '</span>' +
@@ -1180,6 +1186,7 @@
         '</div>' +
         '<ul class="pkg-items">' + items + '</ul>' +
         (pi.legend ? '<p class="pkg-legend">' + esc(pi.legend) + '</p>' : '') +
+        (mixList.length ? '<div class="pkg-card__mix" data-mix="' + esc(mixList[0].id) + '">⚠️ ' + esc(T('pkgMixShort')) + '</div>' : '') +
         '<div class="pkg-price">' + plans + '</div>' +
       '</div>';
     }).join('');
@@ -1190,8 +1197,10 @@
     if (pick){
       var pl = pick.plans[pkgSel.plan] || pick.plans[0];
       var ppi = packageText(pick);
+      var pickMix = CORE.mixingIssues(pick.items);
       barHtml += '<span class="pkg-bar__pick"><b>' + esc(T('pkgSelectedVal', { no: packageNumber(pick), name: ppi.name })) + '</b> · ' + esc(I18N.label(LANG, pl.label)) +
-        (cfg.showPrice ? ' · ' + esc(I18N.price(LANG, pl.price)) : '') + '</span>' +
+        (cfg.showPrice ? ' · ' + esc(I18N.price(LANG, pl.price)) : '') +
+        (pickMix.length ? '<span class="pkg-bar__mix" data-mix="' + esc(pickMix[0].id) + '">⚠️ ' + esc(T('pkgMixShort')) + '</span>' : '') + '</span>' +
         '<span class="pkg-bar__act">' +
           '<button class="pkg-bar__btn pkg-bar__btn--clear" id="pkgClear" type="button">' + esc(T('pkgClear')) + '</button>' +
           '<button class="pkg-bar__btn" id="pkgDone" type="button">' + esc(T('pkgDone')) + '</button>' +
@@ -1438,7 +1447,8 @@
       return {
         id:c.id, name:ci.name, price:I18N.price(LANG, c.price),
         components:comps, removed:removed, badges:badges,
-        base:ci.base, time:ci.time, mood:ci.mood, blurb:ci.blurb
+        base:ci.base, time:ci.time, mood:ci.mood, blurb:ci.blurb,
+        mixing: c.mixing || []
       };
     }
 
@@ -1451,7 +1461,7 @@
     var notes = (raw.notes || []).map(function (n){
       var d = PD('note', n.id);
       if (!d) return n;
-      return { id:n.id, level:n.level, title:d.title, text:d.text };
+      return { id:n.id, level:n.level, title:d.title, text:d.text, short:d.short || n.short || '' };
     });
     var dur = raw.duration ? durOf(raw.duration) : null;
     var durationLabel = dur ? dur.label : null;
@@ -1907,11 +1917,14 @@
       ? p.removed.map(function (r){ return '<span class="pill pill--off">' + esc(T('removedFmt', { name: r })) + '</span>'; }).join('')
       : '';
     var badgePills = p.badges.map(function (b){ return '<span class="pill pill--warn">' + esc(b) + '</span>'; }).join('');
-    var secBadges = s.badges.length ? '<div class="pills">' + pillList(s.badges, 'pill--soft') + '</div>' : '';
+    var pMix = (p.mixing && p.mixing.length) ? '<div class="pills" data-mix="' + esc(p.mixing[0].id) + '"><span class="pill pill--strong">⚠️ ' + esc(T('pkgMixShort')) + '</span></div>' : '';
+    var sMix = (s.mixing && s.mixing.length) ? '<span class="pill pill--strong">⚠️ ' + esc(T('pkgMixShort')) + '</span>' : '';
+    var secBadges = (s.badges.length || sMix) ? '<div class="pills">' + pillList(s.badges, 'pill--soft') + sMix + '</div>' : '';
 
     var notes = plan.notes.length
       ? '<p class="notes__k">' + esc(T('notesK')) + '</p>' + plan.notes.map(function (n){
-          return '<div class="note note--' + n.level + '"><span aria-hidden="true">' + (n.level === 'strong' ? '🛑' : '⚠️') + '</span>' +
+          return '<div class="note note--' + n.level + '"' + (n.id === 'mixAtpMineral' ? ' data-mix="atpMineral"' : '') + '>' +
+            '<span aria-hidden="true">' + (n.level === 'strong' ? '🛑' : '⚠️') + '</span>' +
             '<span><b>' + esc(n.title) + '</b>' + esc(n.text) + '</span></div>';
         }).join('')
       : '';
@@ -1964,6 +1977,7 @@
             '<p class="course-blurb">' + esc(p.blurb) + '</p>' +
             '<div class="pills">' + pillList(p.components) + removedPills + '</div>' +
             (badgePills ? '<div class="pills">' + badgePills + '</div>' : '') +
+            pMix +
             '<div class="meta-line"><span class="base-tag">' + esc(p.base) + '</span><span class="base-tag">' + esc(p.time) + '</span></div>' +
             primaryPrice +
           '</div>' +
@@ -2048,6 +2062,7 @@
     var plan = viewPlan(rawPlan);
     var p = plan.primary, s = plan.secondary;
     var lines = [];
+    var mixShorts = (plan.notes || []).filter(function (n){ return n.short; }).map(function (n){ return n.short; });
     if (LANG === 'ko'){
       lines.push('[사전 컨디션 상담 요약] ' + cfg.clinic + ' · ' + plan.at);
       lines.push('주 증상: ' + (plan.tags.join(' · ') || '-'));
@@ -2056,6 +2071,7 @@
       lines.push('생활 패턴: ' + (plan.patternLabels.join(' · ') || '-'));
       lines.push('안전 확인: ' + plan.safetyLabel);
       if (plan.notes.length) lines.push('주의: ' + plan.notes.map(function (n){ return n.title; }).join(' / '));
+      if (mixShorts.length) lines.push(mixShorts.join(' / '));
       lines.push('1순위: ' + p.name + ' (' + p.components.join(', ') + ') · ' + p.base);
       lines.push('보조: ' + s.name);
       lines.push('※ 원장님 진찰 후 최종 확인 필요');
@@ -2067,6 +2083,7 @@
       lines.push('生活習慣: ' + (plan.patternLabels.join(' · ') || '-'));
       lines.push('安全確認: ' + plan.safetyLabel);
       if (plan.notes.length) lines.push('注意: ' + plan.notes.map(function (n){ return n.title; }).join(' / '));
+      if (mixShorts.length) lines.push(mixShorts.join(' / '));
       lines.push('1位: ' + p.name + ' (' + p.components.join(', ') + ') · ' + p.base);
       lines.push('補助: ' + s.name);
       lines.push('※ 院長の診察後の最終確認が必要');
@@ -2078,6 +2095,7 @@
       lines.push('Lifestyle: ' + (plan.patternLabels.join(' · ') || '-'));
       lines.push('Safety check: ' + plan.safetyLabel);
       if (plan.notes.length) lines.push('Notes: ' + plan.notes.map(function (n){ return n.title; }).join(' / '));
+      if (mixShorts.length) lines.push(mixShorts.join(' / '));
       lines.push('Top: ' + p.name + ' (' + p.components.join(', ') + ') · ' + p.base);
       lines.push('Alternative: ' + s.name);
       lines.push('※ Final confirmation by the doctor is required');
@@ -2089,6 +2107,7 @@
       lines.push('生活习惯: ' + (plan.patternLabels.join(' · ') || '-'));
       lines.push('安全确认: ' + plan.safetyLabel);
       if (plan.notes.length) lines.push('注意: ' + plan.notes.map(function (n){ return n.title; }).join(' / '));
+      if (mixShorts.length) lines.push(mixShorts.join(' / '));
       lines.push('首选: ' + p.name + ' (' + p.components.join(', ') + ') · ' + p.base);
       lines.push('备选: ' + s.name);
       lines.push('※ 需要医生诊查后最终确认');
@@ -2128,9 +2147,10 @@
   function rcNotes(plan){
     if (!plan.notes.length) return '';
     return '<div class="rc-warns">' + plan.notes.map(function (n){
-      return '<div class="rc-warn' + (n.level === 'strong' ? ' rc-warn--strong' : '') + '">' +
+      return '<div class="rc-warn' + (n.level === 'strong' ? ' rc-warn--strong' : '') + '"' +
+        (n.id === 'mixAtpMineral' ? ' data-mix="atpMineral"' : '') + '>' +
         '<span class="rc-warn__h">' + esc((n.level === 'strong' ? T('rcRequired') : T('rcCaution')) + n.title) + '</span>' +
-        esc(n.text) + '</div>';
+        esc(n.short || n.text) + '</div>';
     }).join('') + '</div>';
   }
 
@@ -2332,7 +2352,7 @@
         box(n.level === 'strong' ? 2.6 : 1.8, function (pad){
           put((n.level === 'strong' ? T('rcRequired') : T('rcCaution')) + n.title,
             { px: 19, weight: 800, indent: pad, maxW: CW - pad * 2, gap: 1.5 });
-          put(n.text, { px: 18, weight: 600, indent: pad, maxW: CW - pad * 2 });
+          put(n.short || n.text, { px: 18, weight: 600, indent: pad, maxW: CW - pad * 2 });
         });
       });
 
@@ -2870,6 +2890,8 @@
       $('#pkgLead').textContent = T('pkgLead');
       $('#pkgSafeB').textContent = T('pkgSafeB');
       $('#pkgSafeT').textContent = T('pkgSafeT');
+      if ($('#pkgMixB')) $('#pkgMixB').textContent = T('pkgSafeB');
+      if ($('#pkgMixT')) $('#pkgMixT').textContent = T('pkgMixT');
       $('#pkgFine').textContent = T('pkgFine');
       $('#pkgClose').setAttribute('aria-label', T('closeAria'));
       $('#pkgGrid').setAttribute('aria-label', T('pkgAria'));

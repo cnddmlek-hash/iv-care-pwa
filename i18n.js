@@ -89,6 +89,8 @@
       pkgLead: '받고 싶은 패키지를 눌러 선택해 보세요. 회차 안에 원하는 항목을 골라 받는 구성이에요.',
       pkgChecked: '✓ 선택됨', pkgHint: '패키지를 누르면 선택돼요', pkgClear: '선택 해제', pkgDone: '닫기',
       pkgSafeB: '배합금기 주의', pkgSafeT: '신데렐라(치옥트산)와 비타민C는 한 수액에 섞지 않고 분리해 단독으로 투여해요. 조제 전 원장님이 확인합니다.',
+      pkgMixT: 'ATP 성분과 미네랄 계열(마그네슘·미네랄5·미네랄9 등)은 혼합 금지예요. 한 수액에 섞지 않고 별도 라인으로 따로 맞으셔야 합니다.',
+      pkgMixShort: '배합금기: ATP + 미네랄 계열 혼합 금지 → 별도 라인 분리 투여',
       pkgFine: '구성·횟수·금액은 원내 기준에 따라 조정될 수 있어요. 실제 조제와 투여는 원장님 진찰 후 결정됩니다.',
       pkgAria: '선택별 패키지', pkgSelDone: '닫기', pkgSelectedVal: '✓ {no} {name}',
       sumTitle: '상담 요약', sumLead: '접수처·원장님께 전달할 요약이에요. 글자를 꾸욱 눌러 직접 복사하셔도 돼요.',
@@ -219,6 +221,8 @@
       pkgLead: '受けたいパッケージを押して選択してください。回数内で好きな項目を選べる構成です。',
       pkgChecked: '✓ 選択済み', pkgHint: 'パッケージを押すと選択されます', pkgClear: '選択解除', pkgDone: '閉じる',
       pkgSafeB: '配合禁忌の注意', pkgSafeT: 'シンデレラ（チオクト酸）とビタミンCは同じ輸液に混ぜず、分けて単独で投与します。調合前に院長が確認します。',
+      pkgMixT: 'ATP成分とミネラル系（マグネシウム・ミネラル5・ミネラル9など）は混合禁止です。同じ輸液に混ぜず、別ラインで分けて投与する必要があります。',
+      pkgMixShort: '配合禁忌：ATP＋ミネラル系の混合禁止 → 別ラインで分離投与',
       pkgFine: '構成・回数・金額は院内基準により調整される場合があります。実際の調合と投与は院長の診察後に決定されます。',
       pkgAria: '選択式パッケージ', pkgSelDone: '閉じる', pkgSelectedVal: '✓ {no} {name}',
       sumTitle: '相談サマリー', sumLead: '受付・院長にお渡しするサマリーです。文字を長押しして直接コピーもできます。',
@@ -347,6 +351,8 @@
       pkgLead: '点击选择想接受的套餐。在次数内可以自选想要的项目。',
       pkgChecked: '✓ 已选择', pkgHint: '点击套餐即可选择', pkgClear: '取消选择', pkgDone: '关闭',
       pkgSafeB: '配伍禁忌注意', pkgSafeT: '辛德瑞拉（硫辛酸）与维生素C不混合在同一袋输液中，分开单独输注。调配前由医生确认。',
+      pkgMixT: 'ATP成分与矿物质类（镁、矿物质5、矿物质9等）禁止混合。请勿混在同一袋输液中，需分另一条管路单独输注。',
+      pkgMixShort: '配伍禁忌：ATP＋矿物质类混合禁止 → 分另一条管路单独输注',
       pkgFine: '构成·次数·金额可能根据院内标准调整。实际调配和输注由医生诊查后决定。',
       pkgAria: '自选套餐', pkgSelDone: '关闭', pkgSelectedVal: '✓ {no} {name}',
       sumTitle: '咨询摘要', sumLead: '这是交给前台·医生的摘要。长按文字也可以直接复制。',
@@ -475,6 +481,8 @@
       pkgLead: 'Tap a package you’d like. Within your sessions, you can choose the items you want.',
       pkgChecked: '✓ Selected', pkgHint: 'Tap a package to select it', pkgClear: 'Clear selection', pkgDone: 'Close',
       pkgSafeB: 'Mixing caution', pkgSafeT: 'Cinderella (thioctic acid) and vitamin C are not mixed in the same IV; they are given separately on their own. The doctor checks before preparation.',
+      pkgMixT: 'ATP and mineral ingredients (magnesium, Minerals 5, Minerals 9, etc.) must not be mixed. Do not combine them in one IV — they are given separately on a separate line.',
+      pkgMixShort: 'Mixing warning: no ATP + mineral combination → give on a separate line',
       pkgFine: 'Contents, sessions, and prices may be adjusted by clinic policy. Actual preparation and administration are decided after the doctor’s examination.',
       pkgAria: 'Choose-your-own packages', pkgSelDone: 'Close', pkgSelectedVal: '✓ {no} {name}',
       sumTitle: 'Consultation summary', sumLead: 'This summary is for reception and the doctor. You can also press and hold the text to copy it.',
@@ -562,7 +570,8 @@
         intensity: { title: '증상이 심하다고 하심', text: '증상 정도가 심하다고 하셨어요. 접수할 때 원장님께 먼저 알려 주세요.' },
         unknown: { title: '안전 확인 미응답', text: '건강 상태 확인에 답하지 않으셨어요. 조제 전 원장님이 직접 확인해 주세요.' },
         triageUrgent: { title: '진찰 우선 — 외상·응급 증상', text: '다침·충격·출혈·갑작스러운 심한 증상은 수액보다 먼저 원장님 진찰(또는 응급·외상 진료)이 필요해요.' },
-        triageEnt: { title: '진찰 우선 — 이비인후 국소 증상', text: '귀·코·목의 국소 증상은 수액만으로 다룰 수 없어요. 먼저 원장님 진찰로 원인을 확인해요.' }
+        triageEnt: { title: '진찰 우선 — 이비인후 국소 증상', text: '귀·코·목의 국소 증상은 수액만으로 다룰 수 없어요. 먼저 원장님 진찰로 원인을 확인해요.' },
+        mixAtpMineral: { title: '배합금기 — ATP + 미네랄 계열', text: 'ATP 성분과 미네랄 계열(마그네슘·미네랄5·미네랄9 등)은 혼합 금지예요. 한 수액에 섞지 않고 별도 라인으로 따로 맞으셔야 합니다.', short: '배합금기: ATP + 미네랄 계열 혼합 금지 → 별도 라인 분리 투여' }
       },
       triage: {
         urgent: { tag: '진찰 우선 · 외상·응급', title: '진찰 우선 — 외상·응급 증상',
@@ -662,7 +671,8 @@
         intensity: { title: '症状が強いとのこと', text: '症状がつらいとのことでした。受付の際に院長へ先にお伝えください。' },
         unknown: { title: '安全確認 未回答', text: '健康状態の確認にお答えいただけませんでした。調合前に院長が直接確認します。' },
         triageUrgent: { title: '診察優先 — 外傷・救急の症状', text: '怪我・衝撃・出血・急な強い症状は、輸液より先に院長の診察（または救急・外傷診療）が必要です。' },
-        triageEnt: { title: '診察優先 — 耳鼻咽喉の局所症状', text: '耳・鼻・のどの局所症状は輸液だけでは対応できません。まず院長の診察で原因を確認します。' }
+        triageEnt: { title: '診察優先 — 耳鼻咽喉の局所症状', text: '耳・鼻・のどの局所症状は輸液だけでは対応できません。まず院長の診察で原因を確認します。' },
+        mixAtpMineral: { title: '配合禁忌 — ATP＋ミネラル系', text: 'ATP成分とミネラル系（マグネシウム・ミネラル5・ミネラル9など）は混合禁止です。同じ輸液に混ぜず、別ラインで分けて投与する必要があります。', short: '配合禁忌：ATP＋ミネラル系の混合禁止 → 別ラインで分離投与' }
       },
       triage: {
         urgent: { tag: '診察優先・外傷／救急', title: '輸液より先に院長の診察が必要です',
@@ -770,7 +780,8 @@
         intensity: { title: '表示症状严重', text: '您提到症状较重。接诊时请先告知医生。' },
         unknown: { title: '未回答安全确认', text: '您没有回答健康状况确认。调配前请医生直接确认。' },
         triageUrgent: { title: '诊查优先 — 外伤·急症症状', text: '受伤、撞击、出血或突发严重症状，应先让医生诊查（或去急诊、外伤门诊），输液在其后。' },
-        triageEnt: { title: '诊查优先 — 耳鼻喉局部症状', text: '耳、鼻、喉的局部症状单靠输液无法处理。请先让医生诊查确认原因。' }
+        triageEnt: { title: '诊查优先 — 耳鼻喉局部症状', text: '耳、鼻、喉的局部症状单靠输液无法处理。请先让医生诊查确认原因。' },
+        mixAtpMineral: { title: '配伍禁忌 — ATP＋矿物质类', text: 'ATP成分与矿物质类（镁、矿物质5、矿物质9等）禁止混合。请勿混在同一袋输液中，需分另一条管路单独输注。', short: '配伍禁忌：ATP＋矿物质类混合禁止 → 分另一条管路单独输注' }
       },
       triage: {
         urgent: { tag: '诊查优先·外伤/急症', title: '比输液更重要的是先让医生诊查',
@@ -878,7 +889,8 @@
         intensity: { title: 'Symptoms reported as severe', text: 'You mentioned your symptoms feel severe. Please tell the doctor first at reception.' },
         unknown: { title: 'Safety check not answered', text: 'You didn’t answer the health check. The doctor will confirm directly before preparation.' },
         triageUrgent: { title: 'Doctor first — trauma/emergency symptoms', text: 'Injury, impact, bleeding, or sudden severe symptoms need a doctor’s exam (or emergency/trauma care) before any IV.' },
-        triageEnt: { title: 'Doctor first — ENT local symptoms', text: 'Local symptoms of the ear, nose, or throat need the doctor’s exam to find the cause first. An IV alone cannot address them.' }
+        triageEnt: { title: 'Doctor first — ENT local symptoms', text: 'Local symptoms of the ear, nose, or throat need the doctor’s exam to find the cause first. An IV alone cannot address them.' },
+        mixAtpMineral: { title: 'Mixing warning — ATP + minerals', text: 'ATP and mineral ingredients (magnesium, Minerals 5, Minerals 9, etc.) must not be mixed. Do not combine them in one IV — they are given separately on a separate line.', short: 'Mixing warning: no ATP + mineral combination → give on a separate line' }
       },
       triage: {
         urgent: { tag: 'Doctor first · Trauma/Emergency', title: 'See the doctor before any IV',
