@@ -536,7 +536,7 @@
 <div class="modal" id="archiveModal" hidden>
   <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="archiveModalTitle">
     <div class="modal__head">
-      <div><h2 id="archiveModalTitle">비급여 수액 시술 동의서</h2></div>
+      <div><h2 id="archiveModalTitle">비급여 치료 동의서</h2></div>
       <button class="x-btn" id="archiveModalClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="archive__doc" id="archiveDoc"></div>
@@ -1254,7 +1254,7 @@
     box.innerHTML =
       '<h3 class="cfg-h">환자 화면 메뉴 <small>병원별 설정</small></h3>' +
       '<p class="sec__lead">메뉴를 펼쳐 이름을 바꾸거나 패키지를 추가하세요. 숨김 또는 비어 있는 메뉴는 표시되지 않습니다. 기간은 한국 시간 기준이며 종료일을 포함합니다. 날짜를 비우면 기간 제한이 없습니다.</p>' +
-      '<p class="cfg-mix-hint" id="cfgMixHint">배합금기 자동 안내 · 같은 코스·패키지에 ATP 성분과 미네랄 계열(마그네슘·미네랄5·미네랄9 등), 또는 글루타치온과 치옥트산(티옥트산·신데렐라)을 함께 넣으면 환자 결과·접수표·동의서에 「배합금기: … 혼합 금지 → 별도 라인 분리 투여」 경고가 자동으로 표시됩니다.</p>' +
+      '<p class="cfg-mix-hint" id="cfgMixHint">배합금기 자동 안내 · 같은 코스·패키지에 ATP 성분과 미네랄 계열(마그네슘·미네랄5·미네랄9 등), 또는 글루타치온과 치옥트산(티옥트산·신데렐라)을 함께 넣으면 환자 결과·접수표에 「배합금기: … 혼합 금지 → 별도 라인 분리 투여」 경고가 자동으로 표시됩니다.</p>' +
       draft.menus.map(function(m,j){
         var count = draft.packages.filter(function(g){return (g.menuId || 'main') === m.id;}).length;
         return card(m.name,'menus',j,
@@ -2346,7 +2346,7 @@
     var list = $('#archiveList');
     if (!list) return;
     if (!archiveItems.length){
-      list.innerHTML = '<p class="stats__empty">아직 저장된 동의서가 없어요. 환자 화면 결과에서 「✍️ 비급여 동의서 작성 → 태블릿 보관함에 저장」으로 보관할 수 있어요.</p>';
+      list.innerHTML = '<p class="stats__empty">아직 저장된 동의서가 없어요. 환자 화면 결과에서 「✍️ 비급여 동의서 작성 → 확인」을 누르면 이 태블릿 보관함에 자동으로 저장돼요.</p>';
       return;
     }
     list.innerHTML = archiveItems.map(function (e){

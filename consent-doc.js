@@ -1,4 +1,4 @@
-/* 비급여 수액 시술 동의서 — 문서 텍스트(KO/EN/JA/ZH) · 인쇄(A4/80mm) · PNG 렌더 (index.html · admin.html 공용)
+/* 비급여 치료 동의서 — 문서 텍스트(KO/EN/JA/ZH) · 인쇄(A4/80mm) · PNG 렌더 (index.html · admin.html 공용)
  * 환자 성명·서명은 이 파일의 어느 함수에서도 외부로 전송하지 않는다.
  * window.IVCONSENT = { text(lang), build(v), html(v), print(v), pngBlob(v), download(blob, name), fileBase(dateStr, lang) }
  */
@@ -7,25 +7,20 @@
 
   var TEXT = {
     ko: {
-      title: '비급여 수액 시술 동의서',
-      sub: '비급여(자비) 수액 시술에 대한 안내 및 동의',
+      title: '비급여 치료 동의서',
+      sub: '비급여(자비) 치료에 대한 안내 및 동의',
       date: '날짜', patient: '환자 성명', signature: '서명',
       course: '선택 코스', components: '포함 성분', pkg: '패키지', amount: '금액', none: '—',
-      sec1: '1. 시술 안내 (비급여)',
-      sec1body: '본 시술은 비급여(자비 부담) 시술로, 의료진의 진찰 후 시행 여부가 결정됩니다. 같은 시술이라도 개인의 건강 상태와 체질에 따라 반응과 회복 속도에 개인차가 있을 수 있습니다.',
+      sec1: '1. 치료 안내 (비급여)',
+      sec1body: '본 치료는 비급여(자비 부담) 치료로, 의료진의 진찰 후 시행 여부가 결정됩니다. 같은 치료라도 개인의 건강 상태와 체질에 따라 반응과 회복 속도에 개인차가 있을 수 있습니다.',
       sec2: '2. 주요 주의사항 및 부작용',
       sec2a: '주사 부위에 멍, 부기, 통증이 생길 수 있습니다.',
       sec2b: '드물게 어지럼증, 메스꺼움, 두드러기, 발진, 호흡 불편 등 알레르기 반응이 나타날 수 있습니다.',
       sec2c: '이런 증상이 나타나면 즉시 의료진에게 말씀해 주세요.',
-      sec2d: '시술 후에는 충분한 수분을 섭취하고, 당일 음주와 격한 운동은 피해 주세요.',
-      sec3: '3. 배합금기 및 분리 투여 안내',
-      sec3a: '신데렐라(치옥트산)와 비타민C는 한 수액에 섞지 않고 분리하여 단독으로 투여합니다.',
-      sec3c: 'ATP 성분과 미네랄 계열(마그네슘·미네랄5·미네랄9 등)은 한 수액에 섞지 않고 별도 라인으로 분리하여 투여합니다.',
-      sec3d: '글루타치온(백옥)과 치옥트산(티옥트산·신데렐라)은 한 수액에 섞지 않고 별도 라인으로 분리하여 투여합니다.',
-      sec3b: '조제 전 원장님이 환자의 건강 상태와 금기 여부를 확인합니다.',
-      sec4: '4. 동의',
-      agree1: '위 시술 안내와 주의사항을 안내받았으며 이해했습니다.',
-      agree2: '본 비급여 수액 시술을 받는 것에 동의합니다.',
+      sec2d: '치료 후에는 충분한 수분을 섭취하고, 당일 음주와 격한 운동은 피해 주세요.',
+      sec4: '3. 확인 및 서명',
+      agree1: '위 치료 안내와 주의사항을 안내받았으며 이해했습니다.',
+      agree2: '본 비급여 치료를 받는 것에 동의합니다.',
       agreed: '동의함',
       signLabel: '환자 성명 (서명)',
       signDate: '작성일',
@@ -34,25 +29,20 @@
       footer: '본 동의서는 원내 보관용입니다.'
     },
     ja: {
-      title: '自費輸液施術 同意書',
-      sub: '自費輸液施術に関するご案内と同意',
+      title: '自費治療 同意書',
+      sub: '自費治療に関するご案内と同意',
       date: '日付', patient: '患者氏名', signature: '署名',
       course: '選択コース', components: '含まれる成分', pkg: 'パッケージ', amount: '金額', none: '—',
-      sec1: '1. 施術のご案内（自費）',
-      sec1body: '本施術は自費負担の施術であり、医師の診察後に実施の可否を決定します。同じ施術でも、健康状態や体質によって反応や回復の早さに個人差があります。',
+      sec1: '1. 治療のご案内（自費）',
+      sec1body: '本治療は自費負担の治療であり、医師の診察後に実施の可否を決定します。同じ治療でも、健康状態や体質によって反応や回復の早さに個人差があります。',
       sec2: '2. 主な注意事項・副作用',
       sec2a: '注射部位に内出血、腫れ、痛みが出ることがあります。',
       sec2b: 'まれにめまい、吐き気、じんましん、発疹、息苦しさなどのアレルギー反応が現れることがあります。',
       sec2c: 'このような症状が現れた場合は、すぐに医療スタッフにお伝えください。',
-      sec2d: '施術後は十分に水分をとり、当日の飲酒や激しい運動はお控えください。',
-      sec3: '3. 配合禁忌・分離投与のご案内',
-      sec3a: 'シンデレラ（チオクト酸）とビタミンCは同じ輸液に混ぜず、分けて単独で投与します。',
-      sec3c: 'ATP成分とミネラル系（マグネシウム・ミネラル5・ミネラル9など）は同じ輸液に混ぜず、別ラインに分けて投与します。',
-      sec3d: 'グルタチオン（白玉）とチオクト酸（シンデレラ）は同じ輸液に混ぜず、別ラインに分けて投与します。',
-      sec3b: '調合前に医師が患者さんの健康状態と禁忌の有無を確認します。',
-      sec4: '4. 同意',
-      agree1: '上記の施術説明と注意事項の説明を受け、理解しました。',
-      agree2: '本日の自費輸液施術を受けることに同意します。',
+      sec2d: '治療後は十分に水分をとり、当日の飲酒や激しい運動はお控えください。',
+      sec4: '3. 確認・署名',
+      agree1: '上記の治療説明と注意事項の説明を受け、理解しました。',
+      agree2: '本日の自費治療を受けることに同意します。',
       agreed: '同意する',
       signLabel: '患者氏名（署名）',
       signDate: '作成日',
@@ -61,8 +51,8 @@
       footer: '本同意書は院内保管用です。'
     },
     zh: {
-      title: '自费输液治疗同意书',
-      sub: '关于自费输液治疗的说明与同意',
+      title: '自费治疗同意书',
+      sub: '关于自费治疗的说明与同意',
       date: '日期', patient: '患者姓名', signature: '签名',
       course: '选择方案', components: '包含成分', pkg: '套餐', amount: '金额', none: '—',
       sec1: '1. 治疗说明（自费）',
@@ -72,14 +62,9 @@
       sec2b: '少数情况下可能出现头晕、恶心、荨麻疹、皮疹、呼吸不畅等过敏反应。',
       sec2c: '如出现上述症状，请立即告知医护人员。',
       sec2d: '治疗后请充分补水，当天避免饮酒和剧烈运动。',
-      sec3: '3. 配伍禁忌及分开输注说明',
-      sec3a: '辛德瑞拉（硫辛酸）与维生素C不混合在同一袋输液中，分开单独输注。',
-      sec3c: 'ATP成分与矿物质类（镁、矿物质5、矿物质9等）不混合在同一袋输液中，分另一条管路单独输注。',
-      sec3d: '谷胱甘肽（白玉）与硫辛酸（灰姑娘）不混合在同一袋输液中，分另一条管路单独输注。',
-      sec3b: '调配前由医生确认患者的健康状况及禁忌情况。',
-      sec4: '4. 同意',
+      sec4: '3. 确认与签名',
       agree1: '我已接受上述治疗说明及注意事项的告知，并已理解。',
-      agree2: '我同意接受本次自费输液治疗。',
+      agree2: '我同意接受本次自费治疗。',
       agreed: '同意',
       signLabel: '患者姓名（签名）',
       signDate: '填写日期',
@@ -88,25 +73,20 @@
       footer: '本同意书仅供院内保管使用。'
     },
     en: {
-      title: 'Self-Pay IV Therapy Consent Form',
-      sub: 'Information and consent for self-pay IV therapy',
+      title: 'Non-covered Treatment Consent Form',
+      sub: 'Information and consent for non-covered treatment',
       date: 'Date', patient: 'Patient name', signature: 'Signature',
       course: 'Selected course', components: 'Included ingredients', pkg: 'Package', amount: 'Amount', none: '—',
-      sec1: '1. About the treatment (self-pay)',
-      sec1body: 'This treatment is self-pay (not covered). Whether it is performed is decided after the doctor’s examination. Even for the same treatment, responses and recovery time may vary by individual health status and constitution.',
+      sec1: '1. About the treatment (non-covered)',
+      sec1body: 'This treatment is non-covered (self-pay). Whether it is performed is decided after the doctor’s examination. Even for the same treatment, responses and recovery time may vary by individual health status and constitution.',
       sec2: '2. Main precautions and side effects',
       sec2a: 'Bruising, swelling, or pain may occur at the injection site.',
       sec2b: 'Rarely, allergic reactions such as dizziness, nausea, hives, rash, or trouble breathing may occur.',
       sec2c: 'If any of these symptoms appear, please tell the medical staff immediately.',
       sec2d: 'After the treatment, drink plenty of fluids and avoid alcohol and strenuous exercise on the same day.',
-      sec3: '3. Mixing caution and separate administration',
-      sec3a: 'Cinderella (thioctic acid) and vitamin C are not mixed in the same IV; they are administered separately on their own.',
-      sec3c: 'ATP and mineral ingredients (magnesium, Minerals 5, Minerals 9, etc.) are not mixed in the same IV; they are administered separately on a separate line.',
-      sec3d: 'Glutathione (White Jade) and thioctic acid (Cinderella) are not mixed in the same IV; they are administered separately on a separate line.',
-      sec3b: 'Before preparation, the doctor checks the patient’s health status and contraindications.',
-      sec4: '4. Consent',
+      sec4: '3. Confirmation and signature',
       agree1: 'I have been informed of and understand the treatment information and precautions above.',
-      agree2: 'I consent to receiving this self-pay IV therapy.',
+      agree2: 'I consent to receiving this non-covered treatment.',
       agreed: 'Agreed',
       signLabel: 'Patient name (signature)',
       signDate: 'Date of signing',
@@ -222,8 +202,6 @@
         '<section class="csdoc__sec"><h2 class="csdoc__h">' + esc(t.sec1) + '</h2><p class="csdoc__p">' + esc(t.sec1body) + '</p></section>' +
         '<section class="csdoc__sec"><h2 class="csdoc__h">' + esc(t.sec2) + '</h2><ul class="csdoc__ul">' +
           '<li>' + esc(t.sec2a) + '</li><li>' + esc(t.sec2b) + '</li><li>' + esc(t.sec2c) + '</li><li>' + esc(t.sec2d) + '</li></ul></section>' +
-        '<section class="csdoc__sec"><h2 class="csdoc__h">' + esc(t.sec3) + '</h2><ul class="csdoc__ul">' +
-          '<li>' + esc(t.sec3a) + '</li><li>' + esc(t.sec3c) + '</li><li>' + esc(t.sec3d) + '</li><li>' + esc(t.sec3b) + '</li></ul></section>' +
         '<section class="csdoc__sec"><h2 class="csdoc__h">' + esc(t.sec4) + '</h2>' +
           check(d.consented && d.agree1, t.agree1) + check(d.consented && d.agree2, t.agree2) +
           '<div class="csdoc__sign">' +
@@ -383,8 +361,6 @@
     para(t.sec1body, M, CW, 22, 400, 33);
     heading(t.sec2);
     bullet(t.sec2a); bullet(t.sec2b); bullet(t.sec2c); bullet(t.sec2d);
-    heading(t.sec3);
-    bullet(t.sec3a); bullet(t.sec3c); bullet(t.sec3d); bullet(t.sec3b);
     heading(t.sec4);
 
     function checkbox(on, label) {

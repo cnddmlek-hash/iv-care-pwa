@@ -248,12 +248,12 @@
   .ana__d{display:block;font-size:12.4px;color:var(--ink-2);margin-top:2px;line-height:1.5}
 
   /* ---------- composer ---------- */
-  .composer{flex:none;padding:6px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 76%,rgba(251,247,242,0))}
+  .composer{flex:none;padding:6px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) calc(100% - 10px),rgba(251,247,242,0))}
   .composer__inner{max-width:1020px;margin:0 auto}
-  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 9px;scrollbar-width:none}
-  .chips::-webkit-scrollbar{display:none}
+  /* v33: 칩 자동 줄바꿈 — 가로 스크롤 대신 여러 줄로 내려 칩이 잘리지 않게 */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 2px 9px}
   .chip{
-    flex:none;display:inline-flex;align-items:center;gap:6px;
+    flex:0 1 auto;min-width:0;max-width:100%;text-align:left;display:inline-flex;align-items:center;gap:6px;
     background:#fff;border:1.5px solid var(--line);border-radius:99px;
     padding:9px 14px;font-size:13.4px;font-weight:700;color:var(--ink);cursor:pointer;
     box-shadow:var(--shadow-s);transition:transform .12s,border-color .15s,background .15s,color .15s;
@@ -495,13 +495,19 @@
   .pkg-bar__hint{font-size:12.8px;color:var(--ink-3);flex:1 1 auto}
   .pkg-bar__pick{font-size:13.2px;color:var(--ink-2);flex:1 1 170px;min-width:0;line-height:1.45;word-break:keep-all}
   .pkg-bar__pick b{color:var(--coral-d);font-weight:800}
-  .pkg-bar__act{display:flex;gap:6px;flex:none;margin-left:auto}
+  .pkg-bar__act{display:flex;gap:6px;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
   .pkg-bar__btn{
-    flex:none;font-family:inherit;font-size:12.6px;font-weight:800;border-radius:99px;padding:9px 13px;cursor:pointer;
+    flex:0 1 auto;font-family:inherit;font-size:12.6px;font-weight:800;border-radius:99px;padding:9px 13px;cursor:pointer;
     border:1px solid var(--line);background:#fff;color:var(--ink-2);box-shadow:var(--shadow-s);white-space:nowrap;
   }
   .pkg-bar__btn:active{transform:scale(.96)}
   .pkg-bar__btn--clear{color:var(--coral-d);border-color:rgba(var(--coral-rgb),.4);background:var(--coral-1)}
+  /* v33: 선택한 패키지로 바로 실행 — 동의서 작성 · 접수표 출력 */
+  .pkg-bar__btn--go{color:var(--mint-d);border-color:rgba(89,183,162,.55);background:var(--mint-1)}
+  @media (max-width:560px){
+    .pkg-bar__act{flex:1 1 100%;margin-left:0}
+    .pkg-bar__btn{flex:1 1 auto;text-align:center}
+  }
   .pkg-safe{
     display:flex;gap:9px;margin-top:12px;padding:12px 13px;border-radius:14px;
     background:var(--amber-1);color:#7A5312;font-size:12.8px;line-height:1.6;word-break:keep-all;
@@ -595,7 +601,7 @@
     .rc-care__t{font-size:9.6px;font-weight:800;line-height:1.45}
   }
 
-  /* ---------- 비급여 동의서 모달 ---------- */
+  /* ---------- 비급여 치료 동의서 모달 ---------- */
   .btn--consent{background:var(--mint-1);border-color:rgba(89,183,162,.55);color:var(--mint-d);flex:none}
   .btn--consent:hover{color:var(--mint-d)}
   .modal--consent{align-items:flex-start;padding:10px}
@@ -619,6 +625,8 @@
   .sigpad__hint{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:13px;font-weight:700;color:var(--ink-3)}
   .consent__acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
   .consent__acts .btn{font-size:13px;padding:12px 13px;border-radius:14px;flex:1 1 auto}
+  /* v33: 환자용 메인 「확인」 버튼 — 누르면 태블릿 보관함에 자동 저장 */
+  .consent__acts .btn--consent-ok{flex:1 1 100%;font-size:15px;font-weight:800;padding:14px 16px}
   .consent__acts .btn--print{background:var(--coral-1);border-color:rgba(var(--coral-rgb),.5);color:var(--coral-d)}
   @media (max-width:560px){
     .modal--consent{padding:6px}
@@ -878,11 +886,11 @@
   </div>
 </div>
 
-<!-- ================= consent modal (비급여 수액 시술 동의서) ================= -->
+<!-- ================= consent modal (비급여 치료 동의서) ================= -->
 <div class="modal modal--consent" id="consentModal" hidden>
   <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
     <div class="modal__head">
-      <div><h2 id="consentTitle">비급여 수액 시술 동의서</h2></div>
+      <div><h2 id="consentTitle">비급여 치료 동의서</h2></div>
       <button class="x-btn" id="consentClose" type="button" aria-label="닫기">✕</button>
     </div>
     <p class="modal__lead" id="consentLead"></p>
@@ -901,8 +909,8 @@
         <div class="sigpad"><canvas id="sigPad" width="600" height="170"></canvas><span class="sigpad__hint" id="sigHint"></span></div>
       </div>
       <div class="consent__acts">
+        <button class="btn btn--primary btn--consent-ok" type="button" id="consentConfirm"></button>
         <button class="btn btn--ghost btn--print" type="button" id="consentPrint"></button>
-        <button class="btn btn--ghost" type="button" id="consentArchive"></button>
         <button class="btn btn--ghost" type="button" id="consentPng"></button>
         <button class="btn btn--ghost" type="button" id="consentClose2"></button>
       </div>
@@ -1217,6 +1225,8 @@
         (cfg.showPrice ? ' · ' + esc(I18N.price(LANG, pl.price)) : '') +
         pickMixHtml + '</span>' +
         '<span class="pkg-bar__act">' +
+          '<button class="pkg-bar__btn pkg-bar__btn--go" id="pkgConsent" type="button">' + esc(T('pkgActConsent')) + '</button>' +
+          '<button class="pkg-bar__btn pkg-bar__btn--go" id="pkgReceipt" type="button">' + esc(T('pkgActReceipt')) + '</button>' +
           '<button class="pkg-bar__btn pkg-bar__btn--clear" id="pkgClear" type="button">' + esc(T('pkgClear')) + '</button>' +
           '<button class="pkg-bar__btn" id="pkgDone" type="button">' + esc(T('pkgDone')) + '</button>' +
         '</span>';
@@ -1298,6 +1308,18 @@
   $('#pkgBar').addEventListener('click', function (e){
     if (e.target.closest('#pkgClear')){ pkgSel = null; renderPackages(); return; }
     if (e.target.closest('#pkgDone')){ closePackages(); return; }
+    if (e.target.closest('#pkgReceipt')){ printPackageReceipt(); return; }
+    if (e.target.closest('#pkgConsent')){
+      if (!pkgSel || !pkgById(pkgSel.no)) return;
+      if (st.plan && !resultView.hidden){
+        closePackages();
+        if (consentModal.hidden) openConsent();
+      } else {
+        pkgModal.hidden = true;
+        openConsent();
+      }
+      return;
+    }
   });
 
   /* ---------------- rendering helpers ---------------- */
@@ -2250,6 +2272,71 @@
     }
   }
 
+  /* v33: 패키지 선택만으로 바로 뽑는 80mm 접수표 — 패키지명·횟수·포함 성분 + 원내 의료진 확인용 배합금기 경고 */
+  function packageReceiptData(){
+    var pick = pkgSel ? pkgById(pkgSel.no) : null;
+    if (!pick) return null;
+    var pl = pick.plans[pkgSel.plan] || pick.plans[0];
+    var pi = packageText(pick);
+    var comps = pick.items.map(function (id){
+      var x = CORE.PRODUCTS.filter(function (q){ return q.id === id; })[0];
+      return x ? I18N.product(LANG, x.name) : '';
+    }).filter(Boolean);
+    return {
+      name: packageNumber(pick) + ' ' + pi.name,
+      count: I18N.label(LANG, pl.label),
+      price: cfg.showPrice ? I18N.price(LANG, pl.price || '') : '',
+      comps: comps,
+      mix: CORE.mixingIssues(pick.items)
+    };
+  }
+
+  function renderPackageReceipt(){
+    var d = packageReceiptData();
+    if (!d) return '';
+    var qr = qrSvg('22mm');
+    var mixHtml = d.mix.length
+      ? '<div class="rc-sec"><div class="rc-k">' + esc(T('pkgSafeB')) + '</div><div class="rc-warns">' +
+          d.mix.map(function (m){
+            var nt = PD('note', mixNoteId(m.id)) || {};
+            return '<div class="rc-warn rc-warn--strong" data-mix="' + esc(m.id) + '">' +
+              '<span class="rc-warn__h">' + esc(T('rcRequired') + (nt.title || '')) + '</span>' + esc(nt.short || '') + '</div>';
+          }).join('') + '</div></div>'
+      : '';
+    return '' +
+      '<div class="rc-clinic">' + esc(cfg.clinic) + '</div>' +
+      '<h1 class="rc-title">' + esc(T('rcTitle')) + '</h1>' +
+      '<p class="rc-when">' + esc(T('pkgTitle')) + '</p>' +
+      '<div class="rc-rows">' +
+        '<div class="rc-row"><span class="rc-row__k">' + esc(T('pkgReceiptName')) + '</span><span class="rc-row__v">' + esc(d.name) + '</span></div>' +
+        '<div class="rc-row"><span class="rc-row__k">' + esc(T('pkgReceiptCount')) + '</span><span class="rc-row__v">' + esc(d.count) + '</span></div>' +
+        (d.price ? '<div class="rc-row"><span class="rc-row__k">' + esc(T('pkgReceiptAmount')) + '</span><span class="rc-row__v">' + esc(d.price) + '</span></div>' : '') +
+      '</div>' +
+      '<div class="rc-sec"><div class="rc-k">' + esc(T('pkgReceiptItems')) + '</div>' +
+        '<div class="rc-ing">' + esc(d.comps.join(' · ')) + '</div></div>' +
+      mixHtml +
+      (qr ? '<div class="rc-care"><div class="rc-qr" role="img" aria-label="' + esc(T('rcCareQrAria')) + '">' + qr + '</div>' +
+        '<div class="rc-care__t">' + esc(T('rcCareTitle')) + '<br>' + esc(T('rcCareHint')) + '</div></div>' : '') +
+      '<div class="rc-foot">' + esc(T('rcFoot')) + '</div>' +
+      '<div class="rc-foot2">' + esc(T('rcFoot2')) + '</div>';
+  }
+
+  function printPackageReceipt(){
+    if (!pkgSel || !pkgById(pkgSel.no)) return;
+    var host = $('#receiptOut');
+    if (!host) return;
+    host.innerHTML = renderPackageReceipt();
+    if (typeof window.print !== 'function'){
+      toast(T('toastPrintUnsupported'));
+      return;
+    }
+    try {
+      window.print();
+    } catch (e){
+      toast(T('toastPrintFail'));
+    }
+  }
+
   /* ---------------- 네모닉 80×80mm 메모지 이미지 ---------------- */
   var MEMO_FONT = "'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR','Noto Sans CJK JP','Noto Sans CJK SC',sans-serif";
 
@@ -2490,8 +2577,11 @@
     }
   }
 
-  /* ---------------- 비급여 동의서 (터치 서명 · 원내 보관용 인쇄/PNG/태블릿 보관함) ---------------- */
+  /* ---------------- 비급여 치료 동의서 (터치 서명 · 원내 보관용 인쇄/PNG/태블릿 보관함) ---------------- */
   var consentState = { name: '', agreed1: false, agreed2: false, sigDataUrl: '' };
+  var consentSaving = false;      /* v33: 저장 진행 중 중복 클릭 방지 */
+  var consentSavedFp = '';        /* v33: 이미 보관함에 저장한 동의서 지문 — 같은 내용은 두 번 저장하지 않는다 */
+  var consentPkgOnly = false;     /* v33: 상담 전 패키지만 고르고 연 동의서인지 */
   var sigCanvas = $('#sigPad');
   var sigCtx = null;
   var sigDown = false, sigLast = null, sigHasInk = false;
@@ -2501,7 +2591,35 @@
     return doc;
   }
 
+  /* v33: 상담 전 패키지만 선택했을 때의 동의서 값 — 패키지명·횟수·포함 성분 */
+  function packageConsentVals(){
+    var pkg = pkgSel ? pkgById(pkgSel.no) : null;
+    if (!pkg) return null;
+    var pi = packageText(pkg);
+    var pl = pkg.plans[pkgSel.plan] || pkg.plans[0];
+    var comps = pkg.items.map(function (id){
+      var x = CORE.PRODUCTS.filter(function (q){ return q.id === id; })[0];
+      return x ? I18N.product(LANG, x.name) : '';
+    }).filter(Boolean);
+    var nameEl = $('#consentName');
+    return {
+      clinicName: cfg.clinic,
+      dateStr: CONSENT.todayStr(),
+      lang: LANG,
+      patientName: nameEl ? String(nameEl.value || '').trim() : '',
+      courseName: packageNumber(pkg) + ' ' + pi.name + ' · ' + I18N.label(LANG, pl.label),
+      components: comps,
+      packageName: '',
+      amount: cfg.showPrice ? I18N.price(LANG, pl.price || '') : '',
+      signatureDataUrl: (sigHasInk && sigCanvas && sigCanvas.width > 0) ? sigCanvas.toDataURL('image/png') : '',
+      consented: !!(($('#consentAgree1') && $('#consentAgree1').checked) && ($('#consentAgree2') && $('#consentAgree2').checked)),
+      agree1: !!($('#consentAgree1') && $('#consentAgree1').checked),
+      agree2: !!($('#consentAgree2') && $('#consentAgree2').checked)
+    };
+  }
+
   function consentVals(){
+    if (!st.plan && consentPkgOnly) return packageConsentVals();
     var vp = st.plan ? viewPlan(st.plan) : null;
     if (!vp) return null;
     var p = vp.primary;
@@ -2560,8 +2678,8 @@
     $('#consentSignLabel').textContent = T('csSignLabel');
     $('#consentSignClear').textContent = T('csSignClear');
     $('#sigHint').textContent = T('csSignHint');
+    $('#consentConfirm').textContent = T('csBtnConfirm');
     $('#consentPrint').textContent = T('csBtnPrint');
-    $('#consentArchive').textContent = T('csBtnArchive');
     $('#consentPng').textContent = T('csBtnPng');
     $('#consentClose2').textContent = T('csBtnClose');
     $('#consentClose').setAttribute('aria-label', T('closeAria'));
@@ -2647,6 +2765,10 @@
 
   function resetConsentForm(){
     consentState = { name: '', agreed1: false, agreed2: false, sigDataUrl: '' };
+    consentSavedFp = '';
+    consentSaving = false;
+    consentPkgOnly = false;
+    var cbtn = $('#consentConfirm'); if (cbtn) cbtn.disabled = false;
     sigHasInk = false; sigDown = false; sigLast = null;
     var ne = $('#consentName'); if (ne) ne.value = '';
     var a1 = $('#consentAgree1'); if (a1) a1.checked = false;
@@ -2664,7 +2786,10 @@
   }
 
   function openConsent(){
-    if (!st.plan) return;
+    var hasPlan = !!st.plan;
+    var hasPkg = !!(pkgSel && pkgById(pkgSel.no));
+    if (!hasPlan && !hasPkg) return;
+    consentPkgOnly = !hasPlan;
     renderConsentStatic();
     consentModal.hidden = false;
     updateConsentPreview();
@@ -2714,10 +2839,29 @@
     }).catch(function (){ toast(T('csPngFail')); });
   });
 
-  $('#consentArchive').addEventListener('click', function (){
+  /* v33: 환자 「확인」 — 체크·성명·서명 확인 후 태블릿 보관함(CSTORE)에 자동 저장.
+   * 같은 동의서(지문 동일)를 다시 눌러도 중복 저장하지 않으며, 저장 중 연타도 막는다. */
+  /* 지문에는 서명 이미지 데이터를 넣지 않는다 — 모달을 다시 열 때 서명을 다시 그리며 픽셀이 미세하게 달라져도
+   * 같은 동의서(같은 환자·코스·날짜)를 두 번 저장하지 않도록 하기 위해서다. */
+  function consentFingerprint(v){
+    return [CLINIC, v.lang, v.dateStr, v.patientName, v.courseName, (v.components || []).join('|'),
+      v.packageName || '', v.amount || ''].join('§');
+  }
+
+  $('#consentConfirm').addEventListener('click', function (){
+    var btn = $('#consentConfirm');
+    if (consentSaving) return;
     if (!consentValid()) return;
     var v = consentVals();
     if (!v) return;
+    var fp = consentFingerprint(v);
+    if (consentSavedFp === fp){
+      toast(T('csAlreadySaved'));
+      closeConsent();
+      return;
+    }
+    consentSaving = true;
+    if (btn) btn.disabled = true;
     var entry = {
       id: CSTORE.newId(),
       clinic: CLINIC,
@@ -2734,8 +2878,20 @@
       consented: true
     };
     CSTORE.save(entry).then(function (res){
-      toast(res && res.ok ? T('csSaved') : T('csSaveFail'));
-    }).catch(function (){ toast(T('csSaveFail')); });
+      consentSaving = false;
+      if (btn) btn.disabled = false;
+      if (res && res.ok){
+        consentSavedFp = fp;
+        toast(T('csSavedDone'));
+        setTimeout(function (){ if (consentModal && !consentModal.hidden) closeConsent(); }, 650);
+      } else {
+        toast(T('csSaveFail'));
+      }
+    }).catch(function (){
+      consentSaving = false;
+      if (btn) btn.disabled = false;
+      toast(T('csSaveFail'));
+    });
   });
 
   /* ---------------- gemini (optional) ---------------- */

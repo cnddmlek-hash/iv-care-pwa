@@ -18,6 +18,24 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
   - iPad(Safari): 공유 → 홈 화면에 추가
   - Android(Chrome): ⋮ → 앱 설치 / 홈 화면에 추가
 
+## v33 — 문진 칩 자동 줄바꿈 · 비급여 치료 동의서 · 「확인」 자동 태블릿 저장 · 패키지 바로 실행
+
+> 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`core.js`·`consent-store.js` 무수정 (**Apps Script 재배포 불필요** — `index.html`·`consent-doc.js`·`i18n.js`·`admin.html`·`sw.js` 만 변경)
+
+| 항목 | 내용 |
+| --- | --- |
+| 빠른 선택 칩 자동 줄바꿈 | `index.html` `.chips` — 가로 스크롤(`overflow-x:auto`) 제거 → `flex-wrap:wrap`, `.chip` 에 `flex:0 1 auto;min-width:0;max-width:100%`. 증상·기간·생활 패턴·안전 확인 모든 단계에서 칩이 오른쪽에서 잘리지 않고 다음 줄로 내려간다. 커스텀 증상 13개(기본 6 + 7)·생활 패턴 12개 기준 데스크톱 1280×800(2줄)·태블릿 1024×768(2줄)·모바일 390×844(5줄) 모두 잘림·가로 넘침 0, 입력창과 겹침 0. 컴포저 상단 페이드도 고정 10px 로 바꿔 여러 줄 칩이 페이드 위에 걸치지 않는다 |
+| 동의서 이름·내용 | `consent-doc.js` 4개 국어 — 제목 **`비급여 치료 동의서`**(EN `Non-covered Treatment Consent Form` · JA `自費治療 同意書` · ZH `自费治疗同意书`), 동의문 **`본 비급여 치료를 받는 것에 동의합니다.`**. `3. 배합금기 및 분리 투여 안내` 섹션(sec3·sec3a~d)과 배합금기 성분 문구를 동의서 HTML·인쇄·A4 PNG 에서 **완전히 제거** → `1. 치료 안내 (비급여)` · `2. 주요 주의사항 및 부작용` · `3. 확인 및 서명` 만 남는다. `index.html` 모달 기본 제목·`admin.html` 보관함 모달 제목도 `비급여 치료 동의서` 로 통일 |
+| 배합금기 경고 유지 | 원내 의료진·간호사 확인용 배합금기 경고는 **그대로 유지** — 결과 화면·80mm 접수표·패키지 모달 각주·선택 바·관리자 화면의 `배합금기: ATP + 미네랄 계열…` / `글루타치온 + 치옥트산…` 경고(v29·v30), `admin.html` 배합금기 안내 문구도 결과·접수표 기준으로만 표기 |
+| 동의서 「확인」 자동 저장 | 동의서 모달의 환자용 메인(강조) 버튼 **`확인`**(`#consentConfirm`, 4개 국어 KO 확인 · EN Confirm · JA 確認 · ZH 确认). 체크 2개·성명·서명을 검증한 뒤 `IVCONSENT_STORE.save`(기존 태블릿 보관함, IndexedDB)로 **즉시 자동 저장** → `동의서가 태블릿에 저장됐어요. 감사합니다.` 안내 후 모달이 깔끔하게 닫힌다 |
+| 중복 저장 방지 | `consentSaving` 으로 저장 중 연타 차단, `consentFingerprint(병원·언어·날짜·성명·코스·포함 성분·패키지·금액)` 로 같은 동의서 재클릭 시 `이미 저장된 동의서예요.` 안내만 하고 저장하지 않는다. `다음 환자`(resetConsentForm) 시 지문 초기화 |
+| 인쇄·PNG 보조 유지 | 기존 `원내 보관용 인쇄 (A4/80mm)` · `이미지로 저장 (PNG)` · `닫기` 버튼은 보조 버튼으로 유지(인쇄·PNG 는 저장을 만들지 않음). 수동 `태블릿 보관함에 저장` 버튼은 `확인` 자동 저장으로 통합(제거). 관리자 `📋 동의서 보관함` 에서 언제든 보기·PNG·A4 인쇄 가능 |
+| 패키지 바로 실행 | `맞춤 수액 프로그램` 패키지 모달 하단 선택 바(`#pkgBar`)에 선택 시 **`동의서 작성`** · **`접수표 출력`** 버튼 추가(4개 국어 — EN `Consent form` · `Print receipt`, JA `同意書を作成` · `受付票を印刷`, ZH `填写同意书` · `打印接诊单`). `선택 해제`·`닫기` 는 그대로, `.pkg-bar__act` `flex-wrap:wrap` 으로 모바일 390px 에서도 줄바꿈만 되고 넘침 0 |
+| 패키지 → 동의서 작성 | 상담 전이라도 선택한 패키지명·횟수·포함 성분으로 **비급여 치료 동의서**(배합금기 문구 없음)를 바로 연다(`packageConsentVals`, 상담 결과 뒤에는 기존 코스+패키지 동의서). 환자가 `확인` 하면 보관함에 1건 자동 저장(코스명 `01 내맘대로 10 · 선택 10회`, 포함 성분 9개) |
+| 패키지 → 접수표 출력 | 선택한 패키지명·횟수·포함 성분으로 기존 80mm 접수표(`#receiptOut`·`@page 80mm`)를 바로 만들어 인쇄한다(`renderPackageReceipt`). 원내 의료진용 배합금기 경고 2종(`data-mix="atpMineral"`·`"glutathioneThioctic"`)을 기존과 같이 포함 |
+| 캐시 | `sw.js` `CACHE = 'iv-care-v33'` |
+| 검증 | `tools/verify-v33.py` — 366 PASS (정적 · 커스텀 칩 13개 줄바꿈 데스크톱·태블릿·모바일·EN · 동의서 모달·A4 PNG 문구 검증 · 확인 자동 저장 1건·성공 안내·연타·재클릭 중복 0 · 인쇄/PNG 보조 · 배합금기 경고 유지 · 패키지 01 접수표·동의서·확인 저장 · 모바일 390px 버튼 줄바꿈 · 4개 국어 라벨) |
+
 ## v32 — 관리자 자동 임시 초안(드래프트) · 세션 만료 보호
 
 > 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`core.js`·`index.html` 무수정 (**Apps Script 재배포 불필요** — `admin.html`·`sw.js` 만 변경)
@@ -291,12 +309,13 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
 | `config.js` | `window.IVC_CONFIG = { syncUrl: '…/exec' }` 단일 설정 |
 | `Code.gs` | Apps Script 백엔드 (getConfig·listClinics·login·saveConfig·logStat·getStats) |
 | `manifest.json` | PWA 매니페스트 |
-| `sw.js` | 서비스 워커 — 오프라인 캐시 (`iv-care-v30`) |
+| `sw.js` | 서비스 워커 — 오프라인 캐시 (`iv-care-v33`) |
 | `icon-*.png`, `icon.svg` | 앱 아이콘 |
 | `.nojekyll` | GitHub Pages Jekyll 처리 생략 |
 | `tools/verify-v17.py` | v17 검증 — 관리자 새 병원 추가 한글 병원명 즉시 생성·자동 영문 슬러그·드롭다운 라벨·원격 저장 payload |
 | `tools/verify-v16.py` | v16 검증 — EN 추가(KO·EN·JA·ZH)·키 누락 0·금지어 0·QR lang=en·접수표/동의서 EN·관리자 EN 라벨·모바일 360px |
 | `tools/verify-v15.py` | v15 검증 — 다국어·멀티병원·QR 디코딩·동의서·보관함·개인정보 미전송·통계 |
+| `tools/verify-v33.py` | v33 검증 — 문진 칩 자동 줄바꿈(1280·1024·390·EN) · 비급여 치료 동의서(배합금기 제거) · 확인 자동 보관함 저장·중복 방지 · 패키지 동의서/접수표 바로 실행 |
 | `tools/verify-v30.py` | v30 검증 — 글루타치온+치옥트산 배합금기 감지·오탐지 0·두 규칙 동시·결과·접수표·네모닉·동의서·패키지 각주·admin·4개 국어 |
 | `tools/verify-v29.py` | v29 검증 — ATP+미네랄 배합금기 감지·오탐지 0·결과·접수표·네모닉·동의서·패키지 각주·admin·4개 국어 |
 | `tools/verify-v28.py` | v28 검증 — 관리자 '포함 제품' 제품 직접 추가·삭제 |
