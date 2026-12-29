@@ -18,6 +18,22 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
   - iPad(Safari): 공유 → 홈 화면에 추가
   - Android(Chrome): ⋮ → 앱 설치 / 홈 화면에 추가
 
+## v32 — 관리자 자동 임시 초안(드래프트) · 세션 만료 보호
+
+> 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`core.js`·`index.html` 무수정 (**Apps Script 재배포 불필요** — `admin.html`·`sw.js` 만 변경)
+
+| 항목 | 내용 |
+| --- | --- |
+| 자동 임시 저장 | 편집 중인 `draft` 스냅샷을 병원별로 `localStorage` 에 자동 저장 — 기본 병원 `ivc.draft`, 그 외 병원 `ivc.draft.<clinic>`. `{ v:1, clinic, savedAt, data }` 형식. 입력칸(`input`)·선택/체크(`change`)·제품·증상·생활 패턴·메뉴·패키지·코스 추가/삭제/이동/순서 변경·색상·로고·배경·광고·이전 설정 불러오기·JSON 가져오기 등 모든 편집 뒤 **400ms 디바운스**로 저장하고 상태줄에 `임시 초안 자동 저장 · HH:MM:SS — 저장 버튼을 눌러야 반영돼요` 를 표시한다 |
+| 초안 삭제 | 「이 기기에 저장」 또는 「원격 저장」이 **성공**하면 해당 병원의 임시 초안을 삭제(`dirty=false`). 편집을 되돌려 현재 내용이 저장본과 같아져도 초안을 지운다 |
+| 복구 배너 | 로그인 후 편집 화면 진입·병원 전환 시 해당 병원 임시 초안이 현재 저장본과 다르면 상단 배너 **「저장되지 않은 작성 중 초안이 있어요 (저장 시각). 불러올까요?」** + `초안 복구` / `버리기` 버튼 표시. 복구하면 편집 화면에 되살려 저장 대기 상태로 두고, 버리기는 confirm 후 초안만 삭제(저장본 유지) |
+| 세션 만료 보호 | `setInterval` 의 `expires` 도달·`apiPost` 의 `SESSION` 오류·`pageshow(bfcache)` 시 `lockScreen('expired')` 가 화면을 닫기 **전에 현재 `draft` 를 임시 초안으로 무조건 저장**. 로그인 화면에 `세션이 만료돼 자동 로그아웃됐어요. 작성 중이던 내용은 이 기기에 임시 저장돼 있어요 (시각). 다시 로그인하면 그대로 복구할 수 있어요.` 배너 표시 |
+| 직접 로그아웃 | 미저장 변경이 있으면 `저장되지 않은 변경 내용이 있어요. 로그아웃하면 임시 초안으로 보관돼요. 로그아웃할까요?` confirm(취소 시 유지). 확인하면 임시 초안으로 보관 후 로그아웃 |
+| 창 닫기 보호 | `beforeunload` — 저장되지 않은 변경(`dirty`)이 있으면 탭 닫기·새로고침 시 브라우저 기본 확인창 + 임시 초안 플러시. 저장을 마치면(`dirty=false`) 확인창이 뜨지 않는다 |
+| 서버 세션 만료 시간 | `server-v25/ClinicServerV25.gs` — 로그인 시 `expires = Date.now() + 7200000` (**2시간**, 캐시 TTL 7200초, 요청해도 연장되지 않음) |
+| 캐시 | `sw.js` `CACHE = 'iv-care-v32'` |
+| 검증 | `tools/verify-v32.py` — 자동 임시 저장·디바운스 · beforeunload · 배너 복구·버리기 · SESSION 만료·setInterval 만료 · 로그아웃 confirm · 병원별 키·병원 전환 · 저장 시 초안 삭제 · v28~v31 회귀 · 모바일 390px · 콘솔 에러 0 · saveConfig 0 |
+
 ## v31 — 관리자 추천 코스 '추천할 증상'·'추천할 생활 패턴' 직접 추가·삭제
 
 > 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs` 무수정 (**Apps Script 재배포 불필요** — `admin.html`·`core.js`·`index.html` 만 변경, 설정 JSON 에 `conditions`·`patterns` 가 함께 저장됨)

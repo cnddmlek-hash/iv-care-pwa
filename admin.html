@@ -94,6 +94,10 @@
   }
   .banner b{font-weight:800}
   .banner--ok{background:var(--mint-1);color:var(--mint-d)}
+  /* v32: 자동 임시 초안 배너 */
+  .banner--draft{background:var(--coral-1);color:#8A3D34;border:1px solid rgba(var(--coral-rgb),.28);flex-wrap:wrap;align-items:center}
+  .banner--draft .draft-banner__txt{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+  .banner--draft .draft-banner__act{display:flex;gap:7px;flex-wrap:wrap;margin-left:auto}
 
   .card{background:var(--card);border-radius:var(--r-l);padding:18px;box-shadow:var(--shadow);border:1px solid rgba(237,227,216,.85)}
   .card + .card{margin-top:13px}
@@ -187,6 +191,7 @@
   .save-status{max-width:1020px;margin:6px auto 0;font-size:12px;line-height:1.45;min-height:1em;color:var(--ink-2)}
   .save-status.is-ok{color:var(--mint-d);font-weight:700}
   .save-status.is-err{color:var(--rose);font-weight:700}
+  .save-status.is-draft{color:var(--amber);font-weight:700}
   @media (max-width:560px){
     .savebar__in{gap:6px}
     .savebar .hint{order:-1;flex:1 1 100%;white-space:normal}
@@ -326,6 +331,11 @@
 
   <!-- ============ 로그인 (syncUrl 설정 시) ============ -->
   <section id="loginView" hidden>
+    <!-- v32: 세션 만료·임시 초안 안내 -->
+    <div class="banner banner--draft" id="loginDraftNote" hidden role="status">
+      <span aria-hidden="true">📝</span>
+      <span class="draft-banner__txt" id="loginDraftNoteText">세션이 만료돼 자동 로그아웃됐어요. 작성 중이던 내용은 이 기기에 임시 저장돼 있어요. 다시 로그인하면 그대로 복구할 수 있어요.</span>
+    </div>
     <div class="card login">
       <h2>관리자 로그인</h2>
       <p>발급받은 아이디와 비밀번호를 입력해 주세요. 계정에 따라 관리할 수 있는 병원이 표시됩니다.<br><b>총괄 관리자</b> 아이디는 <b>soomedicare</b>이며, 병원 관리자 아이디는 총괄 관리자가 직접 지정합니다.</p>
@@ -349,6 +359,15 @@
 
   <!-- ============ 편집기 ============ -->
   <section id="editorView" hidden>
+    <!-- v32: 자동 임시 초안 복구 배너 -->
+    <div class="banner banner--draft" id="draftBanner" hidden role="status">
+      <span aria-hidden="true">📝</span>
+      <span class="draft-banner__txt" id="draftBannerText"></span>
+      <span class="draft-banner__act">
+        <button class="btn btn--primary btn--sm" type="button" id="draftRestore">초안 복구</button>
+        <button class="ghost-btn" type="button" id="draftDiscard">버리기</button>
+      </span>
+    </div>
     <div id="backup22" hidden><span id="backupNote"></span> <button class="ghost-btn" type="button" id="backupAck">백업 완료 확인</button></div>
     <!-- 병원(clinic) 선택 / 새 병원 추가 -->
     <div class="card clinicbar">
@@ -789,6 +808,123 @@
     if (key) LS.set(lsKey('ivc.geminiKey'), key); else LS.del(lsKey('ivc.geminiKey'));
   }
 
+  /* ---------------- v32: 자동 임시 초안(드래프트) · 세션 만료 보호 ---------------- */
+  var DRAFT_DEBOUNCE = 400;
+  var draftTimer = null, dirty = false, draftBannerData = null, logoutPending = false;
+  function draftKeyFor(slug){
+    slug = normClinic(slug);
+    return slug === 'default' ? 'ivc.draft' : 'ivc.draft.' + slug;
+  }
+  function draftKey(){ return draftKeyFor(clinic); }
+  function readDraft(slug){
+    try {
+      var raw = LS.get(slug ? draftKeyFor(slug) : draftKey());
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object' || !o.data || !validData(o.data)) return null;
+      return { savedAt: Number(o.savedAt) || 0, json: JSON.stringify(o.data), data: o.data };
+    } catch (e) { return null; }
+  }
+  function hideDraftBanner(){
+    var b = $('#draftBanner'); if (b) b.hidden = true;
+    draftBannerData = null;
+  }
+  function clearDraft(){
+    if (draftTimer){ clearTimeout(draftTimer); draftTimer = null; }
+    LS.del(draftKey());
+    dirty = false;
+    hideDraftBanner();
+  }
+  /* 현재 편집 draft 를 이 기기 임시 초안으로 저장. 저장본과 같아지면 초안 삭제. */
+  function saveDraftNow(force){
+    if (draftTimer){ clearTimeout(draftTimer); draftTimer = null; }
+    if (!dirty && !force) return false;
+    var snap = snapshot(), json = JSON.stringify(snap), saved = LS.get(lsKey('ivc.data'));
+    if (saved && saved === json){
+      if (!dirty) return false; /* 편집한 적 없음(저장본 그대로) — 기존 초안은 건드리지 않음 */
+      LS.del(draftKey()); dirty = false; hideDraftBanner();
+      if (!force) setSaveStatus('', '');
+      return false;
+    }
+    var payload = JSON.stringify({ v: 1, clinic: clinic, savedAt: Date.now(), data: snap });
+    LS.set(draftKey(), payload);
+    if (LS.get(draftKey()) !== payload){ toast('임시 초안 저장 공간이 부족해요. 사진을 줄여 주세요'); return false; }
+    setSaveStatus('임시 초안 자동 저장 · ' + timeLabel() + ' — 저장 버튼을 눌러야 반영돼요', 'draft');
+    return true;
+  }
+  function scheduleDraftSave(){
+    dirty = true;
+    if (draftTimer) clearTimeout(draftTimer);
+    draftTimer = setTimeout(function (){ draftTimer = null; saveDraftNow(); }, DRAFT_DEBOUNCE);
+  }
+  function markDirty(){ scheduleDraftSave(); }
+  /* 로그인 직후·병원 전환 시: 이 병원의 임시 초안이 저장본과 다르면 복구 배너 표시 */
+  function showDraftBannerIfAny(){
+    var d = readDraft();
+    if (!d){ hideDraftBanner(); return; }
+    var cur = JSON.stringify(snapshot()), saved = LS.get(lsKey('ivc.data'));
+    if (d.json === cur || (saved && d.json === saved)){ LS.del(draftKey()); hideDraftBanner(); return; }
+    draftBannerData = d;
+    $('#draftBannerText').textContent = '저장되지 않은 작성 중 초안이 있어요 (' + fullTimeLabel(new Date(d.savedAt || Date.now())) + ' 저장). 불러올까요?';
+    $('#draftBanner').hidden = false;
+  }
+  function restoreDraft(){
+    var d = draftBannerData || readDraft();
+    if (!d){ hideDraftBanner(); return; }
+    var next = normalizeConfig(d.data);
+    if (!next){ toast('초안을 불러오지 못했어요'); LS.del(draftKey()); hideDraftBanner(); return; }
+    if (draftTimer){ clearTimeout(draftTimer); draftTimer = null; }
+    draft = next;
+    dirty = true;
+    hideDraftBanner();
+    renderAll(); renderClinicBar();
+    setSaveStatus('임시 초안을 불러왔어요 · ' + fullTimeLabel(new Date(d.savedAt || Date.now())) + ' 저장분 — 저장 버튼을 눌러 주세요', 'draft');
+    toast('작성 중이던 초안을 불러왔어요. 저장을 눌러 주세요');
+  }
+  function discardDraft(){
+    if (!confirm('임시 초안을 버릴까요? 마지막으로 저장한 설정은 그대로 남아요.')) return;
+    if (draftTimer){ clearTimeout(draftTimer); draftTimer = null; }
+    LS.del(draftKey());
+    hideDraftBanner();
+    if (dirty && JSON.stringify(snapshot()) === (LS.get(lsKey('ivc.data')) || '')) dirty = false;
+    setSaveStatus('', '');
+    toast('임시 초안을 버렸어요');
+  }
+  /* 초안과 무관한 입력(계정·통계·키·파일 선택 등)은 dirty 로 치지 않는다 */
+  var DRAFT_IGNORE_IDS = { clinicSelect:1, copyFrom:1, statsDays:1, accountUsername:1, accountPassword:1, cfgKey:1, driveUrl:1, driveKey:1, cfgImport:1, cfgBg:1, adFiles:1, cfgLogo:1 };
+  function isDraftIgnored(t){
+    if (!t || !t.getAttribute) return true;
+    if (t.id && DRAFT_IGNORE_IDS[t.id]) return true;
+    if (t.type === 'file') return true;
+    if (t.hasAttribute && (t.hasAttribute('data-prodname') || t.hasAttribute('data-taxname'))) return true;
+    return false;
+  }
+  $('#editorView').addEventListener('input', function (e){ if (!isDraftIgnored(e.target)) markDirty(); });
+  $('#editorView').addEventListener('change', function (e){ if (!isDraftIgnored(e.target)) markDirty(); });
+  $('#editorView').addEventListener('click', function (e){
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    if (b.hasAttribute('data-color') || b.id === 'cfgLogoDel' || b.id === 'bgDelete' || b.hasAttribute('data-slide')
+        || b.hasAttribute('data-restore')) markDirty();
+  });
+  /* 코스·패키지·제품·증상 추가/삭제/이동/복사/횟수 등 클릭 편집 (동기 핸들러 다음에 실행됨) */
+  (function (){
+    var MUTATE_BTNS = ['data-add','data-del','data-up','data-newpkg','data-plan','data-dup','data-drop','data-prodadd','data-proddel','data-taxadd','data-taxdel'];
+    $('#courseFields').addEventListener('click', function (e){
+      var b = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!b) return;
+      for (var i = 0; i < MUTATE_BTNS.length; i++){ if (b.hasAttribute(MUTATE_BTNS[i])){ markDirty(); return; } }
+    });
+  })();
+  $('#draftRestore').addEventListener('click', restoreDraft);
+  $('#draftDiscard').addEventListener('click', discardDraft);
+  window.addEventListener('beforeunload', function (e){
+    if (!dirty || $('#editorView').hidden) return;
+    saveDraftNow();
+    e.preventDefault();
+    e.returnValue = '';
+  });
+
   /* ---------------- views ---------------- */
   function setRemoteHint(text){
     $('#remoteHint').textContent = text || '';
@@ -864,17 +1000,20 @@
     if(!owner())return;
     slug = normClinic(slug);
     if (slug === clinic){ renderClinicBar(); return; }
+    saveDraftNow(); /* 떠나는 병원의 미저장 편집을 먼저 임시 초안으로 보관 */
+    hideDraftBanner();
     clinic = slug;
     rememberClinic(clinic);
     LS.set('ivc.admin.clinic', clinic);
     draft = loadLocal();
+    dirty = false; if (draftTimer){ clearTimeout(draftTimer); draftTimer = null; }
     scopeChanged();renderAll();
     renderClinicBar();
     if (SYNC_URL && identity){
       var selected=clinic;
       $('#editorView').inert=true;$('#savebar').inert=true;
-      pullRemoteIntoEditor(true).finally(function(){if(clinic===selected){$('#editorView').inert=false;$('#savebar').inert=false;}});
-    }
+      pullRemoteIntoEditor(true).finally(function(){if(clinic===selected){$('#editorView').inert=false;$('#savebar').inert=false;showDraftBannerIfAny();}});
+    } else showDraftBannerIfAny();
     renderStats();
     loadArchive();
   }
@@ -910,6 +1049,8 @@
     LS.set(lsKey('ivc.clinic'), base.clinic);
     LS.set(lsKey('ivc.showPrice'), '0');
     draft = loadLocal();
+    dirty = false; if (draftTimer){ clearTimeout(draftTimer); draftTimer = null; }
+    hideDraftBanner();
     scopeChanged();renderAll();
     renderClinicBar();
     updateRemoteInfo(null, '');
@@ -1273,7 +1414,7 @@
       var next=normalizeConfig(typeof raw==='string'?JSON.parse(raw):raw);
       if(!next)throw Error();
       next.clinic=draft.clinic;next.logo=draft.logo||'';
-      draft=next;renderAll();toast('복사했어요. 확인 후 저장해 주세요');
+      draft=next;renderAll();markDirty();toast('복사했어요. 확인 후 저장해 주세요');
     }catch(e){toast('원본 병원 설정을 불러올 수 없어요');}
   };
   function historyRows(){
@@ -1443,6 +1584,7 @@
       draft.packages=next.packages;draft.display=next.display;
       renderBackground();renderDisplay();renderCourseFields();
       CORE.applyTheme(draft);Photos.logo(draft);
+      markDirty();
       driveMessage('드라이브 업로드 완료 · 전체 기기 반영을 위해 원격 저장을 눌러 주세요.');
       toast('사진 업로드 완료 · 원격 저장을 눌러 주세요');
     }catch(e){driveMessage(driveError(e));toast(driveError(e));}
@@ -1484,6 +1626,7 @@
       copy.packages.forEach(function(g,i){draft.packages[i].photo=g.photo;});
       draft.display.slides=slides;
       renderBackground();renderCourseFields();
+      markDirty();
       toast('사진을 반영했어요. 확인 후 저장해 주세요');
     }catch(err){toast('사진 형식 또는 용량을 확인하세요. 사진 수를 줄여 다시 시도해 주세요');}
     finally{bgPending=null;$('#editorView').inert=false;$('#savebar').inert=false;renderBackground();renderDisplay();}
@@ -1509,7 +1652,7 @@
       URL.revokeObjectURL(url);
       if (out.length > 20000){ toast('이미지가 너무 복잡해요. 단순한 마크를 골라 주세요'); return; }
       target.logo = out;
-      if (target === draft){CORE.applyTheme(draft); Photos.logo(draft);}
+      if (target === draft){CORE.applyTheme(draft); Photos.logo(draft); markDirty();}
     };
     img.onerror = function (){ URL.revokeObjectURL(url); toast('이미지를 읽지 못했어요'); };
     img.src = url;
@@ -1559,6 +1702,7 @@
         var next = normalizeConfig(d, draft);
         draft = next;
         renderAll();
+        markDirty();
         toast('가져왔어요. 저장을 눌러야 적용돼요');
       }).catch(function (){ toast('이 앱에서 내보낸 파일이 아니에요'); });
       el.value = '';
@@ -1703,6 +1847,7 @@
     if(LS.get(lsKey('ivc.data'))!==JSON.stringify(snapshot())){toast('기기 용량 부족으로 저장하지 못했어요');return;}
     renderDisplay();
     saveGeminiKey();
+    clearDraft();
     setSaveStatus('이 기기에 저장했어요 (' + clinic + ') · ' + fullTimeLabel(), 'ok');
     toast('이 기기에 저장했어요');
   });
@@ -1719,6 +1864,7 @@
     }
     draft = defaultConfig();
     renderAll();
+    markDirty();
     setSaveStatus('기본값으로 되돌렸어요 · ' + fullTimeLabel(), 'ok');
     toast(SYNC_URL ? '기본값으로 되돌렸어요 · 원격에도 반영하려면 원격 저장을 눌러 주세요' : '기본값으로 되돌렸어요');
   });
@@ -1761,10 +1907,22 @@
     if(!r.ok)throw Error('HTTP');
     var response=await r.json();
     if(before && before!==identity)throw Error('STALE');
-    if(response.error==='SESSION' && before)lockScreen();
+    if(response.error==='SESSION' && before && !logoutPending)lockScreen('expired');
     return response;
   }
-  function lockScreen(){
+  function lockScreen(reason){
+    var expired = reason !== 'logout';
+    logoutPending = false;
+    if (expired){
+      /* 세션 만료: 편집 화면을 닫기 전에 현재 draft 를 이 기기 임시 초안에 무조건 보관 */
+      saveDraftNow(true);
+      SS.set('ivc.expired', JSON.stringify({ at: Date.now(), clinic: clinic, hadDraft: !!LS.get(draftKey()) }));
+    } else if (dirty){
+      /* 직접 로그아웃: 미저장 변경은 임시 초안으로 보관 */
+      saveDraftNow(true);
+    }
+    dirty = false;
+    if (draftTimer){ clearTimeout(draftTimer); draftTimer = null; }
     identity=null;
     $('#editorView').hidden=true;$('#savebar').hidden=true;
     $('#archiveModal').hidden=true;$('#newPassword').value='';
@@ -1890,6 +2048,7 @@
     if (!next) return false;
     if(LS.get(lsKey('ivc.data')))recordPrevious(next,'원격 불러오기');
     draft = next;
+    dirty = false; if (draftTimer){ clearTimeout(draftTimer); draftTimer = null; }
     persistLocal();
     if (version != null) LS.set(lsKey('ivc.version'), String(version));
     if (updatedAt) LS.set(lsKey('ivc.updatedAt'), String(updatedAt));
@@ -1960,14 +2119,16 @@
         }
         identity=res;
         if(!owner())clinic=res.clinic;
+        SS.del('ivc.expired');$('#loginDraftNote').hidden=true;
         draft=loadLocal();
+        dirty=false;if(draftTimer){clearTimeout(draftTimer);draftTimer=null;}
         scopeChanged();renderAll();
         $('#editorView').inert=true;$('#savebar').inert=true;
         showEditor();refreshClinicsFromServer();
         var ok=await pullRemoteIntoEditor(true);
         $('#editorView').inert=false;$('#savebar').inert=false;
-        if(!ok && !owner()){lockScreen();return;}
-        if(identity)toast('로그인했어요');
+        if(!ok && !owner()){lockScreen('expired');return;}
+        if(identity){showDraftBannerIfAny();toast('로그인했어요');}
         return;
       }
       $('#loginError').textContent = authErrorText(res);
@@ -1978,11 +2139,15 @@
   });
 
   $('#logoutBtn').onclick=function(){
+    if (dirty && !confirm('저장되지 않은 변경 내용이 있어요. 로그아웃하면 임시 초안으로 보관돼요. 로그아웃할까요?')) return;
+    if (dirty) saveDraftNow(true);
+    dirty = false;
+    logoutPending = true;
     $('#editorView').hidden=true;$('#savebar').hidden=true;$('#newPassword').value='';
-    Promise.race([apiPost({action:'logout'}).catch(function(){}),new Promise(function(r){setTimeout(r,2500);})]).then(lockScreen);
+    Promise.race([apiPost({action:'logout'}).catch(function(){}),new Promise(function(r){setTimeout(r,2500);})]).then(function(){lockScreen('logout');});
   };
-  window.addEventListener('pageshow',function(e){if(e.persisted)lockScreen();});
-  setInterval(function(){if(identity && Date.now()>=identity.expires)lockScreen();},15000);
+  window.addEventListener('pageshow',function(e){if(e.persisted)lockScreen('expired');});
+  setInterval(function(){if(identity && Date.now()>=identity.expires)lockScreen('expired');},15000);
 
   $('#cfgSaveRemote').addEventListener('click', function (){
     if (!SYNC_URL) return;
@@ -1999,6 +2164,7 @@
       if (res && res.ok){
         persistLocal();
         saveGeminiKey();
+        clearDraft();
         LS.set(lsKey('ivc.version'), String(res.version));
         LS.set(lsKey('ivc.updatedAt'), String(res.updatedAt || ''));
         updateRemoteInfo(res.version, res.updatedAt || '');
@@ -2284,6 +2450,22 @@
   var draft=defaultConfig();
   showLogin(!SYNC_URL?'시트 서버가 설정되지 않아 로그인할 수 없습니다.':(qs.get('locked')?'다시 로그인해 주세요.':''));
   $('#loginBtn').disabled=!SYNC_URL;
+  /* v32: 세션 만료·임시 초안이 있으면 로그인 화면에서 안심 안내 */
+  if (qs.get('locked')){
+    var expNote = null;
+    try { expNote = JSON.parse(SS.get('ivc.expired') || 'null'); } catch (e) { expNote = null; }
+    var pendDraft = readDraft(expNote && expNote.clinic);
+    if (expNote || pendDraft){
+      var noteAt = (pendDraft && pendDraft.savedAt) ? fullTimeLabel(new Date(pendDraft.savedAt))
+        : (expNote && expNote.at ? fullTimeLabel(new Date(expNote.at)) : '');
+      var hasStored = !!(pendDraft || (expNote && expNote.hadDraft));
+      $('#loginDraftNoteText').textContent = (expNote ? '세션이 만료돼 자동 로그아웃됐어요. ' : '') +
+        (hasStored
+          ? '작성 중이던 내용은 이 기기에 임시 저장돼 있어요' + (noteAt ? ' (' + noteAt + ')' : '') + '. 다시 로그인하면 그대로 복구할 수 있어요.'
+          : '다시 로그인해 주세요.');
+      $('#loginDraftNote').hidden = false;
+    }
+  }
   $('#loginId').focus();
 })();
 </script>
