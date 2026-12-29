@@ -18,6 +18,20 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
   - iPad(Safari): 공유 → 홈 화면에 추가
   - Android(Chrome): ⋮ → 앱 설치 / 홈 화면에 추가
 
+## v31 — 관리자 추천 코스 '추천할 증상'·'추천할 생활 패턴' 직접 추가·삭제
+
+> 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs` 무수정 (**Apps Script 재배포 불필요** — `admin.html`·`core.js`·`index.html` 만 변경, 설정 JSON 에 `conditions`·`patterns` 가 함께 저장됨)
+
+| 항목 | 내용 |
+| --- | --- |
+| 추천할 증상 추가 | 각 추천 코스 카드의 `추천할 증상` 아래 `새 증상명` 입력칸 + `+ 증상 추가` 버튼(입력칸에서 Enter로도 추가). 추가하면 `draft.conditions` 에 `{id, emoji, chip, label, tag, weights, kw}` 새 항목이 생기고 현재 코스의 `cw` 에 자동 체크(`=3`), 모든 코스의 증상 목록에 즉시 나타난다. 같은 이름이 이미 있으면 새로 만들지 않고 기존 항목을 자동 체크 + 토스트 안내 |
+| 추천할 생활 패턴 추가 | `추천할 생활 패턴` 아래 `새 생활 패턴` 입력칸 + `+ 패턴 추가`(Enter 지원) → `draft.patterns` 에 `{id, emoji, label, weights, kw}` 추가 · 현재 코스 `pw` 에 자동 체크. 중복 이름은 기존 항목을 자동 체크 |
+| 삭제 | 각 증상·생활 패턴 칩 옆 `×` 버튼(aria-label·title `「증상명」 증상 삭제` / `「패턴명」 생활 패턴 삭제`) → confirm `「이름」 증상을 전체 목록에서 삭제할까요?` 확인 후 목록과 모든 코스의 `cw`·`pw` 에서 제거. 증상·생활 패턴은 각각 1개 이상 남아야 하며, 마지막 1개는 confirm 없이 안내 토스트로 보호 |
+| 하위 호환 | 기존 병원 설정 JSON 에 `conditions`·`patterns` 가 없으면 항상 기본값(`CORE.CONDITIONS`·`CORE.PATTERNS`)으로 fallback. 저장·원격 저장·JSON 백업·기기 저장에 함께 포함되며 `config.js`·서버 변경 없음 |
+| 환자 화면 | `index.html` 은 `config.conditions`·`config.patterns` 가 있으면 그 목록을 문진 칩·결과·접수표·요약에 사용하고, 없으면 기존 기본값을 쓴다. 커스텀 항목은 `kw` 로 자유 문장 입력도 매칭하며, 번역이 없으면 입력한 한글 그대로 표시(4개 국어). 기본 항목(`wellness`·`none`)을 지워도 첫 항목으로 정상 동작 |
+| 캐시 | `sw.js` `CACHE = 'iv-care-v31'` |
+| 검증 | `tools/verify-v31.py` — 175 PASS (정적 · core 정규화/커스텀 매칭·점수 · admin 추가/중복/빈 이름/Enter/× 취소·확인 삭제/마지막 1개 보호 · 환자 화면 칩·결과·접수표·자유 문장·EN · 필드 없는 기존 데이터 fallback · v28~v30 회귀 · 모바일 390px · 콘솔 에러 0) |
+
 ## v30 — 배합금기: 글루타치온(백옥) + 치옥트산·티옥트산(신데렐라) 혼합 금지 → 별도 라인 분리 투여
 
 > 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs` 무수정 (**Apps Script 재배포 불필요** — 프론트엔드·문서만 변경)

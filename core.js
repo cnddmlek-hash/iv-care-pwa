@@ -35,6 +35,11 @@
     { id:'none', emoji:'🙂', label:'딱히 없어요', weights:{5:1}, kw:[['딱히',1],['없어요',1],['없습니다',1],['그냥',1]] }
   ];
 
+  /* ---------------- v31: 병원별 증상·생활 패턴 — 기본값 스냅샷 ----------------
+   * 병원 설정 JSON 에 conditions / patterns 가 없거나 비어 있으면 항상 이 기본값을 씁니다. */
+  var DEFAULT_CONDITIONS = JSON.parse(JSON.stringify(CONDITIONS));
+  var DEFAULT_PATTERNS = JSON.parse(JSON.stringify(PATTERNS));
+
   /* ---------------- safety flags ---------------- */
   var FLAGS = [
     { id:'diabetes', label:'당뇨·혈당 관리 중', short:'당뇨', kw:['당뇨','혈당','인슐린','혈당관리'] },
@@ -243,9 +248,38 @@
       el.innerHTML = '<img alt="" src="' + d.logo + '" style="width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#fff">';
     } else el.innerHTML = el.dataset.orig;
   }
+  /* v31: 병원 설정의 증상·생활 패턴 정리 — 형식이 맞지 않거나 비어 있으면 기본값으로 fallback */
+  function normalizeTaxonomy(list, fallback, kind){
+    if (!Array.isArray(list) || !list.length) return JSON.parse(JSON.stringify(fallback));
+    var out = [], seen = {};
+    list.forEach(function (x){
+      if (!x || typeof x !== 'object') return;
+      var id = String(x.id == null ? '' : x.id).trim();
+      var label = String(x.label == null ? '' : x.label).trim();
+      if (!id || !label || seen[id]) return;
+      seen[id] = true;
+      var item = { id: id, emoji: typeof x.emoji === 'string' ? x.emoji : '', label: label };
+      if (kind === 'cond'){
+        item.chip = String(x.chip == null ? '' : x.chip).trim() || label;
+        item.tag = String(x.tag == null ? '' : x.tag).trim() || label;
+      }
+      item.weights = (x.weights && typeof x.weights === 'object' && !Array.isArray(x.weights)) ? x.weights : {};
+      item.kw = Array.isArray(x.kw) ? x.kw.filter(function (p){ return Array.isArray(p) && p.length; }) : [];
+      out.push(item);
+    });
+    return out.length ? out : JSON.parse(JSON.stringify(fallback));
+  }
+  function normalizeConditions(list){ return normalizeTaxonomy(list, DEFAULT_CONDITIONS, 'cond'); }
+  function normalizePatterns(list){ return normalizeTaxonomy(list, DEFAULT_PATTERNS, 'pattern'); }
+  /* 증상·생활 패턴 기본 항목('특별한 증상 없음' = wellness · '딱히 없어요' = none)이 지워졌을 때의 대체 id */
+  function defaultCondId(){ return conditionById('wellness') ? 'wellness' : (CONDITIONS[0] ? CONDITIONS[0].id : 'wellness'); }
+  function defaultPatternId(){ return patternById('none') ? 'none' : (PATTERNS[0] ? PATTERNS[0].id : 'none'); }
   function setData(d){
     PRODUCTS.splice.apply(PRODUCTS, [0, PRODUCTS.length].concat(d.products));
     COURSES.splice.apply(COURSES, [0, COURSES.length].concat(d.courses));
+    /* v31: 병원별 증상·생활 패턴 — 없으면 기본값(CONDITIONS·PATTERNS) 유지 */
+    CONDITIONS.splice.apply(CONDITIONS, [0, CONDITIONS.length].concat(normalizeConditions(d.conditions)));
+    PATTERNS.splice.apply(PATTERNS, [0, PATTERNS.length].concat(normalizePatterns(d.patterns)));
   }
 
   /* ---------------- 선택별 패키지 메뉴판 (기본값) ---------------- */
@@ -543,7 +577,7 @@
     var triage = (sel.triage && (sel.triage.level === 'urgent' || sel.triage.level === 'ent')) ? sel.triage : null;
     var triageFirst = !!triage;
     var condIds = uniq((sel.conds || []).slice());
-    if (!condIds.length && !triageFirst) condIds = ['wellness'];
+    if (!condIds.length && !triageFirst) condIds = [defaultCondId()];
     var patternIds = uniq((sel.patterns || []).slice());
     var flags = (sel.flags || []).filter(function (f){ return f !== 'none'; });
     var durationId = sel.duration || null;
@@ -711,6 +745,10 @@
     isThiocticIngredient: isThiocticIngredient,
     mixingIssues: mixingIssues,
     setData: setData,
+    normalizeConditions: normalizeConditions,
+    normalizePatterns: normalizePatterns,
+    defaultCondId: defaultCondId,
+    defaultPatternId: defaultPatternId,
     applyTheme: applyTheme,
     NOTES: NOTES,
     FLAG_SAY: FLAG_SAY,

@@ -1374,6 +1374,9 @@
     var d = PD('pattern', id) || {};
     return { id:id, emoji:p.emoji || '', label:d.label || p.label || id };
   }
+  /* v31: 병원이 기본 항목('특별한 증상 없음'·'딱히 없어요')을 지운 경우 첫 항목을 기본으로 쓴다 */
+  function defaultCondId(){ return CORE.conditionById('wellness') ? 'wellness' : (CORE.CONDITIONS[0] ? CORE.CONDITIONS[0].id : 'wellness'); }
+  function defaultPatternId(){ return CORE.patternById('none') ? 'none' : (CORE.PATTERNS[0] ? CORE.PATTERNS[0].id : 'none'); }
   function flagOf(id){
     var f = CORE.flagById(id) || {};
     var d = PD('flag', id) || {};
@@ -1684,7 +1687,9 @@
       lines.push(tags.length > 1
         ? T('ackTagsMulti', { tags: tags.join(' · ') })
         : T('ackTagsOne', { tags: tags[0] }));
-      lines.push(PD('topSay', conds[0]) || PD('topSay', 'wellness'));
+      /* v31: 병원이 추가한 커스텀 증상은 번역·고정 코멘트가 없으므로 있는 경우에만 덧붙인다 */
+      var topSay = PD('topSay', conds[0]);
+      if (topSay) lines.push(topSay);
     }
     if (res && res.intensity === 'high') lines.push(T('ackIntensity'));
     return lines;
@@ -1739,7 +1744,7 @@
     }
 
     var conds = forcedList ? forcedList.slice() : res.conds.slice();
-    if (!conds.length) conds = ['wellness'];
+    if (!conds.length) conds = [defaultCondId()];
     st.conds = conds;
 
     setChips(null, false);
@@ -1788,7 +1793,7 @@
   async function handlePattern(text, id){
     var res = CORE.parseInput(text);
     var pats = id ? [id] : res.patterns.slice();
-    if (!pats.length) pats = ['none'];
+    if (!pats.length) pats = [defaultPatternId()];
     st.patterns = pats;
     if (res.flags.length) st.flags = CORE.uniq(st.flags.concat(res.flags));
     st.triage = mergeTriage(st.triage, res.triage);
