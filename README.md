@@ -18,6 +18,30 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
   - iPad(Safari): 공유 → 홈 화면에 추가
   - Android(Chrome): ⋮ → 앱 설치 / 홈 화면에 추가
 
+## v34 — 58mm 감열 프린터(티니프린트 Tiny Print) · 추천 수액 3가지 선택 · 동의서는 선택 후에 · 금액 표시
+
+> 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`consent-doc.js`·`consent-store.js` 무수정 (**Apps Script 재배포 불필요** — `index.html`·`core.js`·`i18n.js`·`admin.html`·`sw.js` 만 변경). 새 설정 필드 `paper`(80mm/58mm)·`priceRev`(2)는 예전 서버 그대로 설정 JSON 안에 저장된다.
+
+### 1) 58mm(실인쇄폭 48mm) 미니 감열 프린터 대응
+| 항목 | 내용 |
+| --- | --- |
+| 접수표 용지 80mm / 58mm | 결과 화면·사전문진 결과의 인쇄 버튼 옆 **`접수표 용지 [80mm][58mm]`** 세그먼트로 한 번에 전환(기본 80mm · `localStorage ivc.paper` 기억). `admin.html` 병원 설정에도 **`접수표 용지 폭`** 선택 추가(기본 80mm, 설정 JSON `paper`로 원격 저장). 표시 라벨도 폭에 맞춰 바뀐다 — `접수표 출력 (58mm)` · `58mm 접수표 인쇄` · 패키지 `접수표 출력 (58mm)` |
+| 58mm 인쇄(`@page`) | `<style id="pageStyle">` 로 `@media print{@page{size:58mm auto;margin:2mm}}` 를 끼워 넣고 `html.paper58` 전용 인쇄 CSS(인쇄 폭 54mm·2단 접지형 라벨/값 행·작은 글자·구분선·여백, QR 17mm)를 적용. 80mm 규칙은 그대로 |
+| 58mm 전부 출력 | 수액 상담 접수표(`renderReceipt`) · 패키지 접수표(`renderPackageReceipt`) · 사전문진·비만 접수 요약(`renderCheckReceipt`) 모두 58mm에서 한 글자도 잘리지 않는다. v29·v30 배합금기 경고(`ATP + 미네랄`, `글루타치온 + 치옥트산`)·진찰 우선 배너·오프라인 QR(`care.html`) 포함 |
+| 티니프린트(Tiny Print)용 58mm PNG | 결과 화면 **`58mm 이미지 저장`**(`#saveThermal58`) · 사전문진 결과 **`58mm 이미지 저장`**(`#checkThermal58`) · 패키지 선택 바 **`58mm 저장`**(`#pkgThermal58`). `thermal58Canvas()` 가 **가로 384px**(48mm×203dpi = 384도트 1:1) · 세로 자동 높이 · **순흑(#000)/순백(#fff) 1비트 PNG** 로 그린다 — 2배(768px)로 그린 뒤 2×2 평균 휘도 128 기준으로 깎아 회색·안티앨리어싱 0, QR 모듈은 정수배(3~7px)·조용한 영역 4모듈 포함(최대 190px). 파일명 `iv-receipt-58mm-HHMMSS.png`, 저장 안내 `58mm 이미지 저장 완료! 티니프린트(Tiny Print) 앱에서 불러와 출력하세요` |
+| 기존 80mm·네모닉 유지 | `접수표 출력`(80mm `@page 80mm auto; margin 4mm`) · `네모닉 저장`(640×640 `iv-receipt-80x80-HHMMSS.png`) 그대로. 결과 화면 아래 안내 `58mm 이미지 저장은 티니프린트(Tiny Print) 앱으로 불러와 출력해요` |
+
+### 2) 추천 수액 3가지 → 환자가 직접 선택 → 비급여 치료 동의서
+| 항목 | 내용 |
+| --- | --- |
+| 추천 3가지 | `core.js buildPlan` 이 금기 필터를 통과한 코스 중 적합도 순 **상위 3개**(`recommendations`, 통과 코스가 3개 미만이면 가능한 만큼)를 만든다. 결과 화면 `#recPick` 에 `1순위 추천` / `2순위 추천` / `3순위 추천` 카드 3장(코스명·한 줄 설명·포함 성분·기본액·소요시간·제외 성분·배합금기 칩·금액)을 데스크톱 3열·모바일 세로로 동등하게 보여 주고, 환자가 카드를 탭해 1개를 고른다(처음엔 선택 없음) |
+| 금액 표시 | 카드에 **코스 금액**을 표시한다(`admin.html` 토글 `코스 가격 표시` **기본 ON**). 비어 있거나 `0원`이면 `별도 문의`(원내 문의)로 표시. 예전(v33 이하) 저장 데이터의 `showPrice:false` 는 '기본 꺼짐'이었으므로 `priceRev` 2 이전 데이터는 새 기본값(ON)으로 본다 — v34 관리자에서 끄고 저장하면 그때부터 숨김. 선택한 코스 금액은 동의서·80mm/58mm 접수표·티니프린트 PNG·화면 요약에 모두 반영 |
+| 동의서는 선택 후에만 | 분석 결과가 뜰 때 **자동으로 동의서가 열리지 않는다**(`showResult` 자동 `openConsent` 제거 · 패키지 모달 닫힘 시 자동 열림도 제거). 선택 전에는 하단 주 버튼 **`이 수액으로 비급여 동의서 작성`**(`#openConsent`, `btn--consent-go`)이 비활성이고 `먼저 원하시는 수액 코스를 선택해 주세요` 안내(`#recHint`)가 보인다. 선택 전 `접수표 출력`·`58mm 이미지 저장`·`네모닉 저장`·`요약 복사`도 같은 안내로 잠긴다 |
+| 선택 후 연동 | 고른 카드가 선택 표시(`✓ 선택됨` · `is-on`)가 되고 `st.plan.primary` 로 반영 → 그 코스의 이름·포함 성분·금액이 **비급여 치료 동의서**(코스명·포함 성분·금액) · 80mm/58mm 접수표(`선택한 수액` 섹션 + `비용`) · 58mm PNG · 네모닉 · 요약 복사 · 우측 요약(선택한 수액/다른 추천)에 모두 그대로 쓰인다. 동의서 `확인`(태블릿 자동 저장) 뒤 모달을 닫으면 `접수표 출력`·`58mm 이미지 저장`·`네모닉 저장` 으로 바로 이어진다 |
+| 4개 국어 | `i18n.js` — `recPickK`·`recPickHint`·`recPickOk`·`recAria`·`recRank1~3`·`recPicked`·`recNone`·`btnConsentGo`·`rcPickedK`·`btnPrint58`·`ckPrint58`·`pkgActReceipt58`·`btnThermal58`·`btnThermal58Short`·`btnThermal58Tip`·`paperLabel`·`paperAria`·`paper58Tip`·`paperHint58`·`toastPaper`·`toastThermal58Saved` + `hvPrimary`=`선택한 수액`, `hvSecondary`=`다른 추천` |
+| 캐시 | `sw.js` `CACHE = 'iv-care-v34'` |
+| 검증 | `tools/verify-v34.py` — 3가지 추천·선택 전 잠금·선택 후 연동·자동 열림 0 · 58mm 인쇄 폭 54mm·QR·배합금기 · 티니프린트 384px 순흑/순백 PNG(회색 0) · 사전문진·패키지 · 금액 표시(기본 ON·빈 금액 문의) · 모바일 390px · 4개 국어 · 관리자 저장 · v33 회귀 |
+
 ## v33 — 문진 칩 자동 줄바꿈 · 비급여 치료 동의서 · 「확인」 자동 태블릿 저장 · 패키지 바로 실행
 
 > 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`core.js`·`consent-store.js` 무수정 (**Apps Script 재배포 불필요** — `index.html`·`consent-doc.js`·`i18n.js`·`admin.html`·`sw.js` 만 변경)
@@ -309,12 +333,13 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
 | `config.js` | `window.IVC_CONFIG = { syncUrl: '…/exec' }` 단일 설정 |
 | `Code.gs` | Apps Script 백엔드 (getConfig·listClinics·login·saveConfig·logStat·getStats) |
 | `manifest.json` | PWA 매니페스트 |
-| `sw.js` | 서비스 워커 — 오프라인 캐시 (`iv-care-v33`) |
+| `sw.js` | 서비스 워커 — 오프라인 캐시 (`iv-care-v34`) |
 | `icon-*.png`, `icon.svg` | 앱 아이콘 |
 | `.nojekyll` | GitHub Pages Jekyll 처리 생략 |
 | `tools/verify-v17.py` | v17 검증 — 관리자 새 병원 추가 한글 병원명 즉시 생성·자동 영문 슬러그·드롭다운 라벨·원격 저장 payload |
 | `tools/verify-v16.py` | v16 검증 — EN 추가(KO·EN·JA·ZH)·키 누락 0·금지어 0·QR lang=en·접수표/동의서 EN·관리자 EN 라벨·모바일 360px |
 | `tools/verify-v15.py` | v15 검증 — 다국어·멀티병원·QR 디코딩·동의서·보관함·개인정보 미전송·통계 |
+| `tools/verify-v34.py` | v34 검증 — 58mm 인쇄(@page 58mm auto·폭 54mm·QR 17mm)·티니프린트 384px 순흑/순백 PNG(회색 0)·추천 수액 3가지 선택→동의서(자동 열림 0)·금액 표시 기본 ON·관리자 용지/금액 저장·4개 국어·모바일 390px |
 | `tools/verify-v33.py` | v33 검증 — 문진 칩 자동 줄바꿈(1280·1024·390·EN) · 비급여 치료 동의서(배합금기 제거) · 확인 자동 보관함 저장·중복 방지 · 패키지 동의서/접수표 바로 실행 |
 | `tools/verify-v30.py` | v30 검증 — 글루타치온+치옥트산 배합금기 감지·오탐지 0·두 규칙 동시·결과·접수표·네모닉·동의서·패키지 각주·admin·4개 국어 |
 | `tools/verify-v29.py` | v29 검증 — ATP+미네랄 배합금기 감지·오탐지 0·결과·접수표·네모닉·동의서·패키지 각주·admin·4개 국어 |

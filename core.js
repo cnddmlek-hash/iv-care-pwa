@@ -638,12 +638,20 @@
       ? flagItems.map(function (f){ return f.label; }).join(' · ')
       : (sel.safetyUnknown ? '확인 미응답' : '해당 사항 없음');
 
-    var primary = adaptCourse(primaryId, flags);
-    var secondary = adaptCourse(secondaryId, flags);
+    /* v34: 환자가 직접 고를 수 있는 추천 수액 3가지 — 금기 필터를 통과한 코스 중 적합도 순.
+       (통과 코스가 3개 미만이면 가능한 개수만. 1순위·2순위는 기존 primary·secondary 와 같다.) */
+    var recIds = [];
+    function addRec(id){ if (id != null && recIds.indexOf(id) === -1 && recIds.length < 3) recIds.push(id); }
+    addRec(primaryId); addRec(secondaryId);
+    pool.forEach(function (r){ addRec(r.id); });
+    ranked.forEach(function (r){ addRec(r.id); });
+    var recommendations = recIds.map(function (id){ return adaptCourse(id, flags); });
+    var primary = recommendations[0] || adaptCourse(primaryId, flags);
+    var secondary = recommendations[1] || primary;
 
     /* v29·v30: 1순위·보조 코스 구성에 배합금기 성분이 함께 있으면 혼합 금지 → 별도 라인 분리 투여 안내 */
     var mixNotes = [], mixSeen = {};
-    [primary, secondary].forEach(function (c){
+    recommendations.forEach(function (c){
       (c.mixing || []).forEach(function (m){
         if (mixSeen[m.id]) return;
         mixSeen[m.id] = true;
@@ -654,7 +662,7 @@
       });
     });
     mixNotes.forEach(function (n){
-      [primary, secondary].forEach(function (c){
+      recommendations.forEach(function (c){
         if ((c.mixing || []).some(function (m){ return m.id === n.rule; })) n.courses.push(c.name);
       });
     });
@@ -716,6 +724,7 @@
       intensity: sel.intensity || null,
       tags: tags,
       ranked: ranked,
+      recommendations: recommendations,
       primary: primary,
       secondary: secondary,
       notes: notes,

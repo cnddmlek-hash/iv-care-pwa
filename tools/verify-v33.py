@@ -134,9 +134,9 @@ def git_show(ref, name):
 def part_a_static():
     print("== A. 정적 점검 ==")
     sw = (SRC_ROOT / "sw.js").read_text(encoding="utf-8")
-    check("var CACHE = 'iv-care-v33';" in sw, "sw.js: CACHE = iv-care-v33")
-    check("iv-care-v32" not in sw, "sw.js: iv-care-v32 문자열 없음")
-    check("offline-first app shell, v33" in sw, "sw.js: 헤더 주석 v33")
+    check("var CACHE = 'iv-care-v34';" in sw, "sw.js: CACHE = iv-care-v34 (v34 배포 후 기준)")
+    check("iv-care-v32" not in sw and "iv-care-v33" not in sw, "sw.js: 이전 캐시(v32·v33) 문자열 없음")
+    check("offline-first app shell, v34" in sw, "sw.js: 헤더 주석 v34")
 
     idx = (SRC_ROOT / "index.html").read_text(encoding="utf-8")
     check(".chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 2px 9px}" in idx,
@@ -202,7 +202,7 @@ def part_a_static():
     check("「✍️ 비급여 동의서 작성 → 확인」" in adm, "admin.html: 보관함 빈 안내 — 환자 확인 시 자동 저장 문구")
 
     # ---- 무변경 파일 (Apps Script 재배포 불필요) ----
-    for name in ("core.js", "config.js", "Code.gs", "server-v25/ClinicServerV25.gs",
+    for name in ("config.js", "Code.gs", "server-v25/ClinicServerV25.gs",
                  "photos.js", "consent-store.js", "care.html", "manifest.json", "qrcode-mini.js"):
         try:
             head = git_show(V32_REF, name)
@@ -398,6 +398,18 @@ def run_default_flow(page, cond="fatigue", pattern="sleep"):
     page.wait_for_timeout(700)
 
 
+def choose_rec(page, idx=0):
+    """v34: 결과 화면에서 추천 수액 3가지 중 하나를 골라 다음 단계(동의서·접수표) 활성화"""
+    page.wait_for_selector("#resultInner .rec-card", timeout=8000)
+    page.locator("#resultInner .rec-card").nth(idx).click()
+    page.wait_for_timeout(350)
+
+
+def open_consent_after_choice(page, idx=0):
+    choose_rec(page, idx)
+    page.click("#openConsent")
+
+
 def sign_pad(page):
     pad = page.locator("#sigPad")
     pad.scroll_into_view_if_needed()
@@ -577,7 +589,7 @@ def part_d_mobile(browser, base):
         pass
     res = page.locator("#resultInner").inner_text()
     check(len(res) > 40, "mobile: 상담 흐름 1→4단계 → 결과 화면 정상 표시 (v26~v32 회귀)")
-    check(page.locator("#resultInner .card--primary").count() >= 1, "mobile: 결과 화면 1순위 카드 표시")
+    check(page.locator("#resultInner .rec-card").count() == 3, "mobile: 결과 화면 추천 수액 3가지 카드 표시 (v34)")
     ow = page.evaluate("() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })")
     check(ow["sw"] <= ow["iw"] + 1, f"mobile: 결과 화면 가로 넘침 0 ({ow})")
     page.screenshot(path=str(OUT / "chips-mobile-result.png"))
@@ -619,6 +631,7 @@ def part_f_consent(browser, base):
     page.goto(base + "/index.html?mode=iv")
     wait_chips(page)
     run_default_flow(page)
+    open_consent_after_choice(page)
     page.wait_for_selector("#consentModal:not([hidden])", timeout=8000)
     page.wait_for_timeout(350)
 
@@ -775,6 +788,7 @@ def part_g_mixing(browser, base):
 
     # 기본 피부 상담 → 글루타치온+티옥트산 코스
     run_default_flow(page, "skin", "dry")
+    open_consent_after_choice(page)
     page.wait_for_selector("#consentModal:not([hidden])", timeout=8000)
     page.wait_for_timeout(300)
     cdoc_txt = page.locator("#consentDoc").inner_text()
@@ -833,7 +847,7 @@ def part_h_packages(browser, base):
     bad = [b["text"] for b in rep["btns"] if b["left"] < -0.5 or b["right"] > rep["vw"] + 0.5]
     check(rep["scrollW"] <= rep["clientW"] + 1 and not bad,
           f"desktop: 선택 바 가로 넘침 0 · 버튼 4개 viewport 안 (scrollW {rep['scrollW']} <= {rep['clientW']}, 넘침 {bad})")
-    check(len(rep["btns"]) == 4, f"desktop: 선택 바 버튼 4개 (실제 {len(rep['btns'])})")
+    check(len(rep["btns"]) == 5, f"desktop: 선택 바 버튼 5개 (v34 58mm 저장 포함 · 실제 {len(rep['btns'])})")
     page.screenshot(path=str(OUT / "packages-actions.png"))
 
     # ---- 접수표 출력 ----
@@ -902,7 +916,7 @@ def part_h_packages(browser, base):
     check(repm["scrollW"] <= repm["clientW"] + 1 and not badm,
           f"mobile: 선택 바 가로 넘침 0 (scrollW {repm['scrollW']} <= {repm['clientW']}, 넘침 {badm})")
     check(repm["docScrollW"] <= repm["vw"] + 1, f"mobile: 문서 가로 넘침 0 ({repm['docScrollW']} <= {repm['vw']})")
-    check(len(repm["btns"]) == 4 and all(b["w"] > 24 and b["h"] > 24 for b in repm["btns"]),
+    check(len(repm["btns"]) == 5 and all(b["w"] > 24 and b["h"] > 24 for b in repm["btns"]),
           f"mobile: 선택 바 버튼 4개 모두 표시 ({[(b['text'], round(b['w']), round(b['h'])) for b in repm['btns']]})")
     check(all(b["bottom"] <= repm["vh"] + 0.5 for b in repm["btns"]),
           "mobile: 선택 바 버튼 하단 viewport 안")

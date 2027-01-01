@@ -541,7 +541,40 @@
   .btn--print{background:#fff;border-color:#2E2A26;color:var(--ink);box-shadow:var(--shadow-s);flex:none}
   .btn--print svg{width:17px;height:17px;flex:none}
   .btn--print:active{background:#F4ECE3}
+  .btn--print:disabled,.btn--consent-go:disabled{opacity:.45;cursor:not-allowed}
   #receiptOut{display:none}
+
+  /* ---------- v34: 접수표 용지 폭(80mm / 58mm) · 추천 수액 3가지 선택 · 동의서 다음 단계 ---------- */
+  .paper-seg{display:inline-flex;align-items:center;flex:none;border:1.5px solid #2E2A26;border-radius:999px;overflow:hidden;background:#fff}
+  .paper-seg__l{padding:0 4px 0 10px;font-size:11px;font-weight:800;color:var(--ink-3);letter-spacing:.02em}
+  .paper-seg__b{font:inherit;font-size:12.5px;font-weight:800;line-height:1;padding:10px 11px;border:0;background:#fff;color:var(--ink);cursor:pointer}
+  .paper-seg__b + .paper-seg__b{border-left:1px solid #2E2A26}
+  .paper-seg__b.is-on{background:#2E2A26;color:#fff}
+  .paper-seg__b:focus-visible{outline:2px solid var(--coral);outline-offset:-2px}
+  .paper-hint{flex:1 1 100%;margin:0;font-size:11.6px;color:var(--ink-3);line-height:1.5}
+  .btn--consent-go{flex:1 1 100%;font-weight:800}
+  .btn--consent-go:disabled{background:#EBE5DE;background-image:none;color:#8E877F;box-shadow:none}
+  .rec-pick{margin:0}
+  .rec-pick__k{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0;font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--coral-d)}
+  .rec-pick__k b{font-size:17px;color:var(--ink);letter-spacing:-.02em}
+  .rec-pick__hint{margin:9px 0 0;padding:10px 12px;border-radius:12px;background:var(--peach);color:var(--ink);font-size:12.8px;font-weight:700;line-height:1.5}
+  .rec-pick__hint.is-ok{background:var(--mint-1);color:var(--mint-d)}
+  .rec-list{display:flex;flex-direction:column;gap:10px;margin:11px 0 0}
+  .rec-card{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:#FFFDFB;border:1.6px solid var(--line);border-radius:18px;padding:13px 14px 12px;cursor:pointer;box-shadow:var(--shadow-s)}
+  .rec-card:focus-visible{outline:3px solid rgba(var(--coral-rgb),.42);outline-offset:2px}
+  .rec-card.is-on{border:2.4px solid var(--coral-d);background:#FFF7F2;box-shadow:0 8px 20px rgba(var(--coral-rgb),.18);padding:12.2px 13.2px 11.2px}
+  .rec-card__top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap}
+  .rec-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;background:var(--peach);color:var(--coral-d);white-space:nowrap}
+  .rec-badge--1{background:var(--coral);color:#fff}
+  .rec-check{font-size:11.5px;font-weight:800;color:var(--coral-d);white-space:nowrap}
+  .rec-card__name{display:block;margin:8px 0 0;font-size:18.5px;font-weight:800;line-height:1.3;letter-spacing:-.02em}
+  .rec-card__blurb{display:block;margin:5px 0 0;font-size:13px;color:var(--ink-2);line-height:1.55}
+  .rec-card__comps{display:block;margin:8px 0 0;font-size:13.2px;font-weight:700;line-height:1.5;word-break:keep-all}
+  .rec-card__meta{display:block;margin:5px 0 0;font-size:11.8px;font-weight:600;color:var(--ink-3)}
+  .rec-card .pills{margin:8px 0 0}
+  .rec-card__price{display:flex;align-items:baseline;gap:8px;margin:10px 0 0;padding-top:9px;border-top:1px dashed var(--line)}
+  .rec-card__price .price{font-size:17px}
+  @media (min-width:820px){ .rec-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px} }
 
   @media print{
     @page{size:80mm auto;margin:4mm}
@@ -591,6 +624,7 @@
     .rc-ing{margin:1mm 0 0;font-size:10.5px;font-weight:600;line-height:1.4}
     .rc-ing--sub{font-weight:500;font-size:10px}
     .rc-ing--off{font-weight:700}
+    .rc-price{margin:1.2mm 0 0;font-size:11px;font-weight:800}
     .rc-foot{margin-top:2.6mm;padding-top:1.8mm;border-top:2.5px solid #000;font-size:10.5px;font-weight:800;text-align:center;line-height:1.4}
     .rc-foot2{margin:.8mm 0 0;font-size:9px;text-align:center;color:#000}
     .rc-care{display:flex;align-items:center;gap:2.5mm;margin-top:2.6mm;padding-top:2mm;border-top:1px solid #000}
@@ -599,6 +633,36 @@
     .rc-qr svg path{fill:#000 !important}
     .rc-qr svg rect{fill:transparent !important}
     .rc-care__t{font-size:9.6px;font-weight:800;line-height:1.45}
+
+    /* v34: 58mm 미니 감열지(실인쇄 48mm · 티니프린트 등) — html.paper58 일 때만 적용.
+       @page 규칙은 아래 <style id="pageStyle"> 가 size:58mm auto; margin:2mm 로 바꿔 준다. */
+    html.paper58 #receiptOut{max-width:54mm;padding:0;font-size:9.4px;line-height:1.38}
+    html.paper58 #receiptOut .rc-clinic{font-size:10.4px}
+    html.paper58 #receiptOut .rc-title{font-size:12.4px;letter-spacing:.04em}
+    html.paper58 #receiptOut .rc-when{font-size:8.6px}
+    html.paper58 #receiptOut .rc-rows{margin-top:2mm}
+    html.paper58 #receiptOut .rc-row{display:block;padding:1.1mm 0}
+    html.paper58 #receiptOut .rc-row__k{display:block;font-size:8.4px;letter-spacing:.08em;margin-bottom:.3mm}
+    html.paper58 #receiptOut .rc-row__v{display:block;font-size:9.8px;line-height:1.34}
+    html.paper58 #receiptOut .rc-sec{margin-top:2mm;padding-top:1.5mm}
+    html.paper58 #receiptOut .rc-k{font-size:8.4px;letter-spacing:.1em;margin-bottom:.8mm}
+    html.paper58 #receiptOut .rc-flags{gap:.8mm}
+    html.paper58 #receiptOut .rc-flag{font-size:9.2px;padding:.6mm 1.2mm;border-width:1.2px}
+    html.paper58 #receiptOut .rc-flag--strong{font-size:9.6px;border-width:2px}
+    html.paper58 #receiptOut .rc-safe{font-size:9.8px}
+    html.paper58 #receiptOut .rc-warn{padding:1.2mm 1.4mm;font-size:9.1px}
+    html.paper58 #receiptOut .rc-warn__h{font-size:9.5px}
+    html.paper58 #receiptOut .rc-course{font-size:11.6px}
+    html.paper58 #receiptOut .rc-course--sm{font-size:10.4px}
+    html.paper58 #receiptOut .rc-ing{font-size:9.5px}
+    html.paper58 #receiptOut .rc-ing--sub{font-size:9px}
+    html.paper58 #receiptOut .rc-price{display:block;margin-top:1mm;font-size:10px;font-weight:800}
+    html.paper58 #receiptOut .rc-foot{font-size:9.5px;margin-top:2mm;padding-top:1.4mm;border-top-width:2px}
+    html.paper58 #receiptOut .rc-foot2{font-size:8.2px}
+    html.paper58 #receiptOut .rc-care{gap:2mm;margin-top:2mm;padding-top:1.4mm}
+    html.paper58 #receiptOut .rc-qr,
+    html.paper58 #receiptOut .rc-qr svg{width:17mm;height:17mm}
+    html.paper58 #receiptOut .rc-care__t{font-size:8.4px}
   }
 
   /* ---------- 비급여 치료 동의서 모달 ---------- */
@@ -990,19 +1054,59 @@
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
 
   function defaultCfg(){
-    return { clinic: DEFAULT_CLINIC, showPrice: false, key: '' };
+    return { clinic: DEFAULT_CLINIC, showPrice: true, key: '', paper: '80' };
+  }
+
+  /* v34: 금액 표시 기본 ON — 관리자(v34)가 저장한 priceRev 2 이후에는 끄기 설정을 그대로 따른다.
+     v33 이하에서 저장된 'ivc.showPrice=0' 은 '기본 꺼짐'이 저장된 것이라 새 기본값(ON)으로 본다. */
+  function legacyPriceVisible(){
+    if (LS.get(lsKey('ivc.priceRev')) === '2') return LS.get(lsKey('ivc.showPrice')) === '1';
+    return true;
+  }
+  function savedPriceVisible(d){
+    if (d && Number(d.priceRev) >= 2) return !!d.showPrice;
+    return legacyPriceVisible();
   }
 
   function loadCfg(){
     var base = defaultCfg();
     var clinic = LS.get(lsKey('ivc.clinic'));
     base.clinic = (clinic && clinic.trim()) ? clinic : DEFAULT_CLINIC;
-    base.showPrice = LS.get(lsKey('ivc.showPrice')) === '1';
+    base.showPrice = legacyPriceVisible();
     base.key = LS.get(lsKey('ivc.geminiKey')) || '';
+    base.paper = LS.get(lsKey('ivc.paper')) === '58' ? '58' : '80';
     return base;
   }
 
+  /* v34: 접수표 용지 폭 (80mm / 58mm). 상세 스타일은 미디어 쿼리 html.paper58,
+     @page 규칙은 <style id="pageStyle"> 로 바꿔 끼운다. */
+  function paperMode(){ return cfg.paper === '58' ? '58' : '80'; }
+  function applyPaperDom(){
+    try {
+      document.documentElement.classList.toggle('paper58', paperMode() === '58');
+      var stl = document.getElementById('pageStyle');
+      if (!stl){
+        stl = document.createElement('style');
+        stl.id = 'pageStyle';
+        document.head.appendChild(stl);
+      }
+      stl.textContent = '@media print{@page{size:' + (paperMode() === '58' ? '58mm auto;margin:2mm' : '80mm auto;margin:4mm') + '}}';
+    } catch (e) {}
+  }
+  function setPaper(mode){
+    var m = (mode === '58') ? '58' : '80';
+    if (cfg.paper === m) return;
+    cfg.paper = m;
+    LS.set(lsKey('ivc.paper'), m);
+    applyPaperDom();
+    if (st.plan && resultView && !resultView.hidden) paintResult();
+    if (view === 'checkResult' && check) renderCheckResult();
+    if (pkgModal && !pkgModal.hidden) renderPackages();
+    toast(T('toastPaper', { w: m + 'mm' }));
+  }
+
   var cfg = loadCfg();
+  applyPaperDom();
 
   /* ---------------- state ---------------- */
   var st = {
@@ -1018,6 +1122,7 @@
     safetyUnknown: false,
     intensity: null,
     plan: null,
+    choice: null,      /* v34: 환자가 고른 추천 수액 index (0..2) — 고르기 전에는 null */
     gemini: null,
     statLogged: false
   };
@@ -1147,7 +1252,8 @@
     if (validData(saved)){
       applyData(saved);
       if (saved.clinic !== undefined) cfg.clinic = (saved.clinic && String(saved.clinic).trim()) ? String(saved.clinic) : DEFAULT_CLINIC;
-      if (saved.showPrice !== undefined) cfg.showPrice = !!saved.showPrice;
+      if (saved.showPrice !== undefined || saved.priceRev !== undefined) cfg.showPrice = savedPriceVisible(saved);
+      if (saved.paper && LS.get(lsKey('ivc.paper')) == null) cfg.paper = saved.paper === '58' ? '58' : '80';
       return;
     }
     /* 이전 버전에서 바꾼 코스명·가격 이어받기 (default 모드만) */
@@ -1226,7 +1332,8 @@
         pickMixHtml + '</span>' +
         '<span class="pkg-bar__act">' +
           '<button class="pkg-bar__btn pkg-bar__btn--go" id="pkgConsent" type="button">' + esc(T('pkgActConsent')) + '</button>' +
-          '<button class="pkg-bar__btn pkg-bar__btn--go" id="pkgReceipt" type="button">' + esc(T('pkgActReceipt')) + '</button>' +
+          '<button class="pkg-bar__btn pkg-bar__btn--go" id="pkgReceipt" type="button">' + esc(T(paperMode() === '58' ? 'pkgActReceipt58' : 'pkgActReceipt')) + '</button>' +
+          '<button class="pkg-bar__btn" id="pkgThermal58" type="button" title="' + esc(T('btnThermal58Tip')) + '">' + esc(T('btnThermal58Short')) + '</button>' +
           '<button class="pkg-bar__btn pkg-bar__btn--clear" id="pkgClear" type="button">' + esc(T('pkgClear')) + '</button>' +
           '<button class="pkg-bar__btn" id="pkgDone" type="button">' + esc(T('pkgDone')) + '</button>' +
         '</span>';
@@ -1274,7 +1381,7 @@
     pkgModal.hidden = true;
     if (st.plan && !resultView.hidden && packageBeforeOpen !== JSON.stringify(pkgSel)){
       resetConsentForm();
-      openConsent();
+      paintResult();
       return;
     }
     if (pkgReturnFocus && pkgReturnFocus.focus){
@@ -1309,6 +1416,7 @@
     if (e.target.closest('#pkgClear')){ pkgSel = null; renderPackages(); return; }
     if (e.target.closest('#pkgDone')){ closePackages(); return; }
     if (e.target.closest('#pkgReceipt')){ printPackageReceipt(); return; }
+    if (e.target.closest('#pkgThermal58')){ saveThermal58('package'); return; }
     if (e.target.closest('#pkgConsent')){
       if (!pkgSel || !pkgById(pkgSel.no)) return;
       if (st.plan && !resultView.hidden){
@@ -1574,6 +1682,7 @@
       flagItems: flagItems, safetyUnknown: raw.safetyUnknown, intensity: raw.intensity,
       tags: tags, durationLabel: durationLabel, patternLabels: patternLabels,
       safetyLabel: safetyLabel, notes: notes, primary: primary, secondary: secondary,
+      recommendations: (raw.recommendations || [raw.primary]).map(locCourse),
       hasStrong: (raw.notes || []).some(function (n){ return n.level === 'strong'; }),
       triage: tri,
       opinion: parts.join(' '),
@@ -1913,6 +2022,7 @@
     var head = card.querySelector('.ana__head');
     if (head) head.innerHTML = '<span class="done-ico">✓</span>' + esc(T('anaDone'));
     await wait(360);
+    st.choice = null;
     st.plan = CORE.buildPlan({
       conds: st.conds,
       patterns: st.patterns,
@@ -1933,10 +2043,94 @@
     return (items || []).map(function (t){ return '<span class="pill ' + (cls || '') + '">' + esc(t) + '</span>'; }).join('');
   }
 
+  /* ---------------- v34: 추천 수액 3가지 선택 + 다음 단계(비급여 치료 동의서) ---------------- */
+  function recsOf(plan){
+    var list = plan && plan.recommendations;
+    return (list && list.length) ? list : (plan ? [plan.primary] : []);
+  }
+  function choiceIdx(){
+    if (st.choice == null) return -1;
+    var recs = recsOf(st.plan);
+    return (st.choice >= 0 && st.choice < recs.length) ? st.choice : -1;
+  }
+  function hasChoice(){ return choiceIdx() >= 0; }
+  /* 환자가 고른 코스를 st.plan.primary(선택한 수액)로 반영 — 접수표·58mm PNG·네모닉·동의서·요약이 모두 이 값을 따른다 */
+  function syncPlanChoice(){
+    if (!st.plan) return;
+    var recs = recsOf(st.plan);
+    var idx = choiceIdx();
+    if (idx < 0) return;
+    var chosen = recs[idx];
+    st.plan.primary = chosen;
+    for (var i = 0; i < recs.length; i++){
+      if (i !== idx){ st.plan.secondary = recs[i]; break; }
+    }
+    st.plan.chosenId = chosen.id;
+  }
+  function pickRec(idx){
+    if (!st.plan) return;
+    var recs = recsOf(st.plan);
+    if (idx < 0 || idx >= recs.length) return;
+    st.choice = idx;
+    syncPlanChoice();
+    paintResult();
+    try {
+      var el = document.querySelector('#resultInner .rec-card[data-rec="' + idx + '"]');
+      if (el) el.focus({ preventScroll: true });
+    } catch (e) {}
+  }
+  function requestConsent(){
+    if (st.plan && !hasChoice()){ toast(T('recPickHint')); return; }
+    openConsent();
+  }
+
+  /* 코스 금액 — 값이 비어 있거나 0이면 원내 문의 */
+  function recPriceText(c){
+    var raw = String((c && c.price != null) ? c.price : '').trim();
+    if (!raw || raw === '0' || raw === '0원') return T('priceInquiry');
+    return I18N.price(LANG, raw) || T('priceInquiry');
+  }
+
+  /* 접수표 용지 폭 전환 (80mm / 58mm) */
+  function paperToggleHtml(){
+    var m = paperMode();
+    return '<span class="paper-seg" role="group" aria-label="' + esc(T('paperAria')) + '">' +
+      '<span class="paper-seg__l" aria-hidden="true">' + esc(T('paperLabel')) + '</span>' +
+      '<button type="button" class="paper-seg__b' + (m === '80' ? ' is-on' : '') + '" data-paper="80" aria-pressed="' + (m === '80') + '">' + esc(T('paper80')) + '</button>' +
+      '<button type="button" class="paper-seg__b' + (m === '58' ? ' is-on' : '') + '" data-paper="58" aria-pressed="' + (m === '58') + '" title="' + esc(T('paper58Tip')) + '">' + esc(T('paper58')) + '</button>' +
+    '</span>';
+  }
+
+  function recCardHtml(c, i, selected){
+    var comps = c.components.length ? c.components.join(' · ') : T('primaryExcludedNote');
+    var removed = c.removed.length
+      ? '<span class="pills">' + c.removed.map(function (r){ return '<span class="pill pill--off">' + esc(T('removedFmt', { name: r })) + '</span>'; }).join('') + '</span>' : '';
+    var badges = c.badges.length
+      ? '<span class="pills">' + c.badges.map(function (b){ return '<span class="pill pill--warn">' + esc(b) + '</span>'; }).join('') + '</span>' : '';
+    var mix = (c.mixing && c.mixing.length)
+      ? '<span class="pills">' + c.mixing.map(function (m){ return '<span class="pill pill--strong" data-mix="' + esc(m.id) + '">⚠️ ' + esc(mixShort(m.id)) + '</span>'; }).join('') + '</span>' : '';
+    var price = cfg.showPrice
+      ? '<span class="rec-card__price"><span class="price-label">' + esc(T('priceLabel')) + '</span><span class="price">' + esc(recPriceText(c)) + '</span></span>' : '';
+    return '<button type="button" class="rec-card' + (selected ? ' is-on' : '') + '" role="radio" aria-checked="' + (selected ? 'true' : 'false') + '" data-rec="' + i + '">' +
+      '<span class="rec-card__top"><span class="rec-badge' + (i === 0 ? ' rec-badge--1' : '') + '">' + esc(T('recRank' + (i + 1))) + '</span>' +
+        '<span class="rec-check" aria-hidden="true">' + (selected ? '✓ ' + esc(T('recPicked')) : '') + '</span></span>' +
+      '<span class="rec-card__name">' + esc(c.name) + '</span>' +
+      '<span class="rec-card__blurb">' + esc(c.blurb) + '</span>' +
+      '<span class="rec-card__comps">' + esc(comps) + '</span>' +
+      '<span class="rec-card__meta">' + esc(c.base) + ' · ' + esc(c.time) + '</span>' +
+      removed + badges + mix + price +
+    '</button>';
+  }
+
   function renderResult(rawPlan){
     var plan = viewPlan(rawPlan);
-    var p = plan.primary;
-    var s = plan.secondary;
+    var recs = recsOf(plan);
+    var cIdx = choiceIdx();
+    var chosen = cIdx >= 0 ? recs[cIdx] : null;
+    var needChoice = !chosen;
+    var p = chosen || recs[0];
+    var others = recs.filter(function (c, i){ return i !== cIdx; });
+    var s = (cIdx >= 0 && others.length) ? others[0] : plan.secondary;
 
     var triBanner = plan.triage
       ? '<div class="triage-banner triage-banner--' + esc(plan.triage.level) + '" role="note" data-triage="' + esc(plan.triage.level) + '">' +
@@ -1948,28 +2142,15 @@
           '</div>' +
         '</div>'
       : '';
-    var primaryBadge = plan.triage ? T('badgeTriageRef') : T('badgePrimary');
-    var primaryPrice = '';
-    if (cfg.showPrice){
-      var price = p.price || T('priceInquiry');
-      primaryPrice = '<div class="price-row"><span class="price-label">' + esc(T('priceLabel')) + '</span><span class="price">' + esc(price) + '</span></div>';
-    }
 
-    var removedPills = p.removed.length
-      ? p.removed.map(function (r){ return '<span class="pill pill--off">' + esc(T('removedFmt', { name: r })) + '</span>'; }).join('')
-      : '';
-    var badgePills = p.badges.map(function (b){ return '<span class="pill pill--warn">' + esc(b) + '</span>'; }).join('');
-    var pMix = (p.mixing && p.mixing.length)
-      ? '<div class="pills">' + p.mixing.map(function (m){
-          return '<span class="pill pill--strong" data-mix="' + esc(m.id) + '">⚠️ ' + esc(mixShort(m.id)) + '</span>';
-        }).join('') + '</div>'
-      : '';
-    var sMix = (s.mixing && s.mixing.length)
-      ? s.mixing.map(function (m){
-          return '<span class="pill pill--strong" data-mix="' + esc(m.id) + '">⚠️ ' + esc(mixShort(m.id)) + '</span>';
-        }).join('')
-      : '';
-    var secBadges = (s.badges.length || sMix) ? '<div class="pills">' + pillList(s.badges, 'pill--soft') + sMix + '</div>' : '';
+    var recHtml = '<div class="card rec-pick" id="recPick" data-choice="' + cIdx + '">' +
+      '<p class="rec-pick__k">' + esc(T('recPickK')) + '</p>' +
+      '<p class="rec-pick__hint' + (chosen ? ' is-ok' : '') + '" id="recHint" role="status">' +
+        esc(chosen ? T('recPickOk', { name: chosen.name }) : T('recPickHint')) + '</p>' +
+      '<div class="rec-list" role="radiogroup" aria-label="' + esc(T('recAria')) + '">' +
+        recs.map(function (c, i){ return recCardHtml(c, i, i === cIdx); }).join('') +
+      '</div>' +
+    '</div>';
 
     var notes = plan.notes.length
       ? '<p class="notes__k">' + esc(T('notesK')) + '</p>' + plan.notes.map(function (n){
@@ -1996,12 +2177,18 @@
         }).join('') + '</div>'
       : '<span class="hv__empty">' + esc(T('hvNoIssue')) + '</span>';
 
-    var primaryLine = p.components.length ? p.components.join(' · ') : T('primaryExcludedNote');
-    var removedLine = p.removed.length ? ' <span class="hv__sub">(' + esc(p.removed.map(function (r){ return T('removedFmt', { name: r }); }).join(', ')) + ')</span>' : '';
+    var hvPick = chosen
+      ? '<b>' + esc(chosen.name) + '</b><br><span class="hv__sub">' + esc(chosen.components.length ? chosen.components.join(' · ') : T('primaryExcludedNote')) + '</span>' +
+        (chosen.removed.length ? ' <span class="hv__sub">(' + esc(chosen.removed.map(function (r){ return T('removedFmt', { name: r }); }).join(', ')) + ')</span>' : '') +
+        (cfg.showPrice ? '<br><span class="hv__sub">' + esc(T('priceLabel')) + ' ' + esc(recPriceText(chosen)) + '</span>' : '')
+      : '<span class="hv__empty">' + esc(T('recNone')) + '</span>';
+    var hvOthers = others.length ? esc(others.map(function (c){ return c.name; }).join(' · ')) : '<span class="hv__empty">' + esc(T('hvNone')) + '</span>';
 
     var aiExtra = st.gemini
       ? '<p class="op__ai">💬 ' + esc(st.gemini) + '</p>'
       : (cfg.key ? '<p class="op__ai">' + esc(T('aiFallback')) + '</p>' : '');
+
+    var actAttrs = needChoice ? ' disabled aria-disabled="true"' : '';
 
     return '' +
       '<div class="rhead">' +
@@ -2022,24 +2209,7 @@
             '</div>' +
           '</div>' +
 
-          '<div class="card card--primary">' +
-            '<span class="badge-1">' + esc(primaryBadge) + '</span>' +
-            '<h2 class="course-name">' + esc(p.name) + '</h2>' +
-            '<p class="course-blurb">' + esc(p.blurb) + '</p>' +
-            '<div class="pills">' + pillList(p.components) + removedPills + '</div>' +
-            (badgePills ? '<div class="pills">' + badgePills + '</div>' : '') +
-            pMix +
-            '<div class="meta-line"><span class="base-tag">' + esc(p.base) + '</span><span class="base-tag">' + esc(p.time) + '</span></div>' +
-            primaryPrice +
-          '</div>' +
-
-          '<div class="card">' +
-            '<p class="sec__k">' + esc(T('secK')) + '</p>' +
-            '<p class="sec__n">' + esc(s.name) + '</p>' +
-            '<p class="sec__c">' + esc(s.components.join(' · ')) +
-              (s.removed.length ? ' <span style="text-decoration:line-through;color:var(--ink-3)">' + esc(s.removed.join(', ')) + '</span>' : '') +
-            '</p>' + secBadges +
-          '</div>' +
+          recHtml +
 
           '<div class="card">' + notes +
             '<div class="notice"><b>' + esc(T('noticeB')) + '</b><br>' +
@@ -2058,9 +2228,8 @@
             '<div class="hv__row"><span class="hv__k">' + esc(T('hvPattern')) + '</span><div class="hv__v">' + (plan.patternLabels.length ? esc(plan.patternLabels.join(' · ')) : '<span class="hv__empty">' + esc(T('hvNone')) + '</span>') + '</div></div>' +
             '<div class="hv__row"><span class="hv__k">' + esc(T('hvSafety')) + '</span><div class="hv__v">' + flagTxt + '</div></div>' +
             '<div class="hv__row"><span class="hv__k">' + esc(T('hvNotes')) + '</span><div class="hv__v">' + noteTxt + '</div></div>' +
-            '<div class="hv__row"><span class="hv__k">' + esc(T('hvPrimary')) + '</span><div class="hv__v"><b>' + esc(p.name) + '</b><br>' +
-              '<span class="hv__sub">' + esc(primaryLine) + '</span>' + removedLine + '</div></div>' +
-            '<div class="hv__row"><span class="hv__k">' + esc(T('hvSecondary')) + '</span><div class="hv__v">' + esc(s.name) + '</div></div>' +
+            '<div class="hv__row"><span class="hv__k">' + esc(T('hvPrimary')) + '</span><div class="hv__v">' + hvPick + '</div></div>' +
+            '<div class="hv__row"><span class="hv__k">' + esc(T('hvSecondary')) + '</span><div class="hv__v">' + hvOthers + '</div></div>' +
             '<p class="hv__foot">' + esc(T('hvFoot1', { clinic: cfg.clinic })) +
               '<br>' + esc(T('hvFoot2')) + '</p>' +
           '</aside>' +
@@ -2068,14 +2237,17 @@
       '</div>' +
 
       '<div class="ractions">' +
-        '<button class="btn btn--primary" type="button" id="nextPatient">' + esc(T('btnNext')) + '</button>' +
-        '<button class="btn btn--ghost btn--print" type="button" id="printReceipt">' + PRINT_ICO + esc(T('btnPrint')) + '</button>' +
-        '<button class="btn btn--ghost btn--print" type="button" id="saveNemonic">' + NEMO_ICO + esc(T('btnNemo')) + '</button>' +
-        '<button class="btn btn--ghost btn--consent" type="button" id="openConsent">' + esc(T('btnConsent')) + '</button>' +
+        '<button class="btn btn--primary btn--consent-go" type="button" id="openConsent"' + actAttrs + '>' + esc(T('btnConsentGo')) + '</button>' +
+        '<button class="btn btn--ghost btn--print" type="button" id="printReceipt"' + actAttrs + '>' + PRINT_ICO + esc(T(paperMode() === '58' ? 'btnPrint58' : 'btnPrint')) + '</button>' +
+        paperToggleHtml() +
+        '<button class="btn btn--ghost btn--print" type="button" id="saveThermal58" title="' + esc(T('btnThermal58Tip')) + '" aria-label="' + esc(T('btnThermal58Tip')) + '"' + actAttrs + '>' + NEMO_ICO + esc(T('btnThermal58')) + '</button>' +
+        '<button class="btn btn--ghost btn--print" type="button" id="saveNemonic"' + actAttrs + '>' + NEMO_ICO + esc(T('btnNemo')) + '</button>' +
+        '<button class="btn btn--ghost" type="button" id="nextPatient">' + esc(T('btnNext')) + '</button>' +
         resultMenu() +
         '<button class="btn btn--ghost" type="button" id="seeChat">' + esc(T('btnSeeChat')) + '</button>' +
-        '<button class="btn btn--ghost" type="button" id="copySummary">' + esc(T('btnCopySummary')) + '</button>' +
+        '<button class="btn btn--ghost" type="button" id="copySummary"' + actAttrs + '>' + esc(T('btnCopySummary')) + '</button>' +
       '</div>' +
+      '<p class="paper-hint" id="paperHint">' + esc(T('paperHint58')) + '</p>' +
       '<p class="legal">' + esc(T('legal')) + '</p>';
   }
 
@@ -2092,7 +2264,6 @@
     try { resultView.scrollTop = 0; } catch (e) {}
 
     if (!pkgModal.hidden) closePackages();
-    openConsent();
 
     /* 익명 통계 1건 — 개인정보·성명·서명은 절대 포함하지 않는다 */
     if (!st.statLogged){
@@ -2232,6 +2403,7 @@
     var p = plan.primary, s = plan.secondary, rp = receiptParts(plan);
     var removed = rp.removed ? '<div class="rc-ing rc-ing--off">' + esc(T('rcExcluded') + rp.removed) + '</div>' : '';
     var badges = rp.badges ? '<div class="rc-ing rc-ing--off">' + esc(rp.badges) + '</div>' : '';
+    var rcPrice = cfg.showPrice ? recPriceText(p) : '';
     var qr = qrSvg('22mm');
 
     return '' +
@@ -2241,10 +2413,11 @@
       '<div class="rc-rows">' + rcRows(plan) + '</div>' +
       '<div class="rc-sec"><div class="rc-k">' + esc(T('hvSafety')) + '</div>' + rcSafety(plan) + '</div>' +
       rcNotes(plan) +
-      '<div class="rc-sec"><div class="rc-k">' + esc(plan.triage ? T('badgeTriageRef') : T('badgePrimary')) + '</div>' +
+      '<div class="rc-sec"><div class="rc-k">' + esc(plan.triage ? T('badgeTriageRef') : T('rcPickedK')) + '</div>' +
         '<div class="rc-course">' + esc(p.name) + '</div>' +
         '<div class="rc-ing">' + esc(rp.comps) + '</div>' + removed + badges +
         '<div class="rc-ing rc-ing--sub">' + esc(p.base) + ' · ' + esc(p.time) + '</div>' +
+        (rcPrice ? '<div class="rc-price">' + esc(T('priceLabel')) + ' ' + esc(rcPrice) + '</div>' : '') +
       '</div>' +
       '<div class="rc-sec"><div class="rc-k">' + esc(T('secK')) + '</div>' +
         '<div class="rc-course rc-course--sm">' + esc(s.name) + '</div>' +
@@ -2258,6 +2431,7 @@
 
   function printReceipt(){
     if (!st.plan) return;
+    if (!hasChoice()){ toast(T('recPickHint')); return; }
     var host = $('#receiptOut');
     if (!host) return;
     host.innerHTML = renderReceipt(st.plan);
@@ -2551,6 +2725,7 @@
 
   async function saveNemonic(){
     if (!st.plan) return;
+    if (!hasChoice()){ toast(T('recPickHint')); return; }
     var cv, blob;
     try { cv = nemonicCanvas(st.plan); }
     catch (e){ toast(T('toastImgFail')); return; }
@@ -2573,6 +2748,287 @@
       }, 4000);
       toast(T('toastNemoSaved'));
     } catch (e){
+      toast(T('toastSaveUnsupported'));
+    }
+  }
+
+  /* ---------------- v34: 58mm 미니 감열 프린터(티니프린트 Tiny Print)용 384px 순흑/순백 PNG ----------------
+   * 58mm 감열지는 실인쇄폭 48mm · 203dpi → 가로 48mm ÷ 25.4mm × 203dpi ≈ 384도트.
+   * 전용 앱(티니프린트)에 그대로 불러와 찍을 수 있도록 가로 384px 1:1(도트 매칭), 세로 자동 높이,
+   * 회색·안티앨리어싱 없이 순흑(#000)/순백(#fff) 1비트 이미지로 저장한다. */
+  var THERMAL58_W = 384;
+  var THERMAL58_BASE = 'iv-receipt-58mm';
+
+  function thermal58FileName(){
+    var d = new Date();
+    function p2(n){ return (n < 10 ? '0' : '') + n; }
+    return THERMAL58_BASE + '-' + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds()) + '.png';
+  }
+
+  /* 수액 상담 결과 — 선택한 수액(또는 1순위) 기준 접수표 */
+  function thermal58PlanSpec(){
+    if (!st.plan) return null;
+    var plan = viewPlan(st.plan);
+    var p = plan.primary, s = plan.secondary, rp = receiptParts(plan);
+    var rows = [
+      [T('hvSymptom'), plan.tags.join(' · ') || '-'],
+      [T('hvDuration'), plan.durationLabel || T('rcUnknown')],
+      [T('hvPattern'), plan.patternLabels.join(' · ') || '-']
+    ];
+    var flags = plan.flagItems.map(function (f){ return { t: f.label, strong: f.level === 'strong' }; });
+    var notes = plan.notes.map(function (n){
+      return { h: (n.level === 'strong' ? T('rcRequired') : T('rcCaution')) + n.title, b: n.short || n.text, strong: n.level === 'strong' };
+    });
+    var extra = [];
+    if (rp.removed) extra.push(T('rcExcluded') + rp.removed);
+    if (rp.badges) extra.push(rp.badges);
+    return {
+      clinic: cfg.clinic, title: T('rcTitle'), when: plan.atFull || plan.at,
+      rows: rows,
+      safety: { k: T('hvSafety'), flags: flags, unknown: !!plan.safetyUnknown, ok: T('rcOk') },
+      notes: notes,
+      sections: [
+        { k: plan.triage ? T('badgeTriageRef') : T('rcPickedK'), name: p.name, comps: rp.comps, extra: extra,
+          meta: p.base + ' · ' + p.time, price: cfg.showPrice ? recPriceText(p) : '' },
+        { k: T('secK'), name: s.name, comps: rp.sLine, small: true }
+      ],
+      foot: T('rcFoot'), foot2: T('rcFoot2'),
+      care: T('rcCareTitle') + ' · ' + T('rcCareHint')
+    };
+  }
+
+  /* 패키지 접수표 */
+  function thermal58PackageSpec(){
+    var d = packageReceiptData();
+    if (!d) return null;
+    var rows = [[T('pkgReceiptName'), d.name], [T('pkgReceiptCount'), d.count]];
+    if (d.price) rows.push([T('pkgReceiptAmount'), d.price]);
+    return {
+      clinic: cfg.clinic, title: T('rcTitle'), when: T('pkgTitle'),
+      rows: rows, safety: null,
+      notes: d.mix.map(function (m){
+        var nt = PD('note', mixNoteId(m.id)) || {};
+        return { h: T('rcRequired') + (nt.title || ''), b: nt.short || '', strong: true };
+      }),
+      sections: [{ k: T('pkgReceiptItems'), body: d.comps.join(' · ') }],
+      foot: T('rcFoot'), foot2: T('rcFoot2'),
+      care: T('rcCareTitle') + ' · ' + T('rcCareHint')
+    };
+  }
+
+  /* 사전문진 · 비만·체중 문의 접수 요약 */
+  function thermal58CheckSpec(){
+    if (!check) return null;
+    var data = checkSummaryData();
+    var isPre = check.mode === 'preexam';
+    return {
+      clinic: cfg.clinic, title: isPre ? T('prexTitle') : T('obesTitle'), when: check.atFull || check.at,
+      rows: data.rows.map(function (r){
+        var val = r.labels.join(' · ');
+        if (r.extra) val = val ? (val + ' / ' + r.extra) : r.extra;
+        return [T(r.key), val || '-'];
+      }),
+      safety: null,
+      warnBox: data.warns.length ? { h: isPre ? T('prexWarnK') : T('obesWarnK'), b: data.warns.join(' · ') } : null,
+      notes: [], sections: [],
+      foot: T('rcFoot'), foot2: T('rcFoot2'), care: ''
+    };
+  }
+
+  /* spec → 가로 384px · 세로 자동 · 순흑/순백 캔버스 */
+  function thermal58Canvas(spec){
+    if (!spec) return null;
+    var W = THERMAL58_W, SS = 2, PAD = 14, CW = W - PAD * 2;
+    var work = document.createElement('canvas');
+    var mctx = document.createElement('canvas').getContext('2d');
+
+    function layout(ctx, draw){
+      var y = PAD;
+      function setLS(v){ try { ctx.letterSpacing = v; } catch (e) {} }
+      function put(text, o){
+        o = o || {};
+        var px = o.px || 15;
+        var lh = Math.round(px * (o.lh || 1.36));
+        var maxW = o.maxW || CW;
+        var x0 = (o.x != null) ? o.x : PAD;
+        ctx.font = (o.weight || 600) + ' ' + px + 'px ' + MEMO_FONT;
+        setLS(o.ls ? (o.ls + 'px') : '0px');
+        var lines = memoWrap(ctx, String(text == null ? '' : text), maxW);
+        for (var i = 0; i < lines.length; i++){
+          if (draw){
+            ctx.fillStyle = '#000';
+            ctx.textAlign = (o.align === 'center') ? 'center' : 'left';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText(lines[i], (o.align === 'center') ? Math.round(W / 2) : x0, Math.round(y + px * 0.9));
+          }
+          y += lh;
+        }
+        setLS('0px');
+        y += (o.gap || 0);
+      }
+      function rule(w, before, after){
+        y += (before || 0);
+        if (draw){ ctx.fillStyle = '#000'; ctx.fillRect(PAD, Math.round(y), CW, w || 1); }
+        y += (w || 1) + (after || 0);
+      }
+      function box(bw, render){
+        var padX = 9, padY = 7, top = Math.round(y);
+        y = top + padY;
+        render(padX);
+        y += padY;
+        if (draw){
+          ctx.strokeStyle = '#000';
+          ctx.lineWidth = bw;
+          ctx.strokeRect(PAD + bw / 2, top + bw / 2, CW - bw, Math.round(y) - top - bw);
+        }
+        y = Math.round(y) + 10;
+      }
+
+      put(spec.clinic, { px: 18, weight: 800, align: 'center', gap: 2 });
+      put(spec.title, { px: 23, weight: 800, align: 'center', ls: 0.6, gap: 2 });
+      put(spec.when, { px: 12.5, weight: 500, align: 'center', gap: 8 });
+      rule(2, 0, 9);
+
+      (spec.rows || []).forEach(function (r, i, arr){
+        put(r[0], { px: 12, weight: 800, ls: 1, gap: 0 });
+        put(r[1] || '-', { px: 15.5, weight: 600, gap: 0 });
+        if (i < arr.length - 1) rule(1, 6, 6); else rule(2, 6, 9);
+      });
+
+      if (spec.safety){
+        put(spec.safety.k, { px: 12, weight: 800, ls: 2, gap: 3 });
+        if (spec.safety.flags.length){
+          var strongF = spec.safety.flags.some(function (f){ return f.strong; });
+          box(strongF ? 2 : 1, function (pad){
+            put(spec.safety.flags.map(function (f){ return f.t; }).join(' · '),
+              { px: 15, weight: 800, x: PAD + pad, maxW: CW - pad * 2 });
+          });
+        } else if (spec.safety.unknown){
+          box(2, function (pad){
+            put(T('hvUnknown'), { px: 15, weight: 800, x: PAD + pad, maxW: CW - pad * 2 });
+          });
+        } else {
+          put(spec.safety.ok, { px: 15.5, weight: 700, gap: 8 });
+        }
+      }
+
+      if (spec.warnBox){
+        box(2, function (pad){
+          put(spec.warnBox.h, { px: 14.5, weight: 800, x: PAD + pad, maxW: CW - pad * 2, gap: 1 });
+          put(spec.warnBox.b, { px: 14, weight: 700, x: PAD + pad, maxW: CW - pad * 2 });
+        });
+      }
+
+      (spec.notes || []).forEach(function (n){
+        box(n.strong ? 2 : 1, function (pad){
+          put(n.h, { px: 14.5, weight: 800, x: PAD + pad, maxW: CW - pad * 2, gap: 1 });
+          if (n.b) put(n.b, { px: 14, weight: 600, x: PAD + pad, maxW: CW - pad * 2 });
+        });
+      });
+
+      (spec.sections || []).forEach(function (sec){
+        put(sec.k, { px: 12, weight: 800, ls: 2, gap: 3 });
+        if (sec.name) put(sec.name, { px: 20, weight: 800, gap: 3 });
+        if (sec.comps) put(sec.comps, { px: 15, weight: 600, gap: 2 });
+        if (sec.body) put(sec.body, { px: 15, weight: 600, gap: 2 });
+        (sec.extra || []).forEach(function (x){ put(x, { px: 14, weight: 700, gap: 1 }); });
+        if (sec.meta) put(sec.meta, { px: 12.5, weight: 500, gap: 2 });
+        if (sec.price) put(T('priceLabel') + ' ' + sec.price, { px: 15.5, weight: 800, gap: 2 });
+        y += 8;
+      });
+
+      rule(2, 2, 7);
+      put(spec.foot, { px: 14, weight: 800, align: 'center', gap: 2 });
+      put(spec.foot2, { px: 11.5, weight: 500, align: 'center', gap: 5 });
+
+      if (spec.care){
+        try {
+          var qm = QRMini.matrix(careUrl(), 'M');
+          var total = qm.size + 8;                 /* 좌우 4모듈 여백(조용한 영역) 포함 */
+          var mod = Math.max(3, Math.floor(Math.min(CW, 190) / total));   /* QR은 190px(≈24mm) 안쪽으로 — 감열지에서 스캔되는 최소선 유지 */
+          var qw = mod * total;
+          var qx = Math.round((W - qw) / 2);
+          var qy = Math.round(y + 6);
+          if (draw){
+            ctx.fillStyle = '#000';
+            for (var r = 0; r < qm.size; r++) for (var c = 0; c < qm.size; c++){
+              if (qm.modules[r][c]) ctx.fillRect(qx + (c + 4) * mod, qy + (r + 4) * mod, mod, mod);
+            }
+          }
+          y = qy + qw + 7;
+          put(spec.care, { px: 12, weight: 800, align: 'center' });
+        } catch (e) {}
+      }
+      return y + PAD;
+    }
+
+    var H = Math.ceil(layout(mctx, false));
+    if (H < 60) H = 60;
+    work.width = W * SS; work.height = H * SS;
+    var ctx = work.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, work.width, work.height);
+    ctx.setTransform(SS, 0, 0, SS, 0, 0);
+    layout(ctx, true);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+    /* 2×2 평균 휘도 < 128 → 순흑, 그 외 순백 (회색·안티앨리어싱 제거 · 1비트) */
+    var src = ctx.getImageData(0, 0, work.width, work.height).data;
+    var out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    var octx = out.getContext('2d');
+    var img = octx.createImageData(W, H);
+    var dst = img.data;
+    for (var yy = 0; yy < H; yy++){
+      for (var xx = 0; xx < W; xx++){
+        var sum = 0;
+        for (var dy = 0; dy < SS; dy++){
+          var row = (yy * SS + dy) * work.width * 4;
+          for (var dx = 0; dx < SS; dx++){
+            var idx = row + (xx * SS + dx) * 4;
+            sum += src[idx] * 0.299 + src[idx + 1] * 0.587 + src[idx + 2] * 0.114;
+          }
+        }
+        var v = (sum / (SS * SS)) < 128 ? 0 : 255;
+        var o = (yy * W + xx) * 4;
+        dst[o] = dst[o + 1] = dst[o + 2] = v; dst[o + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    return out;
+  }
+
+  window.__ivThermal58Canvas = thermal58Canvas;   /* 미리보기·검증용 */
+  window.__ivThermal58Spec = { plan: thermal58PlanSpec, package: thermal58PackageSpec, check: thermal58CheckSpec };
+
+  async function saveThermal58(kind){
+    if (!kind || kind === 'plan'){
+      if (st.plan && !hasChoice()){ toast(T('recPickHint')); return; }
+    }
+    var spec = kind === 'package' ? thermal58PackageSpec() : (kind === 'check' ? thermal58CheckSpec() : thermal58PlanSpec());
+    if (!spec){ toast(T('toastImgFail')); return; }
+    var cv, blob;
+    try { cv = thermal58Canvas(spec); }
+    catch (e){ toast(T('toastImgFail')); return; }
+    if (!cv){ toast(T('toastImgFail')); return; }
+    blob = await canvasToBlob(cv);
+    if (!blob){ toast(T('toastImgFail')); return; }
+    var name = thermal58FileName();
+    try {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function (){
+        if (a.parentNode) a.parentNode.removeChild(a);
+        try { URL.revokeObjectURL(url); } catch (e) {}
+      }, 4000);
+      toast(T('toastThermal58Saved'));
+    } catch (e) {
       toast(T('toastSaveUnsupported'));
     }
   }
@@ -2789,6 +3245,8 @@
     var hasPlan = !!st.plan;
     var hasPkg = !!(pkgSel && pkgById(pkgSel.no));
     if (!hasPlan && !hasPkg) return;
+    /* v34: 수액 상담 결과에서는 환자가 추천 3가지 중 하나를 고른 뒤에만 동의서를 연다 (자동 열림 금지) */
+    if (hasPlan && !hasChoice() && !hasPkg) return;
     consentPkgOnly = !hasPlan;
     renderConsentStatic();
     consentModal.hidden = false;
@@ -3469,7 +3927,9 @@
       '</section>' +
       '<div class="check-acts">' +
         '<button type="button" class="btn btn--primary" id="checkNextPatient">' + esc(T('ckNextPatient')) + '</button>' +
-        '<button type="button" class="btn btn--ghost btn--print" id="checkPrint">' + PRINT_ICO + esc(T('ckPrint')) + '</button>' +
+        '<button type="button" class="btn btn--ghost btn--print" id="checkPrint">' + PRINT_ICO + esc(T(paperMode() === '58' ? 'ckPrint58' : 'ckPrint')) + '</button>' +
+        '<button type="button" class="btn btn--ghost btn--print" id="checkThermal58" title="' + esc(T('btnThermal58Tip')) + '" aria-label="' + esc(T('btnThermal58Tip')) + '">' + NEMO_ICO + esc(T('btnThermal58')) + '</button>' +
+        paperToggleHtml() +
         '<button type="button" class="btn btn--ghost" id="checkCopy">' + esc(T('ckCopy')) + '</button>' +
         '<button type="button" class="btn btn--ghost" id="checkHome">' + esc(T('ckHome')) + '</button>' +
       '</div>' +
@@ -3546,6 +4006,7 @@
       if (e.target.closest('#checkPrev')){ checkStepBy(-1); return; }
       if (e.target.closest('#checkNext')){ checkNext(); return; }
       if (e.target.closest('#checkPrint')){ printCheckReceipt(); return; }
+      if (e.target.closest('#checkThermal58')){ saveThermal58('check'); return; }
       if (e.target.closest('#checkCopy')){ openCheckSummary(); return; }
       if (e.target.closest('#checkHome')){ goHome(); return; }
       if (e.target.closest('#checkNextPatient')){ nextPatient(); return; }
@@ -3574,6 +4035,7 @@
     st.safetyUnknown = false;
     st.intensity = null;
     st.plan = null;
+    st.choice = null;
     st.gemini = null;
     st.statLogged = false;
     pkgSel = null;
@@ -3629,7 +4091,10 @@
     if (t.closest('#copySummary')){ openSummary(); return; }
     if (t.closest('#printReceipt')){ printReceipt(); return; }
     if (t.closest('#saveNemonic')){ saveNemonic(); return; }
-    if (t.closest('#openConsent')){ openConsent(); return; }
+    if (t.closest('#saveThermal58')){ saveThermal58('plan'); return; }
+    if (t.closest('#openConsent')){ requestConsent(); return; }
+    var recBtn = t.closest('.rec-card');
+    if (recBtn){ pickRec(Number(recBtn.dataset.rec)); return; }
     if (t.closest('#openPackagesResult')){ pkgReturnFocus = t.closest('#openPackagesResult'); openPackages(); return; }
   });
 
@@ -3638,6 +4103,7 @@
 
   function openSummary(){
     if (!st.plan) return;
+    if (!hasChoice()){ toast(T('recPickHint')); return; }
     var el = $('#sumText');
     el.value = plainSummary(st.plan);
     $('#sumTitle').textContent = T('sumTitle');
@@ -3703,11 +4169,18 @@
     if (view === 'launcher') renderLauncher();
     if (pkgModal && !pkgModal.hidden) renderPackages();
     if (st.plan && !resultView.hidden){
+      var keepId = (st.choice != null && st.plan.recommendations && st.plan.recommendations[st.choice]) ? st.plan.recommendations[st.choice].id : null;
       st.plan = CORE.buildPlan({
         conds: st.conds, patterns: st.patterns, duration: st.duration,
         flags: st.flags, intensity: st.intensity, safetyUnknown: st.safetyUnknown,
         triage: isTriage() ? st.triage : null
       }, cfg);
+      st.choice = null;
+      if (keepId != null){
+        var rr = st.plan.recommendations || [];
+        for (var k = 0; k < rr.length; k++){ if (rr[k].id === keepId){ st.choice = k; break; } }
+      }
+      syncPlanChoice();
       paintResult();
     }
     if (consentModal && !consentModal.hidden) updateConsentPreview();
@@ -3718,11 +4191,14 @@
     cfg.clinic = (d.clinic !== undefined)
       ? ((d.clinic && String(d.clinic).trim()) ? String(d.clinic) : DEFAULT_CLINIC)
       : ((LS.get(lsKey('ivc.clinic')) && LS.get(lsKey('ivc.clinic')).trim()) ? LS.get(lsKey('ivc.clinic')) : DEFAULT_CLINIC);
-    cfg.showPrice = (d.showPrice !== undefined) ? !!d.showPrice : (LS.get(lsKey('ivc.showPrice')) === '1');
+    cfg.showPrice = savedPriceVisible(d);
+    if (d.paper && LS.get(lsKey('ivc.paper')) == null) cfg.paper = d.paper === '58' ? '58' : '80';
     applyData(clone(d));
     LS.set(lsKey('ivc.data'), JSON.stringify(d));
     LS.set(lsKey('ivc.clinic'), cfg.clinic);
     LS.set(lsKey('ivc.showPrice'), cfg.showPrice ? '1' : '0');
+    if (Number(d.priceRev) >= 2) LS.set(lsKey('ivc.priceRev'), '2');
+    applyPaperDom();
     if (meta){
       if (meta.version != null) LS.set(lsKey('ivc.version'), String(meta.version));
       if (meta.updatedAt) LS.set(lsKey('ivc.updatedAt'), String(meta.updatedAt));
@@ -3759,17 +4235,23 @@
   /* 같은 기기의 관리자 페이지(다른 탭)에서 저장하면 환자 화면도 바로 갱신 */
   window.addEventListener('storage', function (e){
     if (!e || !e.key) return;
-    var keys = [lsKey('ivc.data'), lsKey('ivc.clinic'), lsKey('ivc.showPrice')];
+    var keys = [lsKey('ivc.data'), lsKey('ivc.clinic'), lsKey('ivc.showPrice'), lsKey('ivc.paper'), lsKey('ivc.priceRev')];
     if (keys.indexOf(e.key) === -1) return;
     var saved = null;
     try { saved = JSON.parse(LS.get(lsKey('ivc.data'))); } catch (err) {}
     cfg = loadCfg();
+    applyPaperDom();
     if (validData(saved)){
       applyData(clone(saved));
       if (saved.clinic !== undefined) cfg.clinic = (saved.clinic && String(saved.clinic).trim()) ? String(saved.clinic) : DEFAULT_CLINIC;
-      if (saved.showPrice !== undefined) cfg.showPrice = !!saved.showPrice;
+      if (saved.showPrice !== undefined || saved.priceRev !== undefined) cfg.showPrice = savedPriceVisible(saved);
     }
     refreshAfterDataChange();
+  });
+
+  document.addEventListener('click', function (e){
+    var pb = (e.target && e.target.closest) ? e.target.closest('[data-paper]') : null;
+    if (pb) setPaper(pb.dataset.paper);
   });
 
   document.addEventListener('keydown', function (e){

@@ -451,8 +451,17 @@
         <span class="switch__ui" aria-hidden="true"></span>
         <span>
           <span class="switch__t">코스 가격 표시</span>
-          <span class="switch__d">끄면 결과 화면과 맞춤 수액 프로그램에 금액이 나오지 않아요. (기본: 표시 안 함)</span>
+          <span class="switch__d">결과 화면 추천 수액 카드·맞춤 수액 프로그램·접수표·동의서에 금액을 표시해요. 끄면 금액이 나오지 않아요. (기본: 표시함)</span>
         </span>
+      </label>
+
+      <label class="field" id="cfgPaperField" style="margin-bottom:4px">
+        <span class="field__k">접수표 용지 폭</span>
+        <select id="cfgPaper">
+          <option value="80">80mm · 일반 감열 영수증 용지 (기본)</option>
+          <option value="58">58mm · 미니 감열 용지 (실인쇄 48mm · 티니프린트 Tiny Print)</option>
+        </select>
+        <span class="field__d">접수표 인쇄(@page)·여백·글자 크기를 용지 폭에 맞춰 조정해요. 58mm 이미지 저장(가로 384px 흑백 PNG)은 용지 설정과 관계없이 늘 사용할 수 있고, 환자 화면에서 80mm/58mm 를 바로 바꿀 수도 있어요.</span>
       </label>
 
       <div class="field" id="homeModesField">
@@ -697,7 +706,7 @@
 
   /* ---------------- data ---------------- */
   function defaultConfig(){
-    return clone({ clinic: DEFAULT_CLINIC, showPrice: false, homeModes:{ preexam:true, iv:true, obesity:true }, products: CORE.PRODUCTS, courses: CORE.COURSES,
+    return clone({ clinic: DEFAULT_CLINIC, showPrice: true, priceRev: 2, paper: '80', homeModes:{ preexam:true, iv:true, obesity:true }, products: CORE.PRODUCTS, courses: CORE.COURSES,
       conditions: CORE.CONDITIONS, patterns: CORE.PATTERNS,
       menus:[{id:"main",name:"맞춤 수액 프로그램"}], packages: CORE.PACKAGES });
   }
@@ -730,7 +739,10 @@
       if (!out.menus.some(function(m){return m.id === (g.menuId || 'main');})) g.menuId = out.menus[0].id;
     });
     out.clinic = (out.clinic && String(out.clinic).trim()) ? String(out.clinic) : fallback.clinic;
-    out.showPrice = !!out.showPrice;
+    /* v34: 금액 표시 기본 ON — priceRev 2 이상(v34 관리자 저장)만 끄기 설정을 따른다 */
+    out.priceRev = Number(out.priceRev) >= 2 ? 2 : 0;
+    out.showPrice = (out.priceRev >= 2) ? !!out.showPrice : true;
+    out.paper = (out.paper === '58') ? '58' : '80';
     out.homeModes = normalizeHomeModes(out.homeModes);
     /* v31: 추천 증상·생활 패턴 목록 — 기존 저장 데이터에는 없으므로 없으면 기본값(CORE)으로 fallback */
     out.conditions = CORE.normalizeConditions(out.conditions);
@@ -747,13 +759,14 @@
         var c = LS.get(lsKey('ivc.clinic'));
         if (c && c.trim()) cfg.clinic = c;
       }
-      if (saved.showPrice === undefined) cfg.showPrice = LS.get(lsKey('ivc.showPrice')) === '1';
+      if (saved.showPrice === undefined) cfg.showPrice = LS.get(lsKey('ivc.priceRev')) === '2' ? (LS.get(lsKey('ivc.showPrice')) === '1') : true;
       return cfg;
     }
     var base = defaultConfig();
     var c2 = LS.get(lsKey('ivc.clinic'));
     if (c2 && c2.trim()) base.clinic = c2;
-    base.showPrice = LS.get(lsKey('ivc.showPrice')) === '1';
+    base.showPrice = LS.get(lsKey('ivc.priceRev')) === '2' ? (LS.get(lsKey('ivc.showPrice')) === '1') : true;
+    base.paper = LS.get(lsKey('ivc.paper')) === '58' ? '58' : '80';
     return base;
   }
 
@@ -761,6 +774,8 @@
     return clone({
       clinic: String(draft.clinic || '').trim() || DEFAULT_CLINIC,
       showPrice: !!draft.showPrice,
+      priceRev: 2,
+      paper: (draft.paper === '58') ? '58' : '80',
       homeModes: normalizeHomeModes(draft.homeModes),
       themeColor: draft.themeColor || '',
       logo: draft.logo || '',
@@ -798,8 +813,12 @@
     LS.set(lsKey('ivc.data'), JSON.stringify(snap));
     LS.set(lsKey('ivc.clinic'), snap.clinic);
     LS.set(lsKey('ivc.showPrice'), snap.showPrice ? '1' : '0');
+    LS.set(lsKey('ivc.priceRev'), '2');
+    LS.set(lsKey('ivc.paper'), snap.paper);
     draft.clinic = snap.clinic;
     draft.showPrice = snap.showPrice;
+    draft.priceRev = 2;
+    draft.paper = snap.paper;
     $('#clinicLabel').textContent = snap.clinic;
   }
 
@@ -1041,13 +1060,15 @@
     var slug = makeClinicSlug(name);
     var base = defaultConfig();
     base.clinic = name;
-    base.showPrice = false;
+    base.showPrice = true;
     rememberClinic(slug);
     clinic = slug;
     LS.set('ivc.admin.clinic', clinic);
     LS.set(lsKey('ivc.data'), JSON.stringify(base));
     LS.set(lsKey('ivc.clinic'), base.clinic);
-    LS.set(lsKey('ivc.showPrice'), '0');
+    LS.set(lsKey('ivc.showPrice'), '1');
+    LS.set(lsKey('ivc.priceRev'), '2');
+    LS.set(lsKey('ivc.paper'), '80');
     draft = loadLocal();
     dirty = false; if (draftTimer){ clearTimeout(draftTimer); draftTimer = null; }
     hideDraftBanner();
@@ -1308,6 +1329,7 @@
     syncSaveRemoteLabel();
     $('#cfgClinic').value = draft.clinic || '';
     $('#cfgShowPrice').checked = !!draft.showPrice;
+    $('#cfgPaper').value = (draft.paper === '58') ? '58' : '80';
     var hm = normalizeHomeModes(draft.homeModes);
     $('#cfgHomePreexam').checked = hm.preexam;
     $('#cfgHomeIv').checked = hm.iv;
@@ -1664,6 +1686,9 @@
   });
   $('#cfgShowPrice').addEventListener('change', function (){
     draft.showPrice = this.checked;
+  });
+  $('#cfgPaper').addEventListener('change', function (){
+    draft.paper = (this.value === '58') ? '58' : '80';
   });
   var HOME_TOGGLE_IDS = { cfgHomePreexam:'preexam', cfgHomeIv:'iv', cfgHomeObesity:'obesity' };
   Object.keys(HOME_TOGGLE_IDS).forEach(function (id){
