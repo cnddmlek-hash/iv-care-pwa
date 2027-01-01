@@ -1,5 +1,5 @@
-/* 수액 AI 사전 상담 — Service Worker (offline-first app shell, v34) */
-var CACHE = 'iv-care-v34';
+/* 수액 AI 사전 상담 — Service Worker (offline-first app shell, v35) */
+var CACHE = 'iv-care-v35';
 var ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ var ASSETS = [
   './qrcode-mini.js',
   './consent-doc.js',
   './consent-store.js',
+  './x6-ble.js',
   './manifest.json',
   './icon.svg',
   './icon-192.png',

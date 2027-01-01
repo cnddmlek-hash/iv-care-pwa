@@ -78,9 +78,9 @@ def git_show(ref, name):
 def part_a_static():
     print("== A. 정적 점검 ==")
     sw = (SRC_ROOT / "sw.js").read_text(encoding="utf-8")
-    check("var CACHE = 'iv-care-v34';" in sw, "sw.js: CACHE = iv-care-v34")
-    check("iv-care-v33" not in sw, "sw.js: iv-care-v33 문자열 없음")
-    check("offline-first app shell, v34" in sw, "sw.js: 헤더 주석 v34")
+    check("var CACHE = 'iv-care-v35';" in sw, "sw.js: CACHE = iv-care-v35 (v35 배포 후 기준)")
+    check("iv-care-v33" not in sw and "iv-care-v34" not in sw, "sw.js: 이전 캐시(v33·v34) 문자열 없음")
+    check("offline-first app shell, v35" in sw, "sw.js: 헤더 주석 v35")
 
     idx = (SRC_ROOT / "index.html").read_text(encoding="utf-8")
     for needle, label in [

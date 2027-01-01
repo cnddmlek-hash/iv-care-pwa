@@ -18,6 +18,30 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
   - iPad(Safari): 공유 → 홈 화면에 추가
   - Android(Chrome): ⋮ → 앱 설치 / 홈 화면에 추가
 
+## v35 — X6 미니 감열 프린터(FCC 2A5WI-X6) Web Bluetooth 직출력
+
+> 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`consent-doc.js`·`consent-store.js`·`admin.html`·`core.js` 무수정 (**Apps Script 재배포 불필요** — `x6-ble.js` 신규 + `index.html`·`i18n.js`·`sw.js` 변경).
+
+| 항목 | 내용 |
+| --- | --- |
+| 새 모듈 `x6-ble.js` | `window.X6BLE` — 안드로이드 크롬·PC/맥 크롬의 `navigator.bluetooth`(Web Bluetooth)로 **X6 / X6h / AF30·AE30 계열 58mm(384도트, 1bpp) BLE 감열 프린터**에 GATT 직접 연결한다. `requestDevice` filters `services AE30·AF30` + `namePrefix X6·x6·SC` · `optionalServices AE30·AF30·FF00`. Service **AE30 → 없으면 AF30** · Write **AE01**(`writeWithoutResponse` 우선, 없으면 `writeValue`) · Notify **AE02**(구독 시도, 없거나 실패해도 계속) |
+| 패킷 · 프로토콜 | `51 78 <cmd> 00 <len_lo> <len_hi> <payload…> <crc8(payload)> FF` (CRC-8 poly `0x07`, init 0, payload만). 시작 `0xA4 [0x35]` 품질 → `0xAF` 열 에너지(진하기 LE u16) → `0xBD [0x19]` 공급 속도 → `0xBE [0x00]` 이미지 모드 → `0xA6` lattice start(`AA 55 17 38 44 5F 5F 5F 44 38 2C`). 이미지: **첫 줄 전체 흰 줄(0x00×48)** 1줄 → 384px 1비트 캔버스를 행마다 **48바이트(LSB=가장 왼쪽 도트, 1=검정)** `0xA2` raw single scanline 으로 전송. 끝: `0xA1` 종이 공급 100px → `0xA6` lattice end(11B `AA 55 17 00 00 00 00 00 00 00 17`, CRC `0x11`). 흐름 제어: AE02 알림 `51 78 AE 01 01 00 10 70 FF`(버퍼 참) → `… 00 00 FF`(준비) 올 때까지 pause (5초 응답 없으면 계속, 2회 후 무시) |
+| 레이아웃 재사용 | 접수표 레이아웃을 새로 만들지 않고 v34 **`thermal58Canvas(spec)`** 의 가로 384px 순흑/순백 캔버스를 그대로 `X6BLE.encodeCanvas()` 로 1비트 행 인코딩해 보낸다 — 수액 상담 결과(`thermal58PlanSpec`) · 사전문진·비만(`thermal58CheckSpec`) · 패키지(`thermal58PackageSpec`) 세 가지 모두 |
+| 진하기 | `진하게 / 보통 / 연하게` 3단계 (`localStorage ivc.x6.density`, 기본 보통) → `0xAF` 열 에너지 **20000 / 12000 / 8000** (LE `20 4E` / `E0 2E` / `40 1F`). 근거: `theMsfx/ppX6Tool` `--energy 1..10 → energy×4000`, 기본 3 = 12000. `cicloid/printable` 해설은 피드 속도(0xBD)가 더 큰 밝기 손잡이라고 하므로, 현장에서 흐리면 `진하게`를 쓴다 |
+| 청크 · 폴백 | BLE 쓰기 최대 **100B**(56B 프레임 = 1회 쓰기) → 쓰기가 거부되면 **20B 로 낮춰 재시도**하고 `localStorage ivc.x6.chunk` 에 기억. 행 간 6ms 미세 대기. `NetworkError` 는 `gatt.connected` 로 링크 끊김과 구분 |
+| 재연결 편의 | 한 번 고른 `BluetoothDevice` 를 메모리에 유지 → 다음 환자는 **기기 선택 창 없이 바로 출력**. 연결이 끊겼으면 같은 기기로 자동 재연결(`gatt.connect()`), 그것도 실패하면 선택 창을 다시 연다. `연결 해제` 는 GATT 만 끊고 기억은 유지. `다음 환자`(resetState) 때는 연결을 유지하고 상태 문구만 초기화 |
+| UI | 결과 화면·사전문진 결과의 `.ractions`/`.check-acts` 와 패키지 선택 바에 **`⚡ X6 블루투스 바로 출력`**(패키지 바는 `⚡ X6 출력`). 함께 붙는 상태 패널: `연결 중… → 출력 중… N% → 출력 완료! 종이를 떼어 주세요`, 실패 시 한 줄 원인 + 접힌 **`연결 진단 로그 보기`**(기기명/id · 서비스 · 쓰기/알림 특성 UUID · 쓰기 방식·청크 · 오류). 보조 컨트롤: 진하기 세그먼트 · `연결 해제` |
+| 미지원 환경 | `navigator.bluetooth` 가 없는 iPad Safari 등에서는 버튼을 **비활성 + 툴팁** `안드로이드·PC 크롬 지원 — 아이패드는 58mm PNG → 티니프린트 사용` 으로 두고, 같은 문구의 안내를 패널 자리에 보여 준다(패널 없음). 58mm PNG 저장은 그대로 |
+| 오류 코드 | `cancelled`(선택 창 닫음·조용히) · `unsupported` · `permission` · `gesture`(버튼을 한 번 더) · `bluetooth_off` · `connect_failed` · `no_service` · `no_write` · `write_failed` · `disconnected` · `busy` · `empty` · `unknown` — 모두 4개 국어 (`x6Err_*`) |
+| 와이어 근거 | `theMsfx/ppX6Tool` `printX6.py` · parzivail "Documenting the X6h Mini BLE Thermal Printer" · `cicloid/printable` `docs/PROTOCOL.md` §11 (X6/X6h) · `bitbank2/Thermal_Printer` lattice 상수. 2027-01-02 공개 자료 기준이며 실물 프린터 첫 테스트 전이다 |
+| 캐시 | `sw.js` `CACHE = 'iv-care-v35'` · ASSETS 에 `./x6-ble.js` |
+| 검증 | `tools/verify-v35.py` — CRC-8 기준 벡터 · 프레임 바이트 · LSB 48B 인코딩 · Web Bluetooth mock 으로 초기화/행/종료 시퀀스 · 진행률 · 재연결 · 진하기 · 흐름 제어(0x10/0x00) · 20B 폴백 · 오류 6종 · 미지원 환경 · 사전문진/패키지 · 4개 국어 · 모바일 390/데스크톱 1280 레이아웃 · v34 회귀. 전체 실행은 약 6~7분(셸 제한이 있으면 `V35_PARTS=A,B,C` 처럼 나눠 실행) |
+
+### 첫 테스트 방법 (안드로이드 크롬)
+1. 폰 크롬에서 https://cnddmlek-hash.github.io/iv-care-pwa/ 를 열고(이전 캐시가 있으면 한 번 새로고침) 블루투스와 위치 권한을 허용한다.
+2. X6 프린터 전원을 켜고 상담 결과 화면에서 수액 코스를 고른 뒤 **`⚡ X6 블루투스 바로 출력`** → 뜨는 목록에서 `X6…` 기기를 선택(처음 한 번만).
+3. 종이가 나오면 성공. 흐리거나 진하면 패널의 **진하기**를 바꿔 다시 출력하고, 실패하면 **`연결 진단 로그 보기`**의 내용을 확인한다.
+
 ## v34 — 58mm 감열 프린터(티니프린트 Tiny Print) · 추천 수액 3가지 선택 · 동의서는 선택 후에 · 금액 표시
 
 > 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`consent-doc.js`·`consent-store.js` 무수정 (**Apps Script 재배포 불필요** — `index.html`·`core.js`·`i18n.js`·`admin.html`·`sw.js` 만 변경). 새 설정 필드 `paper`(80mm/58mm)·`priceRev`(2)는 예전 서버 그대로 설정 JSON 안에 저장된다.
@@ -330,15 +354,17 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
 | `qrcode-mini.js` | 오프라인 QR 생성기 (표준 QR Byte 모드, ECC L/M/Q/H, 버전 1~20) |
 | `consent-doc.js` | 비급여 동의서 문서 텍스트(KO/EN/JA/ZH) · 인쇄 HTML · A4 PNG 렌더 |
 | `consent-store.js` | 동의서 태블릿 보관함 (IndexedDB → localStorage fallback) |
+| `x6-ble.js` | v35 — X6/X6h 미니 BLE 감열 프린터 Web Bluetooth 직출력 (`window.X6BLE`: GATT 연결 · 51 78 프레임/CRC-8 · 0xA2 48B 스캔라인 · AE02 흐름 제어 · 진하기) |
 | `config.js` | `window.IVC_CONFIG = { syncUrl: '…/exec' }` 단일 설정 |
 | `Code.gs` | Apps Script 백엔드 (getConfig·listClinics·login·saveConfig·logStat·getStats) |
 | `manifest.json` | PWA 매니페스트 |
-| `sw.js` | 서비스 워커 — 오프라인 캐시 (`iv-care-v34`) |
+| `sw.js` | 서비스 워커 — 오프라인 캐시 (`iv-care-v35`) |
 | `icon-*.png`, `icon.svg` | 앱 아이콘 |
 | `.nojekyll` | GitHub Pages Jekyll 처리 생략 |
 | `tools/verify-v17.py` | v17 검증 — 관리자 새 병원 추가 한글 병원명 즉시 생성·자동 영문 슬러그·드롭다운 라벨·원격 저장 payload |
 | `tools/verify-v16.py` | v16 검증 — EN 추가(KO·EN·JA·ZH)·키 누락 0·금지어 0·QR lang=en·접수표/동의서 EN·관리자 EN 라벨·모바일 360px |
 | `tools/verify-v15.py` | v15 검증 — 다국어·멀티병원·QR 디코딩·동의서·보관함·개인정보 미전송·통계 |
+| `tools/verify-v35.py` | v35 검증 — X6 Web Bluetooth 직출력: CRC-8·프레임·48B LSB 인코딩·mock AE30/AE01 시퀀스·진행률·재연결·흐름 제어·20B 폴백·오류·미지원 환경·4개 국어·레이아웃 |
 | `tools/verify-v34.py` | v34 검증 — 58mm 인쇄(@page 58mm auto·폭 54mm·QR 17mm)·티니프린트 384px 순흑/순백 PNG(회색 0)·추천 수액 3가지 선택→동의서(자동 열림 0)·금액 표시 기본 ON·관리자 용지/금액 저장·4개 국어·모바일 390px |
 | `tools/verify-v33.py` | v33 검증 — 문진 칩 자동 줄바꿈(1280·1024·390·EN) · 비급여 치료 동의서(배합금기 제거) · 확인 자동 보관함 저장·중복 방지 · 패키지 동의서/접수표 바로 실행 |
 | `tools/verify-v30.py` | v30 검증 — 글루타치온+치옥트산 배합금기 감지·오탐지 0·두 규칙 동시·결과·접수표·네모닉·동의서·패키지 각주·admin·4개 국어 |

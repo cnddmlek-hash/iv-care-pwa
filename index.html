@@ -576,6 +576,40 @@
   .rec-card__price .price{font-size:17px}
   @media (min-width:820px){ .rec-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px} }
 
+  /* ---------- v35: X6 미니 감열 프린터 Web Bluetooth 직출력 ---------- */
+  .btn--x6{flex:1 1 100%;background:linear-gradient(135deg,#2FAE93,#1F7F6B);color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(31,127,107,.24)}
+  .btn--x6:hover{color:#fff}
+  .btn--x6:disabled{background:#E7ECEA;background-image:none;color:#8E9591;box-shadow:none;opacity:1}
+  .x6-panel{flex:1 1 100%;display:flex;flex-direction:column;gap:8px;min-width:0;padding:11px 12px 10px;border-radius:16px;background:#F4FAF8;border:1.5px solid rgba(89,183,162,.45)}
+  .x6-head{display:flex;align-items:center;gap:7px;min-width:0}
+  .x6-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#C9CFCC}
+  .x6-panel[data-status="connecting"] .x6-dot,.x6-panel[data-status="printing"] .x6-dot{background:#E8A33D;animation:x6pulse 1s infinite}
+  .x6-panel[data-status="done"] .x6-dot{background:#3FAE95}
+  .x6-panel[data-status="error"] .x6-dot,.x6-panel[data-status="disconnected"] .x6-dot{background:var(--coral)}
+  @keyframes x6pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .x6-status{font-size:13px;font-weight:800;line-height:1.4;color:var(--ink);word-break:keep-all}
+  .x6-status.is-ok{color:var(--mint-d)}
+  .x6-status.is-err{color:var(--coral-d)}
+  .x6-bar{height:7px;border-radius:99px;background:#DDEEEA;overflow:hidden}
+  .x6-bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#59B7A2,#2FAE93);transition:width .12s linear}
+  .x6-aux{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .x6-k{font-size:11px;font-weight:800;color:var(--ink-3);letter-spacing:.04em}
+  .x6-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+  .x6-seg__b{font:inherit;font-size:11.6px;font-weight:800;line-height:1;padding:8px 10px;border:0;background:#fff;color:var(--ink-2);cursor:pointer}
+  .x6-seg__b + .x6-seg__b{border-left:1px solid var(--line)}
+  .x6-seg__b.is-on{background:#1F7F6B;color:#fff}
+  .x6-seg__b:disabled{opacity:.55;cursor:default}
+  .x6-dev{font-size:11.6px;font-weight:700;color:var(--ink-3);min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .x6-mini{font:inherit;font-size:11.6px;font-weight:800;padding:8px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink-2);cursor:pointer}
+  .x6-mini:disabled{opacity:.45;cursor:default}
+  .x6-log{font-size:11.4px;color:var(--ink-2);min-width:0}
+  .x6-log summary{cursor:pointer;font-weight:800;color:var(--ink-2);padding:2px 0}
+  .x6-log pre{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid var(--line);white-space:pre-wrap;word-break:break-all;font-size:10.8px;line-height:1.55;max-height:190px;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ink-2)}
+  .x6-note{flex:1 1 100%;margin:0;padding:10px 12px;border-radius:14px;background:#F6F3EF;color:var(--ink-3);font-size:11.8px;line-height:1.55;word-break:keep-all}
+  .x6-pkg-host{margin-top:8px}
+  .x6-pkg-host:empty{display:none}
+  .x6-pkg-host .x6-panel{width:100%}
+
   @media print{
     @page{size:80mm auto;margin:4mm}
     html,body{
@@ -943,6 +977,7 @@
     <p class="pkg-lead" id="pkgLead">받고 싶은 패키지를 눌러 선택해 보세요. 회차 안에 원하는 항목을 골라 받는 구성이에요.</p>
     <div class="pkg-grid" id="pkgGrid" role="radiogroup" aria-label="선택별 패키지"></div>
     <div class="pkg-bar" id="pkgBar"></div>
+    <div class="x6-pkg-host" id="x6PkgHost"></div>
     <div class="pkg-safe"><span aria-hidden="true">⚠️</span><span><b id="pkgSafeB">배합금기 주의</b> · <span id="pkgSafeT">신데렐라(치옥트산)와 비타민C는 한 수액에 섞지 않고 분리해 단독으로 투여해요. 조제 전 원장님이 확인합니다.</span></span></div>
     <div class="pkg-safe pkg-safe--mix" id="pkgSafeMix"><span aria-hidden="true">⚠️</span><span><b id="pkgMixB">배합금기 주의</b> · <span id="pkgMixT">ATP 성분과 미네랄 계열(마그네슘·미네랄5·미네랄9 등)은 혼합 금지예요. 한 수액에 섞지 않고 별도 라인으로 따로 맞으셔야 합니다.</span></span></div>
     <div class="pkg-safe pkg-safe--mix" id="pkgSafeMix2"><span aria-hidden="true">⚠️</span><span><b id="pkgMix2B">배합금기 주의</b> · <span id="pkgMix2T">글루타치온(백옥)과 치옥트산(티옥트산·신데렐라)은 혼합 금지예요. 한 수액에 섞지 않고 별도 라인으로 따로 맞으셔야 합니다.</span></span></div>
@@ -990,6 +1025,7 @@
 <script src="./i18n.js"></script>
 <script src="./consent-doc.js"></script>
 <script src="./consent-store.js"></script>
+<script src="./x6-ble.js"></script>
 
 <!-- ================= chat UI ================= -->
 <script id="iv-ui">
@@ -1334,6 +1370,7 @@
           '<button class="pkg-bar__btn pkg-bar__btn--go" id="pkgConsent" type="button">' + esc(T('pkgActConsent')) + '</button>' +
           '<button class="pkg-bar__btn pkg-bar__btn--go" id="pkgReceipt" type="button">' + esc(T(paperMode() === '58' ? 'pkgActReceipt58' : 'pkgActReceipt')) + '</button>' +
           '<button class="pkg-bar__btn" id="pkgThermal58" type="button" title="' + esc(T('btnThermal58Tip')) + '">' + esc(T('btnThermal58Short')) + '</button>' +
+          x6ButtonHtml('package', '', true) +
           '<button class="pkg-bar__btn pkg-bar__btn--clear" id="pkgClear" type="button">' + esc(T('pkgClear')) + '</button>' +
           '<button class="pkg-bar__btn" id="pkgDone" type="button">' + esc(T('pkgDone')) + '</button>' +
         '</span>';
@@ -1342,6 +1379,9 @@
         '<span class="pkg-bar__act"><button class="pkg-bar__btn" id="pkgDone" type="button">' + esc(T('pkgDone')) + '</button></span>';
     }
     bar.innerHTML = barHtml;
+    var x6host = $('#x6PkgHost');
+    if (x6host) x6host.innerHTML = pick ? x6PanelHtml() : '';
+    if (pick) x6Paint();
   }
 
   function pickPackage(no, planIdx){
@@ -2238,6 +2278,7 @@
 
       '<div class="ractions">' +
         '<button class="btn btn--primary btn--consent-go" type="button" id="openConsent"' + actAttrs + '>' + esc(T('btnConsentGo')) + '</button>' +
+        x6ButtonHtml('plan', actAttrs) +
         '<button class="btn btn--ghost btn--print" type="button" id="printReceipt"' + actAttrs + '>' + PRINT_ICO + esc(T(paperMode() === '58' ? 'btnPrint58' : 'btnPrint')) + '</button>' +
         paperToggleHtml() +
         '<button class="btn btn--ghost btn--print" type="button" id="saveThermal58" title="' + esc(T('btnThermal58Tip')) + '" aria-label="' + esc(T('btnThermal58Tip')) + '"' + actAttrs + '>' + NEMO_ICO + esc(T('btnThermal58')) + '</button>' +
@@ -2246,6 +2287,7 @@
         resultMenu() +
         '<button class="btn btn--ghost" type="button" id="seeChat">' + esc(T('btnSeeChat')) + '</button>' +
         '<button class="btn btn--ghost" type="button" id="copySummary"' + actAttrs + '>' + esc(T('btnCopySummary')) + '</button>' +
+        x6PanelHtml() +
       '</div>' +
       '<p class="paper-hint" id="paperHint">' + esc(T('paperHint58')) + '</p>' +
       '<p class="legal">' + esc(T('legal')) + '</p>';
@@ -2254,6 +2296,7 @@
   function paintResult(){
     if (!st.plan) return;
     $('#resultInner').innerHTML = renderResult(st.plan);
+    x6Paint();
   }
 
   async function showResult(){
@@ -3032,6 +3075,145 @@
       toast(T('toastSaveUnsupported'));
     }
   }
+
+  /* ---------------- v35: X6 미니 감열 프린터 Web Bluetooth 직출력 ----------------
+   * thermal58Canvas() 가 만드는 가로 384px 순흑/순백 캔버스를 그대로 재사용해
+   * x6-ble.js(X6BLE) 가 X6/X6h 프린터로 직접 보낸다. (안드로이드·PC/맥 크롬) */
+
+  function x6Supported(){ return !!(window.X6BLE && X6BLE.supported()); }
+
+  function x6ErrText(code){
+    if (!code) return '';
+    var key = 'x6Err_' + code;
+    var txt = T(key);
+    if (txt === key) txt = T('x6Err_unknown');
+    return txt;
+  }
+
+  function x6StatusInfo(s){
+    s = s || X6BLE.getState();
+    var p = s.progress || 0;
+    if (s.status === 'connecting') return { text: T('x6Connecting'), cls: '' };
+    if (s.status === 'printing') return { text: T('x6Printing', { p: p }), cls: '' };
+    if (s.status === 'done') return { text: T('x6Done'), cls: 'ok' };
+    if (s.status === 'error') return { text: T('x6Fail') + ' ' + x6ErrText(s.errorCode), cls: 'err' };
+    if (s.status === 'disconnected') return { text: T('x6Disconnected'), cls: 'err' };
+    if (s.connected) return { text: T('x6Ready', { name: s.deviceName || 'X6' }), cls: 'ok' };
+    return { text: T('x6Idle'), cls: '' };
+  }
+
+  /* ⚡ X6 출력 버튼 — Web Bluetooth 미지원(아이패드 사파리 등)이면 비활성 + 툴팁 */
+  function x6ButtonHtml(kind, attrs, mini){
+    var ok = x6Supported();
+    var locked = !ok || (!!attrs && attrs.indexOf('disabled') >= 0);
+    var tip = T(ok ? 'x6Tip' : 'x6UnsupportedTip');
+    return '<button class="' + (mini ? 'pkg-bar__btn' : 'btn btn--x6') + '" type="button" data-x6-print="' + kind + '"' +
+      (locked ? ' disabled aria-disabled="true"' + (ok ? ' data-x6-locked="1"' : '') : '') +
+      ' title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + esc(T(mini ? 'x6BtnShort' : 'x6Btn')) + '</button>';
+  }
+
+  /* 상태 · 진행 바 · 진하기 · 연결 해제 · 접힌 진단 로그 — 어느 화면에 있든 x6Paint 가 한꺼번에 갱신 */
+  function x6PanelHtml(){
+    if (!x6Supported()) return '<p class="x6-note" data-x6="note">' + esc(T('x6Unsupported')) + '</p>';
+    var s = X6BLE.getState();
+    var info = x6StatusInfo(s);
+    var seg = X6BLE.DENSITY_ORDER.map(function (k){
+      var on = s.density === k;
+      return '<button type="button" class="x6-seg__b' + (on ? ' is-on' : '') + '" data-x6-density="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(T(X6BLE.DENSITY[k].key)) + '</button>';
+    }).join('');
+    return '<div class="x6-panel" data-x6="panel" data-status="' + esc(s.status) + '">' +
+      '<div class="x6-head"><span class="x6-dot" aria-hidden="true"></span>' +
+        '<span class="x6-status' + (info.cls === 'ok' ? ' is-ok' : (info.cls === 'err' ? ' is-err' : '')) + '" data-x6="status">' + esc(info.text) + '</span></div>' +
+      '<div class="x6-bar" data-x6="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + (s.progress || 0) + '"><i data-x6="fill" style="width:' + (s.progress || 0) + '%"></i></div>' +
+      '<div class="x6-aux">' +
+        '<span class="x6-k">' + esc(T('x6Density')) + '</span>' +
+        '<span class="x6-seg" role="group" aria-label="' + esc(T('x6Density')) + '">' + seg + '</span>' +
+        '<span class="x6-dev" data-x6="dev">' + esc(s.connected ? T('x6Connected', { name: s.deviceName || 'X6' }) : T('x6NotConnected')) + '</span>' +
+        '<button type="button" class="x6-mini" data-x6="disc"' + (s.connected && !s.busy ? '' : ' disabled') + '>' + esc(T('x6Disconnect')) + '</button>' +
+      '</div>' +
+      '<details class="x6-log" data-x6="logbox"' + (s.log.length ? '' : ' hidden') + '><summary>' + esc(T('x6LogSee')) + '</summary><pre data-x6="log">' + esc(s.log.join('\n')) + '</pre></details>' +
+    '</div>';
+  }
+
+  function x6Paint(){
+    if (!x6Supported()) return;
+    var s = X6BLE.getState();
+    var info = x6StatusInfo(s);
+    var i, els;
+    els = document.querySelectorAll('[data-x6="panel"]');
+    for (i = 0; i < els.length; i++) els[i].setAttribute('data-status', s.status);
+    els = document.querySelectorAll('[data-x6="status"]');
+    for (i = 0; i < els.length; i++){
+      els[i].textContent = info.text;
+      els[i].classList.toggle('is-ok', info.cls === 'ok');
+      els[i].classList.toggle('is-err', info.cls === 'err');
+    }
+    els = document.querySelectorAll('[data-x6="bar"]');
+    for (i = 0; i < els.length; i++) els[i].setAttribute('aria-valuenow', String(s.progress || 0));
+    els = document.querySelectorAll('[data-x6="fill"]');
+    for (i = 0; i < els.length; i++) els[i].style.width = (s.progress || 0) + '%';
+    els = document.querySelectorAll('[data-x6="dev"]');
+    for (i = 0; i < els.length; i++) els[i].textContent = s.connected ? T('x6Connected', { name: s.deviceName || 'X6' }) : T('x6NotConnected');
+    els = document.querySelectorAll('[data-x6="disc"]');
+    for (i = 0; i < els.length; i++) els[i].disabled = !(s.connected && !s.busy);
+    els = document.querySelectorAll('[data-x6-density]');
+    for (i = 0; i < els.length; i++){
+      var on = els[i].getAttribute('data-x6-density') === s.density;
+      els[i].classList.toggle('is-on', on);
+      els[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      els[i].disabled = !!s.busy;
+    }
+    els = document.querySelectorAll('[data-x6="log"]');
+    for (i = 0; i < els.length; i++) els[i].textContent = s.log.join('\n');
+    els = document.querySelectorAll('[data-x6="logbox"]');
+    for (i = 0; i < els.length; i++) els[i].hidden = !s.log.length;
+    els = document.querySelectorAll('[data-x6-print]');
+    for (i = 0; i < els.length; i++){
+      if (els[i].getAttribute('data-x6-locked') === '1') continue;
+      els[i].disabled = !!s.busy;
+    }
+  }
+
+  async function x6Print(kind){
+    if (!x6Supported()){ toast(T('x6UnsupportedTip')); return; }
+    if (kind === 'plan'){
+      if (!st.plan) return;
+      if (!hasChoice()){ toast(T('recPickHint')); return; }
+    } else if (kind === 'package'){
+      if (!pkgSel || !pkgById(pkgSel.no)) return;
+    } else if (kind === 'check'){
+      if (!check) return;
+    }
+    var spec = kind === 'package' ? thermal58PackageSpec() : (kind === 'check' ? thermal58CheckSpec() : thermal58PlanSpec());
+    if (!spec){ toast(T('toastImgFail')); return; }
+    var cv = null;
+    try { cv = thermal58Canvas(spec); } catch (e) { cv = null; }
+    if (!cv){ toast(T('toastImgFail')); return; }
+    try {
+      await X6BLE.printCanvas(cv);
+      toast(T('x6ToastDone'));
+    } catch (err){
+      var code = err && err.code;
+      if (code === 'cancelled'){ /* 기기 선택 창을 닫음 — 조용히 */ }
+      else if (code === 'busy') toast(T('x6Err_busy'));
+      else toast(T('x6ToastFail') + ' ' + x6ErrText(code || 'unknown'));
+    }
+  }
+
+  if (x6Supported()){
+    try { X6BLE.onChange(x6Paint); } catch (e) {}
+  }
+
+  document.addEventListener('click', function (e){
+    var t = e.target;
+    if (!t || typeof t.closest !== 'function') return;
+    var pr = t.closest('[data-x6-print]');
+    if (pr && !pr.disabled){ x6Print(pr.getAttribute('data-x6-print')); return; }
+    var dn = t.closest('[data-x6-density]');
+    if (dn && !dn.disabled && x6Supported()){ X6BLE.setDensity(dn.getAttribute('data-x6-density')); return; }
+    var dc = t.closest('[data-x6="disc"]');
+    if (dc && !dc.disabled && x6Supported()){ X6BLE.disconnect(); return; }
+  });
 
   /* ---------------- 비급여 치료 동의서 (터치 서명 · 원내 보관용 인쇄/PNG/태블릿 보관함) ---------------- */
   var consentState = { name: '', agreed1: false, agreed2: false, sigDataUrl: '' };
@@ -3929,11 +4111,14 @@
         '<button type="button" class="btn btn--primary" id="checkNextPatient">' + esc(T('ckNextPatient')) + '</button>' +
         '<button type="button" class="btn btn--ghost btn--print" id="checkPrint">' + PRINT_ICO + esc(T(paperMode() === '58' ? 'ckPrint58' : 'ckPrint')) + '</button>' +
         '<button type="button" class="btn btn--ghost btn--print" id="checkThermal58" title="' + esc(T('btnThermal58Tip')) + '" aria-label="' + esc(T('btnThermal58Tip')) + '">' + NEMO_ICO + esc(T('btnThermal58')) + '</button>' +
+        x6ButtonHtml('check', '') +
         paperToggleHtml() +
         '<button type="button" class="btn btn--ghost" id="checkCopy">' + esc(T('ckCopy')) + '</button>' +
         '<button type="button" class="btn btn--ghost" id="checkHome">' + esc(T('ckHome')) + '</button>' +
+        x6PanelHtml() +
       '</div>' +
       '<p class="check-legal">' + esc(note) + '</p>';
+    x6Paint();
     syncModeBar();
   }
 
@@ -4044,6 +4229,7 @@
     thread.innerHTML = '';
     $('#resultInner').innerHTML = '';
     if (checkInner) checkInner.innerHTML = '';
+    if (x6Supported()){ try { X6BLE.resetStatus(); } catch (e) {} }   /* v35: 다음 환자 — X6 연결은 유지, 문구만 초기화 */
     setChips(null, false);
     setRail(0);
   }
