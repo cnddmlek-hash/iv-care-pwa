@@ -1,4 +1,4 @@
-/* 비급여 치료 동의서 — 문서 텍스트(KO/EN/JA/ZH) · 인쇄(A4/80mm) · PNG 렌더 (index.html · admin.html 공용)
+/* 비급여 치료 동의서 — 문서 텍스트(KO/EN/JA/ZH) · 인쇄(A4) · PNG 렌더 (index.html · admin.html 공용 — v41부터 환자 화면은 인쇄·PNG 버튼 없이 staff admin.html에서만 인쇄/저장)
  * 환자 성명·서명은 이 파일의 어느 함수에서도 외부로 전송하지 않는다.
  * window.IVCONSENT = { text(lang), build(v), html(v), print(v), pngBlob(v), download(blob, name), fileBase(dateStr, lang) }
  */

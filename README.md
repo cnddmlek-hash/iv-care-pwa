@@ -18,6 +18,21 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
   - iPad(Safari): 공유 → 홈 화면에 추가
   - Android(Chrome): ⋮ → 앱 설치 / 홈 화면에 추가
 
+## v41 — 동의서 서명 화면 정리(확인·닫기만) · 결과 화면은 「이 수액으로 비급여 동의서 작성」 하나 · 저장 검증 후에만 완료 · admin 보관함 확인
+
+> 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`core.js`·`x6-ble.js`·`photos.js`·`qrcode-mini.js`·`consent-doc.js`(주석만)·`manifest.json` 무수정 (**Apps Script 재배포 불필요** — `index.html`·`i18n.js`·`consent-store.js`·`admin.html`·`care.html`·`sw.js` 변경).
+
+| 항목 | 내용 |
+| --- | --- |
+| 동의서 서명 화면 | `원내 보관용 인쇄 (A4/80mm)`(`#consentPrint`)·`이미지로 저장 (PNG)`(`#consentPng`) 버튼과 클릭 처리를 삭제. 서명 화면 버튼은 **`확인`**(태블릿 자동 저장 → 완료 화면)과 **`닫기`** 둘만 남는다. 안내문도 `…성명 입력·서명 후 「확인」을 눌러 주세요.` 로 정리(4개 국어) |
+| 결과 화면 버튼 하나 | 결과 화면의 **`🖨️ 접수표 출력`(`#resultPrint`) 버튼을 삭제** — 메인 액션은 **`이 수액으로 비급여 동의서 작성`(`#openConsent`) 하나**. 패키지 바의 직접 출력(`#pkgPrint`)도 삭제(패키지 바는 `동의서 작성`만). 이제 출력은 **수액 선택 → 비급여 동의서 작성·서명 → 확인(저장 검증) → 완료 화면의 큰 `🖨️ 블루투스 출력`** 길 하나뿐이다. 사전문진 결과(`#checkResultPrint`)는 수액 코스·동의서 흐름이 없는 단순 안내 화면이라 접수 요약 출력 버튼 하나를 유지 |
+| 저장 검증 | `consent-store.js` `save()` 가 IndexedDB `put` 완료 뒤 같은 저장소에서 그 항목을 **되읽기**(id·createdAt·성명·서명)해 확인된 경우에만 `{ok:true, verified:true}` 를 돌려준다(localStorage 폴백도 `setItem` 뒤 되읽기 확인, 4초 시간 초과 시 실패 처리). `index.html` 은 `res.ok === true && res.verified === true` 일 때만 완료 배지·완료 화면을 보여 준다 |
+| 저장 실패 경고 | 저장 실패(예외·용량 초과·시크릿 모드·시간 초과)는 완료 화면으로 넘어가지 않고 `#consentSaveErr` 한 줄 경고(⚠️ `태블릿에 저장하지 못했어요 — 저장되지 않았어요. 「다시 시도」를 눌러 주세요.…`) + `다시 시도`(`#consentRetry`) 버튼을 띄운다. `list()` 는 IndexedDB·localStorage 항목을 합쳐 돌려줘 `admin.html` 보관함에서 실제 저장분을 빠짐없이 보여 준다 |
+| 문구 정리 | i18n 에서 죽은 키 `csBtnPrint`·`csBtnPng`·`csBtnArchive`·`csPrintUnsupported`·`csPngSaved`·`csPngFail`·`ckPrint`(4개 국어) 삭제 — 환자 화면 어디에도 `80mm`·`A4`·`PNG`·`이미지 저장`·`티니프린트`·`네모닉` 문구 0건 |
+| 유지 | v40 단일 출력(X6 직출력 전용 · 진하기 보통 고정) · v39 키오스크 잠금(5탭 숨은 진입 · 뒤로가기 가드 · ⛶) · v37 동의서 완료 큰 `🖨️ 블루투스 출력` · 환자 화면 배합금기 0건 · `admin.html` 직원용 보관함 인쇄(A4)·PNG 저장 |
+| 버전 | 스크립트 `?v=41`, `sw.js` `CACHE='iv-care-v41'` |
+| 검증 | `tools/verify-v41.py` — A 정적 · B 업그레이드(v40→v41)·오프라인 · K 모바일 390(결과 화면 「비급여 동의서 작성」 하나뿐 · 동의서 서명 화면 확인·닫기만 → 자동 저장 검증 → 완료 큰 블루투스 출력 · `downloads/iv_v41_result_single_consent_btn_mobile.png`·`downloads/iv_v41_consent_form_clean_mobile.png`) · S 저장 실패 경고·재시도 · R admin 동의서 보관함 조회 · P 개인정보(성명·서명 외부 전송 0) · E 4개 국어 · G admin 회귀 |
+
 ## v40 — 환자 화면 출력 단일화(🖨️ 접수표 출력 1개) · X6 블루투스 직출력 전용 · 하단 X6 상태/진하기 박스 제거
 
 > 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`core.js`·`x6-ble.js`·`photos.js`·`qrcode-mini.js`·`consent-doc.js`·`consent-store.js`·`manifest.json` 무수정 (**Apps Script 재배포 불필요** — `index.html`·`i18n.js`·`admin.html`·`care.html`·`sw.js` 변경).
