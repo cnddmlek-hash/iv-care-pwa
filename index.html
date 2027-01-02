@@ -752,8 +752,18 @@
   .cdone-print-t{display:inline-block}
   .cdone-hint{margin:11px 0 0;font-size:14.5px;font-weight:700;color:var(--ink-2);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
   .cdone-foot{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:18px;padding-top:15px;border-top:1.5px dashed var(--line)}
-  .cdone-saved{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:900;color:var(--mint-d)}
-  .cdone-next{min-height:58px;font-size:17.5px;font-weight:900;border-radius:16px;color:var(--ink);background:#FFFDFB;border:1.5px solid #D9CEC2}
+  .cdone-next{width:100%;min-height:58px;font-size:17.5px;font-weight:900;border-radius:16px;color:var(--ink);background:#FFFDFB;border:1.5px solid #D9CEC2}
+  /* v43: X6 출력 성공 뒤 — ✅ 출력 요청 완료 + 작은 재출력 버튼 · 「다음 환자분 · 처음으로」 강조 */
+  .cdone-printed{margin:0}
+  .cdone-printed__ok{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;padding:13px 22px;border-radius:99px;background:var(--mint-1);color:var(--mint-d);font-size:20px;font-weight:900;line-height:1.2}
+  .cdone-printed__sub{margin:0 0 12px;font-size:15px;font-weight:700;color:var(--ink-2);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+  .cdone-reprint{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 20px;border-radius:12px;border:1.5px solid #D9CEC2;background:#FFFDFB;color:var(--ink-2);font-family:inherit;font-size:14.5px;font-weight:800;line-height:1.2;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .cdone-reprint:active{transform:scale(.98)}
+  .cdone-reprint:disabled{opacity:.55}
+  .cdone-printed__hint{margin:7px 0 0;font-size:12.5px;font-weight:600;color:var(--ink-3);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+  .consent__done.is-printed .cdone-foot{margin-top:14px}
+  .consent__done.is-printed .cdone-next{min-height:68px;font-size:20px;font-weight:900;color:#fff;background:#1E6B5A;border-color:#1E6B5A;box-shadow:0 10px 22px rgba(30,107,90,.3)}
+  .consent__done.is-printed .cdone-sub{display:none}
   @media (max-width:560px){
     .modal--consent{padding:6px}
     .modal--consent .modal__panel{padding:14px 12px 12px;border-radius:20px}
@@ -1052,11 +1062,20 @@
       <p class="cdone-badge"><span aria-hidden="true">✅</span><span id="cdoneBadgeTxt">동의서 저장 완료</span></p>
       <h3 class="cdone-title" id="cdoneTitle">동의서가 저장되었어요</h3>
       <p class="cdone-sub" id="cdoneSub"></p>
-      <button type="button" class="cdone-print" id="consentBigPrint"><span class="cdone-print-ico" aria-hidden="true">🖨️</span><span class="cdone-print-t" id="consentBigPrintTxt">사전 문진표 출력</span></button>
+      <!-- v43: 처음 상태 — 큰 🖨️ 사전 문진표 출력 버튼 -->
+      <div class="cdone-printwrap" id="consentPrintWrap">
+        <button type="button" class="cdone-print" id="consentBigPrint"><span class="cdone-print-ico" aria-hidden="true">🖨️</span><span class="cdone-print-t" id="consentBigPrintTxt">사전 문진표 출력</span></button>
+        <p class="cdone-hint" id="cdoneHint"></p>
+      </div>
+      <!-- v43: X6 출력 성공 뒤 — ✅ 출력 요청 완료 + 아래에 작은 「재출력」 버튼(종이 없음·걸림 대비) -->
+      <div class="cdone-printed" id="consentPrintedBox" hidden>
+        <p class="cdone-printed__ok" id="consentPrintedOk"><span aria-hidden="true">✅</span><span id="consentPrintedOkTxt">출력 요청 완료</span></p>
+        <p class="cdone-printed__sub" id="consentPrintedSub"></p>
+        <button type="button" class="cdone-reprint" id="consentReprintBtn"><span id="consentReprintTxt">재출력</span></button>
+        <p class="cdone-printed__hint" id="consentReprintHint"></p>
+      </div>
       <p class="x6-err-inline" id="consentPrintErr" role="alert" hidden></p>
-      <p class="cdone-hint" id="cdoneHint"></p>
       <div class="cdone-foot">
-        <span class="cdone-saved"><span aria-hidden="true">💾</span><span id="cdoneSavedTxt">동의서 저장 완료</span></span>
         <button type="button" class="btn btn--ghost cdone-next" id="consentDoneNext">다음 환자분 · 처음으로</button>
       </div>
     </div>
@@ -1064,17 +1083,18 @@
 </div>
 
 <!-- ================= shared modules ================= -->
-<!-- v36~v42: 스크립트마다 버전 쿼리(?v=42) — 서비스워커 캐시에 옛 버전 JS 가 남아 있어도
+<!-- v36~v43: 스크립트마다 버전 쿼리(?v=43) — 서비스워커 캐시에 옛 버전 JS 가 남아 있어도
      새 HTML 은 항상 같은 버전의 JS 세트만 불러온다(i18n 키 raw 노출·버튼 미동작 방지).
      버전을 올릴 때 index.html·admin.html·care.html·sw.js 의 숫자를 함께 올린다. -->
-<script src="./config.js?v=42"></script>
-<script src="./core.js?v=42"></script>
-<script src="./photos.js?v=42"></script>
-<script src="./qrcode-mini.js?v=42"></script>
-<script src="./i18n.js?v=42"></script>
-<script src="./consent-doc.js?v=42"></script>
-<script src="./consent-store.js?v=42"></script>
-<script src="./x6-ble.js?v=42"></script>
+<script src="./config.js?v=43"></script>
+<script src="./core.js?v=43"></script>
+<script src="./photos.js?v=43"></script>
+<script src="./qrcode-mini.js?v=43"></script>
+<script src="./i18n.js?v=43"></script>
+<script src="./consent-doc.js?v=43"></script>
+<script src="./consent-store.js?v=43"></script>
+<script src="./x6-ble.js?v=43"></script>
+<script src="./receipt58.js?v=43"></script>
 
 <!-- ================= chat UI ================= -->
 <script id="iv-ui">
@@ -2582,36 +2602,16 @@
   /* ---------------- v34: 58mm 미니 감열 프린터(X6)용 384px 순흑/순백 캔버스 ----------------
    * 58mm 감열지는 실인쇄폭 48mm · 203dpi → 가로 48mm ÷ 25.4mm × 203dpi ≈ 384도트.
    * X6 블루투스 프린터로 보내도록 가로 384px 1:1(도트 매칭), 세로 자동 높이,
-   * 회색·안티앨리어싱 없이 순흑(#000)/순백(#fff) 1비트 이미지를 만든다. */
+   * 회색·안티앨리어싱 없이 순흑(#000)/순백(#fff) 1비트 이미지를 만든다.
+   * v43: 렌더러 본체는 receipt58.js(IVR58) 로 옮겨 admin.html 「다시 출력」 탭과 같은 코드를 함께 쓴다. */
   var THERMAL58_W = 384;
   var THERMAL58_BASE = 'iv-receipt-58mm';
-  var THERMAL_FONT = "'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR','Noto Sans CJK JP','Noto Sans CJK SC',sans-serif";
+  var THERMAL_FONT = window.IVR58.FONT;
 
   /* 58mm 접수표 캔버스 글자 줄바꿈 (단어 단위 → 너무 길면 글자 단위) */
-  function wrapThermalText(ctx, text, maxW){
-    var words = String(text == null ? '' : text).split(/\s+/).filter(function (w){ return !!w; });
-    if (!words.length) return [''];
-    var lines = [], cur = '';
-    words.forEach(function (w){
-      var next = cur ? cur + ' ' + w : w;
-      if (cur && ctx.measureText(next).width > maxW){ lines.push(cur); cur = w; }
-      else { cur = next; }
-      while (cur.length > 1 && ctx.measureText(cur).width > maxW){
-        var cut = cur.length - 1;
-        while (cut > 1 && ctx.measureText(cur.slice(0, cut)).width > maxW) cut--;
-        lines.push(cur.slice(0, cut));
-        cur = cur.slice(cut);
-      }
-    });
-    if (cur) lines.push(cur);
-    return lines;
-  }
+  function wrapThermalText(ctx, text, maxW){ return window.IVR58.wrapText(ctx, text, maxW); }
 
-  function thermal58FileName(){
-    var d = new Date();
-    function p2(n){ return (n < 10 ? '0' : '') + n; }
-    return THERMAL58_BASE + '-' + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds()) + '.png';
-  }
+  function thermal58FileName(){ return window.IVR58.fileName(); }
 
   /* 수액 상담 결과 — 선택한 수액(또는 1순위) 기준 접수표 */
   function thermal58PlanSpec(){
@@ -2641,7 +2641,9 @@
         { k: T('secK'), name: s.name, comps: rp.sLine, small: true }
       ],
       foot: T('rcFoot'), foot2: T('rcFoot2'),
-      care: T('rcCareTitle') + ' · ' + T('rcCareHint')
+      care: T('rcCareTitle') + ' · ' + T('rcCareHint'),
+      /* v43: 캔버스 렌더러(receipt58.js)·관리자 재출력이 함께 쓰는 값 — QR 주소와 금액·미확인 라벨 */
+      qr: careUrl(), labels: { price: T('priceLabel'), unknown: T('hvUnknown') }
     };
   }
 
@@ -2660,7 +2662,8 @@
       }),
       sections: [{ k: T('pkgReceiptItems'), body: d.comps.join(' · ') }],
       foot: T('rcFoot'), foot2: T('rcFoot2'),
-      care: T('rcCareTitle') + ' · ' + T('rcCareHint')
+      care: T('rcCareTitle') + ' · ' + T('rcCareHint'),
+      qr: careUrl(), labels: { price: T('priceLabel'), unknown: T('hvUnknown') }
     };
   }
 
@@ -2679,172 +2682,13 @@
       safety: null,
       warnBox: data.warns.length ? { h: isPre ? T('prexWarnK') : T('obesWarnK'), b: data.warns.join(' · ') } : null,
       notes: [], sections: [],
-      foot: T('rcFoot'), foot2: T('rcFoot2'), care: ''
+      foot: T('rcFoot'), foot2: T('rcFoot2'), care: '',
+      qr: careUrl(), labels: { price: T('priceLabel'), unknown: T('hvUnknown') }
     };
   }
 
-  /* spec → 가로 384px · 세로 자동 · 순흑/순백 캔버스 */
-  function thermal58Canvas(spec){
-    if (!spec) return null;
-    var W = THERMAL58_W, SS = 2, PAD = 14, CW = W - PAD * 2;
-    var work = document.createElement('canvas');
-    var mctx = document.createElement('canvas').getContext('2d');
-
-    function layout(ctx, draw){
-      var y = PAD;
-      function setLS(v){ try { ctx.letterSpacing = v; } catch (e) {} }
-      function put(text, o){
-        o = o || {};
-        var px = o.px || 15;
-        var lh = Math.round(px * (o.lh || 1.36));
-        var maxW = o.maxW || CW;
-        var x0 = (o.x != null) ? o.x : PAD;
-        ctx.font = (o.weight || 600) + ' ' + px + 'px ' + THERMAL_FONT;
-        setLS(o.ls ? (o.ls + 'px') : '0px');
-        var lines = wrapThermalText(ctx, String(text == null ? '' : text), maxW);
-        for (var i = 0; i < lines.length; i++){
-          if (draw){
-            ctx.fillStyle = '#000';
-            ctx.textAlign = (o.align === 'center') ? 'center' : 'left';
-            ctx.textBaseline = 'alphabetic';
-            ctx.fillText(lines[i], (o.align === 'center') ? Math.round(W / 2) : x0, Math.round(y + px * 0.9));
-          }
-          y += lh;
-        }
-        setLS('0px');
-        y += (o.gap || 0);
-      }
-      function rule(w, before, after){
-        y += (before || 0);
-        if (draw){ ctx.fillStyle = '#000'; ctx.fillRect(PAD, Math.round(y), CW, w || 1); }
-        y += (w || 1) + (after || 0);
-      }
-      function box(bw, render){
-        var padX = 9, padY = 7, top = Math.round(y);
-        y = top + padY;
-        render(padX);
-        y += padY;
-        if (draw){
-          ctx.strokeStyle = '#000';
-          ctx.lineWidth = bw;
-          ctx.strokeRect(PAD + bw / 2, top + bw / 2, CW - bw, Math.round(y) - top - bw);
-        }
-        y = Math.round(y) + 10;
-      }
-
-      put(spec.clinic, { px: 18, weight: 800, align: 'center', gap: 2 });
-      put(spec.title, { px: 23, weight: 800, align: 'center', ls: 0.6, gap: 2 });
-      put(spec.when, { px: 12.5, weight: 500, align: 'center', gap: 8 });
-      rule(2, 0, 9);
-
-      (spec.rows || []).forEach(function (r, i, arr){
-        put(r[0], { px: 12, weight: 800, ls: 1, gap: 0 });
-        put(r[1] || '-', { px: 15.5, weight: 600, gap: 0 });
-        if (i < arr.length - 1) rule(1, 6, 6); else rule(2, 6, 9);
-      });
-
-      if (spec.safety){
-        put(spec.safety.k, { px: 12, weight: 800, ls: 2, gap: 3 });
-        if (spec.safety.flags.length){
-          var strongF = spec.safety.flags.some(function (f){ return f.strong; });
-          box(strongF ? 2 : 1, function (pad){
-            put(spec.safety.flags.map(function (f){ return f.t; }).join(' · '),
-              { px: 15, weight: 800, x: PAD + pad, maxW: CW - pad * 2 });
-          });
-        } else if (spec.safety.unknown){
-          box(2, function (pad){
-            put(T('hvUnknown'), { px: 15, weight: 800, x: PAD + pad, maxW: CW - pad * 2 });
-          });
-        } else {
-          put(spec.safety.ok, { px: 15.5, weight: 700, gap: 8 });
-        }
-      }
-
-      if (spec.warnBox){
-        box(2, function (pad){
-          put(spec.warnBox.h, { px: 14.5, weight: 800, x: PAD + pad, maxW: CW - pad * 2, gap: 1 });
-          put(spec.warnBox.b, { px: 14, weight: 700, x: PAD + pad, maxW: CW - pad * 2 });
-        });
-      }
-
-      (spec.notes || []).forEach(function (n){
-        box(n.strong ? 2 : 1, function (pad){
-          put(n.h, { px: 14.5, weight: 800, x: PAD + pad, maxW: CW - pad * 2, gap: 1 });
-          if (n.b) put(n.b, { px: 14, weight: 600, x: PAD + pad, maxW: CW - pad * 2 });
-        });
-      });
-
-      (spec.sections || []).forEach(function (sec){
-        put(sec.k, { px: 12, weight: 800, ls: 2, gap: 3 });
-        if (sec.name) put(sec.name, { px: 20, weight: 800, gap: 3 });
-        if (sec.comps) put(sec.comps, { px: 15, weight: 600, gap: 2 });
-        if (sec.body) put(sec.body, { px: 15, weight: 600, gap: 2 });
-        (sec.extra || []).forEach(function (x){ put(x, { px: 14, weight: 700, gap: 1 }); });
-        if (sec.meta) put(sec.meta, { px: 12.5, weight: 500, gap: 2 });
-        if (sec.price) put(T('priceLabel') + ' ' + sec.price, { px: 15.5, weight: 800, gap: 2 });
-        y += 8;
-      });
-
-      rule(2, 2, 7);
-      put(spec.foot, { px: 14, weight: 800, align: 'center', gap: 2 });
-      put(spec.foot2, { px: 11.5, weight: 500, align: 'center', gap: 5 });
-
-      if (spec.care){
-        try {
-          var qm = QRMini.matrix(careUrl(), 'M');
-          var total = qm.size + 8;                 /* 좌우 4모듈 여백(조용한 영역) 포함 */
-          var mod = Math.max(3, Math.floor(Math.min(CW, 190) / total));   /* QR은 190px(≈24mm) 안쪽으로 — 감열지에서 스캔되는 최소선 유지 */
-          var qw = mod * total;
-          var qx = Math.round((W - qw) / 2);
-          var qy = Math.round(y + 6);
-          if (draw){
-            ctx.fillStyle = '#000';
-            for (var r = 0; r < qm.size; r++) for (var c = 0; c < qm.size; c++){
-              if (qm.modules[r][c]) ctx.fillRect(qx + (c + 4) * mod, qy + (r + 4) * mod, mod, mod);
-            }
-          }
-          y = qy + qw + 7;
-          put(spec.care, { px: 12, weight: 800, align: 'center' });
-        } catch (e) {}
-      }
-      return y + PAD;
-    }
-
-    var H = Math.ceil(layout(mctx, false));
-    if (H < 60) H = 60;
-    work.width = W * SS; work.height = H * SS;
-    var ctx = work.getContext('2d');
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, work.width, work.height);
-    ctx.setTransform(SS, 0, 0, SS, 0, 0);
-    layout(ctx, true);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-
-    /* 2×2 평균 휘도 < 128 → 순흑, 그 외 순백 (회색·안티앨리어싱 제거 · 1비트) */
-    var src = ctx.getImageData(0, 0, work.width, work.height).data;
-    var out = document.createElement('canvas');
-    out.width = W; out.height = H;
-    var octx = out.getContext('2d');
-    var img = octx.createImageData(W, H);
-    var dst = img.data;
-    for (var yy = 0; yy < H; yy++){
-      for (var xx = 0; xx < W; xx++){
-        var sum = 0;
-        for (var dy = 0; dy < SS; dy++){
-          var row = (yy * SS + dy) * work.width * 4;
-          for (var dx = 0; dx < SS; dx++){
-            var idx = row + (xx * SS + dx) * 4;
-            sum += src[idx] * 0.299 + src[idx + 1] * 0.587 + src[idx + 2] * 0.114;
-          }
-        }
-        var v = (sum / (SS * SS)) < 128 ? 0 : 255;
-        var o = (yy * W + xx) * 4;
-        dst[o] = dst[o + 1] = dst[o + 2] = v; dst[o + 3] = 255;
-      }
-    }
-    octx.putImageData(img, 0, 0);
-    return out;
-  }
+  /* spec → 가로 384px · 세로 자동 · 순흑/순백 캔버스 (v43: receipt58.js IVR58.canvas 공용 렌더러) */
+  function thermal58Canvas(spec){ return window.IVR58.canvas(spec); }
 
   window.__ivThermal58Canvas = thermal58Canvas;   /* 미리보기·검증용 */
   window.__ivThermal58Spec = { plan: thermal58PlanSpec, package: thermal58PackageSpec, check: thermal58CheckSpec };
@@ -3026,6 +2870,8 @@
       try { if (X6BLE.getState().density !== 'normal') X6BLE.setDensity('normal'); } catch (e) {}
       await X6BLE.printCanvas(cv);
       toast(T('x6ToastDone'));
+      /* v43: 동의서 완료 화면의 출력(큰 버튼·재출력)이 성공하면 — 큰 버튼 대신「✅ 출력 요청 완료」+ 작은 「재출력」+ 「다음 환자분 · 처음으로」 강조 */
+      if (kind !== 'check' && $('#consentDone') && !$('#consentDone').hidden && kind === consentPrintKind()) setConsentPrinted(true);
     } catch (err){
       var code = err && err.code;
       if (code === 'cancelled'){ /* 기기 선택 창을 닫음 — 조용히 */ }
@@ -3336,6 +3182,17 @@
     if (btn.disabled) btn.setAttribute('aria-disabled', 'true'); else btn.removeAttribute('aria-disabled');
   }
 
+  /* v43: 동의서 저장 직후 — 같은 사전 문진표 데이터를 동의서 보관함 레코드에 함께 저장(printSnapshot).
+   * 관리자 화면(admin.html) 「🖨️ 다시 출력」 탭이 이 스냅샷으로 같은 58mm 사전 문진표를 X6로 다시 출력한다. */
+  function consentPrintSnapshot(){
+    try {
+      var kind = consentPrintKind();
+      var spec = kind === 'package' ? thermal58PackageSpec() : thermal58PlanSpec();
+      if (!spec) return null;
+      return { v: 1, kind: kind, lang: LANG, savedAt: Date.now(), spec: spec };
+    } catch (e) { return null; }
+  }
+
   function showConsentDone(){
     if (!consentModal) return;
     var lead = $('#consentLead'), doc = $('#consentDoc'), form = $('#consentModal .consent__form');
@@ -3343,30 +3200,50 @@
     if (doc) doc.hidden = true;
     if (form) form.hidden = true;
     hideConsentErr();
+    setConsentPrinted(false);   /* v43: 완료 화면을 열 때는 늘 초기 상태(큰 출력 버튼)부터 */
+    var kind = consentPrintKind();
     var btn = $('#consentBigPrint');
-    if (btn){ btn.setAttribute('data-x6-print', consentPrintKind()); btn.removeAttribute('data-consent-58'); }
+    if (btn){ btn.setAttribute('data-x6-print', kind); btn.removeAttribute('data-consent-58'); }
+    var rp = $('#consentReprintBtn');
+    if (rp){ rp.setAttribute('data-x6-print', kind); rp.disabled = false; }
     if ($('#cdoneBadgeTxt')) $('#cdoneBadgeTxt').textContent = T('csDoneBadge');
     if ($('#cdoneTitle')) $('#cdoneTitle').textContent = T('csDoneTitle');
     if ($('#cdoneSub')) $('#cdoneSub').textContent = T('csDoneSub');
-    if ($('#cdoneSavedTxt')) $('#cdoneSavedTxt').textContent = T('csDoneBadge');
     if ($('#cdoneHint')) $('#cdoneHint').textContent = T('csDoneHintX6');
+    if ($('#consentPrintedOkTxt')) $('#consentPrintedOkTxt').textContent = T('csPrintedOk');
+    if ($('#consentPrintedSub')) $('#consentPrintedSub').textContent = T('csPrintedSub');
+    if ($('#consentReprintTxt')) $('#consentReprintTxt').textContent = T('csReprint');
+    if ($('#consentReprintHint')) $('#consentReprintHint').textContent = T('csReprintHint');
     x6ClearErr();
     if ($('#consentDoneNext')) $('#consentDoneNext').textContent = T('btnNext');
     $('#consentDone').hidden = false;
     paintConsentBigPrint();
     try { $('#consentModal .modal__panel').scrollTop = 0; } catch (e) {}
   }
+  /* v43: 출력 성공 후 화면 전환 — 큰 버튼 숨기고「✅ 출력 요청 완료」·작은 「재출력」 표시 + 다음 환자 강조(is-printed) */
+  function setConsentPrinted(on){
+    var done = $('#consentDone');
+    if (done) done.classList.toggle('is-printed', !!on);
+    var wrap = $('#consentPrintWrap'); if (wrap) wrap.hidden = !!on;
+    var box = $('#consentPrintedBox'); if (box) box.hidden = !on;
+    if (on){
+      try { $('#consentDoneNext').focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
   function hideConsentDone(){
     var d = $('#consentDone'); if (d) d.hidden = true;
     var lead = $('#consentLead'); if (lead) lead.hidden = false;
     var doc = $('#consentDoc'); if (doc) doc.hidden = false;
     var form = $('#consentModal .consent__form'); if (form) form.hidden = false;
+    setConsentPrinted(false);
     var btn = $('#consentBigPrint');
     if (btn){
       btn.removeAttribute('data-x6-print'); btn.removeAttribute('data-consent-58');
       btn.classList.remove('is-printing', 'is-done');
       btn.disabled = false; btn.removeAttribute('aria-disabled');
     }
+    var rp = $('#consentReprintBtn');
+    if (rp){ rp.removeAttribute('data-x6-print'); rp.disabled = false; }
     x6ClearErr();
     hideConsentErr();
   }
@@ -3427,6 +3304,8 @@
       priceText: v.amount || '',
       packageName: v.packageName || '',
       signatureDataUrl: v.signatureDataUrl,
+      /* v43: 사전 문진표 스냅샷(선택 필드) — 관리자 「다시 출력」 탭이 같은 58mm 내용을 복원한다. 외부 전송 없음(태블릿 로컬) */
+      printSnapshot: consentPrintSnapshot(),
       consented: true
     };
     CSTORE.save(entry).then(function (res){

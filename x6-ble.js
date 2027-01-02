@@ -1,4 +1,6 @@
 /* 수액 AI 사전 상담 — X6 / X6h 미니 BLE 감열 프린터 직접 출력 (Web Bluetooth) · v35
+ * v43: 앱을 새로 연 뒤에도 페어링 창 없이 다시 연결 — localStorage 에 기억한 마지막 X6 기기 id/이름 + navigator.bluetooth.getDevices()
+ *      로 이전에 허용된 기기에 조용히 재연결(4초 타임아웃)을 먼저 시도하고, 실패·미지원이면 기존처럼 requestDevice() 창으로 폴백.
  *
  * 대상: X6 · X6h · AF30/AE30 계열 58mm(384도트) BLE 감열 프린터 (FCC 2A5WI-X6, Tiny Print 계열)
  * 방식: 안드로이드 크롬 · PC/맥 크롬의 navigator.bluetooth 로 GATT 직접 연결
@@ -348,6 +350,81 @@
     log('알림 특성: ' + (subscribed ? CH_NOTIFY + ' (구독됨)' : '없음/구독 실패 — 흐름 제어 생략'));
   }
 
+  /* ---------------- v43: 마지막 기기 기억 · 조용한 자동 재연결 ---------------- */
+  var LS_LAST_ID = 'ivc.x6.lastDeviceId';
+  var LS_LAST_NAME = 'ivc.x6.lastDeviceName';
+  var SILENT_TIMEOUT_MS = 4000;     /* getDevices() 로 조용히 재연결을 시도하는 최대 시간 */
+
+  function rememberDevice(dev){
+    if (!dev) return;
+    try {
+      if (dev.id) lsSet(LS_LAST_ID, String(dev.id));
+      if (dev.name) lsSet(LS_LAST_NAME, String(dev.name));
+    } catch (e) {}
+  }
+  function lastDevicePrefs(){
+    return { id: lsGet(LS_LAST_ID) || '', name: lsGet(LS_LAST_NAME) || '' };
+  }
+  function isX6Name(name){
+    var n = String(name || '');
+    return /^x6/i.test(n) || /^sc/i.test(n);   /* requestDevice 필터(X6… · SC…)와 같은 기준 */
+  }
+  function afterMs(ms, value){
+    return new Promise(function (resolve){ setTimeout(function (){ resolve(value); }, ms); });
+  }
+  function hasGetDevices(){
+    return (typeof navigator !== 'undefined') && !!navigator.bluetooth &&
+      (typeof navigator.bluetooth.getDevices === 'function');
+  }
+  /* 이미 허용한 기기 중 마지막 X6(id·이름 일치 또는 X6/SC 이름)에 조용히 gatt.connect() — 4초 안에 되면 성공.
+   * 아무것도 못 하면 null 을 돌려주고 호출부가 requestDevice() 페어링 창으로 안전하게 폴백한다. */
+  async function silentReconnect(){
+    if (!hasGetDevices()){ log('getDevices() 미지원 — 기기 선택 창으로'); return null; }
+    var list = null;
+    try {
+      list = await Promise.race([navigator.bluetooth.getDevices(), afterMs(SILENT_TIMEOUT_MS, null)]);
+    } catch (e){
+      log('허용된 기기 목록 조회 실패(' + errDetail(e) + ') → 기기 선택 창으로');
+      return null;
+    }
+    if (!list || !list.length){ log('허용된 기기 없음 → 기기 선택 창을 엽니다'); return null; }
+    var prefs = lastDevicePrefs();
+    function score(d){
+      if (prefs.id && d.id === prefs.id) return 0;
+      if (prefs.name && d.name === prefs.name) return 1;
+      if (isX6Name(d.name)) return 2;
+      return 9;
+    }
+    var cands = [];
+    for (var i = 0; i < list.length; i++){
+      var d = list[i];
+      if (!d || !d.gatt) continue;
+      var s = score(d);
+      if (s < 9) cands.push({ d: d, s: s });
+    }
+    cands.sort(function (a, b){ return a.s - b.s; });
+    for (var k = 0; k < cands.length; k++){
+      var cand = cands[k].d;
+      try {
+        log('자동 재연결 시도: ' + (cand.name || '(이름 없음)'));
+        var ok = await Promise.race([
+          cand.gatt.connect().then(function (){ return true; }),
+          afterMs(SILENT_TIMEOUT_MS, false)
+        ]);
+        if (!ok){
+          log('자동 재연결 ' + (SILENT_TIMEOUT_MS / 1000) + '초 초과 — 다음 후보 또는 기기 선택');
+          try { cand.gatt.disconnect(); } catch (e2) {}
+          continue;
+        }
+        log('자동 재연결 성공 — 기기 선택 창 없이 바로 연결');
+        return cand;
+      } catch (e){
+        log('자동 재연결 실패(' + errDetail(e) + ')');
+      }
+    }
+    return null;
+  }
+
   /* 이미 연결돼 있으면 그대로, 아니면 연결. 기기 선택(requestDevice)은 첫 연결 때 한 번만. */
   async function ensureConnected(){
     if (conn.writeChar && conn.device && conn.device.gatt && conn.device.gatt.connected) return;
@@ -365,6 +442,14 @@
         log('재연결 실패(' + errDetail(e) + ') → 기기 선택을 다시 엽니다');
         conn.device = null;
         device = null;
+      }
+    }
+    /* v43: 앱을 새로 연 뒤(conn.device 없음) — 이전에 허용한 기기(getDevices)로 조용히 재연결 먼저 시도 */
+    if (!device && !conn.device){
+      var auto = await silentReconnect();
+      if (auto){
+        device = auto;
+        try { device.addEventListener('gattserverdisconnected', onDisconnected); } catch (e) {}
       }
     }
     if (!device){
@@ -394,6 +479,7 @@
     conn.device = device;
     var server = device.gatt;
     await setupChars(server);
+    rememberDevice(device);   /* v43: 다음에 앱을 새로 열 때 자동 재연결할 기기로 기억 */
   }
 
   async function disconnect(){

@@ -18,6 +18,23 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
   - iPad(Safari): 공유 → 홈 화면에 추가
   - Android(Chrome): ⋮ → 앱 설치 / 홈 화면에 추가
 
+## v43 — 출력 후 「✅ 출력 요청 완료」+ 작은 「재출력」 버튼 · admin.html 「🖨️ 다시 출력」 탭 · X6 자동 재연결(getDevices)
+
+> 외부 API 추가 없음 · `config.js`·`Code.gs`·`core.js`·`photos.js`·`qrcode-mini.js`·`consent-doc.js`·`consent-store.js`·`manifest.json` 무수정 (**Apps Script 재배포 불필요** — `index.html`·`admin.html`·`i18n.js`·`x6-ble.js`·`receipt58.js`(신규)·`care.html`·`sw.js` 변경).
+
+| 항목 | 내용 |
+| --- | --- |
+| 환자 완료 화면 | 처음에는 그대로 큰 **`🖨️ 사전 문진표 출력`** 버튼(`#consentBigPrint`). **X6 출력이 성공한 뒤**에는 큰 버튼을 숨기고 **`✅ 출력 요청 완료`**(`#consentPrintedOk`) + `사전 문진표를 프린터로 보냈어요.` 안내를 보여 주며, **`다음 환자분 · 처음으로`**(`#consentDoneNext`)를 진한 초록 기본 버튼으로 강조하고(`#consentDone.is-printed`), 바로 아래에 작은 보조 버튼 **`재출력`**(`#consentReprintBtn`, 46px · 14.5px)을 둔다(감열지가 없거나 걸렸을 때 다시 출력). 출력 실패·취소 시에는 큰 버튼 그대로 + 오류 안내 → 다시 시도 가능. 상단 녹색 `✅ 동의서 저장 완료` 배지와 중복이던 아래 `💾 동의서 저장 완료` 줄(`.cdone-saved`)은 제거 |
+| 4개 국어 | `csReprint`(재출력 / 再印刷 / 重新打印 / Reprint) · `csPrintedOk`(출력 요청 완료) · `csPrintedSub` · `csReprintHint` 4개 국어 추가 |
+| 사전 문진표 스냅샷 | 동의서 저장 레코드(`consent-store.js` 는 무수정)에 선택 필드 **`printSnapshot`** `{ v:1, kind:'plan'|'package', lang, savedAt, spec }` 을 함께 저장 — `spec` 은 58mm 사전 문진표의 제목·행·안전·메모·섹션·금액·QR 주소·라벨(약 1KB). 외부 전송 0건(태블릿 IndexedDB/localStorage). 기존 저장분처럼 스냅샷이 없으면 `courseName·items·priceText·dateStr` 등 기본 필드로 58mm 사전 문진표를 복원 |
+| admin 「🖨️ 다시 출력」 탭 | `admin.html` 상단(동의서 보관함 바로 위) `#reprintSection` — 이 태블릿에 저장된 항목을 **최신순**으로 `시각 · 환자 성명 · 선택 코스 · 금액`과 함께 보여 주고 각 행에 **`재출력 (X6)`** 버튼. 기존 `📋 동의서 보관함`의 `보기/인쇄 · PNG 저장 · 삭제` 옆에도 **`재출력`** 버튼 추가. 성공/실패는 `#reprintNote` 짧은 안내 + 토스트, 미지원 브라우저·연결 실패는 짧은 안내 |
+| 공용 58mm 렌더러 | `receipt58.js`(신규, `window.IVR58 = { WIDTH, BASE, FONT, wrapText, canvas, fileName }`) — index.html 의 384px 1비트 캔버스 렌더러를 그대로 옮겨 admin 과 함께 쓴다(중복 0 · v42 출력과 픽셀 동일). `x6-ble.js`(`X6BLE.printCanvas`) 를 그대로 재사용(연결 로직 중복 없음) |
+| X6 자동 재연결 | `x6-ble.js` `ensureConnected()` — 연결된 GATT 재사용 → 없으면 `localStorage`(`ivc.x6.lastDeviceId`·`ivc.x6.lastDeviceName`)의 마지막 X6 기기 id/이름과 `navigator.bluetooth.getDevices()` 로 이전에 허용된 기기(X6/SC 이름 포함)에 **조용히 `gatt.connect()` 재시도(4초 타임아웃)** → 실패·미지원·허용 기기 없음이면 기존처럼 `requestDevice()` 페어링 창으로 폴백. 연결 성공 때마다 마지막 기기 id/이름 저장 |
+| 태블릿 1회 설정 안내 | `admin.html` `#kioskGuide`(안드로이드 가이드)에 `chrome://flags/#enable-web-bluetooth-new-permissions-backend` → **Enabled** → 크롬 재시작 → 앱을 새로 열어도 페어링 창 없이 마지막 X6 프린터에 자동 연결 안내 2줄 + 「다시 출력」 섹션 아래 짧은 팁 |
+| 테스트 계정(default) 보기 | `admin.html` `loadArchive()` — **`clinic === 'default'`(테스트·샘플·총괄 계정)**이면 이 태블릿에 저장된 **전체 동의서**를 `동의서 보관함`과 `🖨️ 다시 출력` 탭 모두에 표시(다른 병원 ID 항목은 `다른 병원 ID · <clinic>` 작은 배지). 특정 병원 계정(`clinic !== 'default'`)은 본인 병원 ID 항목만 보이고, 다른 병원 ID 저장분이 1건 이상이면 상단에 `참고: 이 태블릿에 다른 병원 ID(…)로 저장된 동의서 N건이 있어요.` 한 줄 안내. 환자 화면은 레코드의 `clinic` 에 현재 화면의 `clinic` 값(`CLINIC`, 주소 `?clinic=` 정규화 · admin 과 동일 규칙)을 저장 |
+| 버전 | 스크립트 `?v=43` (index 9종 · admin 8종 · care 1종) · `sw.js` `CACHE='iv-care-v43'` · `receipt58.js?v=43` 프리캐시 |
+| 검증 | `tools/verify-v43.py` — A 정적 · E 4개 국어 · S 서비스워커 `iv-care-v43` · B X6 자동 재연결(mock `getDevices`: 허용 기기 → `requestDevice` 0회 / 실패·무응답 4초·없음 → `requestDevice` 폴백 / 성공 시 id·이름 저장) · K 모바일 390(큰 버튼 → 출력 성공 → `✅ 출력 요청 완료` + 작은 `재출력` + 다음 환자 강조 → 재출력 X6 재호출 · `downloads/iv_v43_after_print_reprint_mobile.png`) · L en/ja/zh · R admin 다시 출력 탭·보관함 재출력·기존 저장분 복원·미지원 안내(`downloads/iv_v43_admin_reprint_tab_mobile.png`) · G 회귀(v42·v41·v40·v39) · Q v42↔v43 58mm 캔버스 픽셀 동일 |
+
 ## v42 — 동의서 완료 화면 큰 출력 버튼 문구 「🖨️ 사전 문진표 출력」 (4개 국어)
 
 > 외부 API 추가 없음 · `config.js`·`Code.gs`·`core.js`·`x6-ble.js`·`photos.js`·`qrcode-mini.js`·`consent-doc.js`·`consent-store.js`·`manifest.json` 무수정 (**Apps Script 재배포 불필요** — `i18n.js`·`index.html`·`admin.html`·`care.html`·`sw.js` 변경).

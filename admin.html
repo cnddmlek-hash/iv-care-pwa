@@ -252,6 +252,8 @@
   .bar-val small{font-weight:600;color:var(--ink-3);font-size:10.5px}
 
   /* ---------- 📋 동의서 보관함 ---------- */
+  .arch-clinic-badge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;background:var(--amber-1);color:#7A5312;font-size:10.5px;font-weight:800;line-height:1.5;white-space:nowrap}
+  .archive-other{margin:0 0 10px;padding:9px 12px;border-radius:13px;background:#EEF4FB;color:#274B73;font-size:12.2px;font-weight:700;line-height:1.5;word-break:keep-all}
   .archive__note{margin:6px 0 10px;padding:10px 12px;border-radius:13px;background:var(--amber-1);color:#7A5312;font-size:12px;line-height:1.55;word-break:keep-all}
   .arch-list{display:grid;gap:9px}
   .arch-item{display:grid;grid-template-columns:86px 1fr;gap:10px;border:1px solid var(--line);border-radius:16px;padding:10px 11px;background:#FFFDFB}
@@ -317,6 +319,20 @@
   .kiosk-note{margin:6px 0 0;font-size:12.6px;line-height:1.65;color:var(--ink-2);word-break:keep-all}
   .kiosk-note b{color:var(--ink)}
   .kiosk-warn{margin:10px 0 0;padding:10px 12px;border-radius:13px;background:var(--mint-1);color:var(--mint-d);font-size:12.2px;line-height:1.55;word-break:keep-all}
+  /* ---------- 🖨️ v43: 다시 출력 (저장된 사전 문진표 → X6 블루투스 재출력) ---------- */
+  .reprint-note{margin:8px 0 10px;padding:10px 12px;border-radius:13px;background:var(--bg-2);color:var(--ink-2);font-size:12.5px;font-weight:700;line-height:1.5;word-break:keep-all}
+  .reprint-note.is-ok{background:var(--mint-1);color:var(--mint-d)}
+  .reprint-note.is-err{background:#FDECEA;color:#8A2E24}
+  .reprint-list{display:grid;gap:8px}
+  .reprint-item{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:16px;padding:10px 11px;background:#FFFDFB}
+  .reprint-item__body{min-width:0;flex:1}
+  .reprint-item__top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .reprint-item__top b{font-size:14.5px;font-weight:800;color:var(--ink)}
+  .reprint-item__legacy{font-size:10.5px;font-weight:800;color:var(--ink-3);border:1px solid var(--line);border-radius:99px;padding:1px 7px}
+  .reprint-item__btn{flex:none;min-height:44px;padding:8px 12px;font-size:13px;font-weight:900;border-radius:12px;white-space:nowrap}
+  .reprint-tip{margin:10px 0 0;font-size:11.8px;line-height:1.55;color:var(--ink-3);word-break:keep-all}
+  .reprint-tip code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;background:var(--bg-2);padding:1px 5px;border-radius:6px}
+  @media (max-width:420px){.reprint-item{flex-wrap:wrap}.reprint-item__btn{width:100%}}
 </style>
 </head>
 <body>
@@ -535,6 +551,19 @@
       <div id="statsBody"><p class="stats__empty">통계를 불러오는 중…</p></div>
     </div>
 
+    <!-- 🖨️ v43: 다시 출력 (이 태블릿에 저장된 사전 문진표를 X6 블루투스 프린터로 재출력) -->
+    <div class="card" id="reprintSection">
+      <div class="stats__head">
+        <h2 class="sec-title">🖨️ 다시 출력</h2>
+        <button class="btn btn--ghost btn--sm" id="reprintRefresh" type="button">새로고침</button>
+      </div>
+      <p class="sec__lead">이 태블릿에 저장된 최근 사전 문진표를 X6 블루투스 프린터로 다시 출력해요. 종이가 없었거나 걸렸을 때만 쓰세요.</p>
+      <p class="archive-other" id="reprintOtherNote" role="status" hidden></p>
+      <p class="reprint-note" id="reprintNote" role="status" hidden></p>
+      <div class="reprint-list" id="reprintList"></div>
+      <p class="reprint-tip">💡 앱을 새로 열어도 페어링 창 없이 자동 연결되게 하려면, 아래 「🔒 태블릿 키오스크 잠금 가이드」의 <b>🖨️ X6 프린터 자동 연결</b> 설정을 태블릿에서 한 번만 해 두세요.</p>
+    </div>
+
     <!-- 📋 동의서 보관함 (이 태블릿에만 저장) -->
     <div class="card" id="archiveSection">
       <div class="stats__head">
@@ -542,6 +571,7 @@
         <button class="btn btn--ghost btn--sm" id="archiveClear" type="button">전체 비우기</button>
       </div>
       <p class="archive__note">※ 이 보관함은 이 태블릿에만 저장됩니다(외부 서버·구글 시트 전송 0건). 브라우저 데이터 삭제 시 함께 지워지므로 정기적으로 인쇄하거나 파일로 백업하세요.</p>
+      <p class="archive-other" id="archiveOtherNote" role="status" hidden></p>
       <div class="arch-list" id="archiveList"></div>
     </div>
 
@@ -559,6 +589,9 @@
           </ol>
         </section>
       </div>
+      <h3 class="cfg-h">🖨️ X6 프린터 자동 연결 (병원 태블릿 1회 설정)</h3>
+      <p class="kiosk-note">크롬 주소창에 <code>chrome://flags/#enable-web-bluetooth-new-permissions-backend</code> 입력 → <b>Enabled</b> 선택 → 크롬을 완전히 껐다 켜면, 앱을 새로 열어도 <b>페어링 창 없이 마지막 X6 프린터에 자동으로 연결</b>돼요.</p>
+      <p class="kiosk-note">이 설정 전에는 출력할 때마다 프린터 선택 창이 떠요. 한 번만 해 두면 환자 화면의 출력·재출력과 위 「다시 출력」 탭 모두 자동 연결로 동작해요.</p>
       <h3 class="cfg-h">관리자 화면 숨은 진입</h3>
       <p class="kiosk-note">환자 화면 맨 위 <b>병원명·로고</b>를 <b>2초 안에 5번 연속 탭</b>하면 관리자 화면으로 이동해요(지금 보고 있는 병원 주소 <code>?clinic=</code> 그대로). 환자 화면에는 관리자 진입 버튼이 보이지 않아요.</p>
       <p class="kiosk-note">주소창까지 숨기려면 환자 화면 헤더 구석의 <b>⛶ 전체 화면</b> 버튼(지원되는 브라우저의 태블릿 화면에서 보임)을 누르거나, Chrome 메뉴 <b>→ 홈 화면에 추가</b>로 설치해 여세요. 환자 화면에서 <b>뒤로 가기</b>를 눌러도 다른 탭·빈 페이지로 넘어가지 않아요.</p>
@@ -599,11 +632,14 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="./config.js?v=42"></script>
-<script src="./core.js?v=42"></script>
-<script src="./photos.js?v=42"></script>
-<script src="./consent-doc.js?v=42"></script>
-<script src="./consent-store.js?v=42"></script>
+<script src="./config.js?v=43"></script>
+<script src="./core.js?v=43"></script>
+<script src="./photos.js?v=43"></script>
+<script src="./qrcode-mini.js?v=43"></script>
+<script src="./consent-doc.js?v=43"></script>
+<script src="./consent-store.js?v=43"></script>
+<script src="./receipt58.js?v=43"></script>
+<script src="./x6-ble.js?v=43"></script>
 <script id="iv-admin">
 (function () {
   'use strict';
@@ -2375,6 +2411,23 @@
   var archiveItems = [];
   var archiveCurrent = null;
 
+  /* v43: 저장 레코드의 병원 ID — 없으면 default. 현재 보고 있는 병원(clinic)과 다르면 '다른 병원' 배지로 표시 */
+  function archClinicId(e){ return String((e && e.clinic) || 'default'); }
+  function isOtherClinicEntry(e){ return archClinicId(e) !== clinic; }
+  function archClinicLabelHtml(e){
+    if (isOtherClinicEntry(e)){
+      return ' <span class="arch-clinic-badge" data-clinic="' + esc(archClinicId(e)) + '">다른 병원 ID · ' + esc(archClinicId(e)) + '</span>';
+    }
+    return e && e.clinic ? ' · ' + esc(e.clinic) : '';
+  }
+  function setArchiveOtherNote(msg){
+    ['#archiveOtherNote', '#reprintOtherNote'].forEach(function (sel){
+      var el = $(sel); if (!el) return;
+      el.textContent = msg || '';
+      el.hidden = !msg;
+    });
+  }
+
   function archiveDocVals(e){
     return {
       clinicName: e.clinicName || e.clinic || '',
@@ -2410,10 +2463,11 @@
           '<div class="arch-item__sel">' + esc(sel) + '</div>' +
           '<div class="arch-item__lang">' + esc(langLabel(e.lang)) +
             (e.priceText ? ' · ' + esc(e.priceText) : '') +
-            (e.clinic ? ' · ' + esc(e.clinic) : '') + '</div>' +
+            archClinicLabelHtml(e) + '</div>' +
         '</div>' +
         '<div class="arch-item__acts">' +
           '<button class="ghost-btn" data-act="view" data-id="' + esc(e.id) + '" type="button">보기/인쇄</button>' +
+          '<button class="ghost-btn" data-act="reprint" data-id="' + esc(e.id) + '" type="button">재출력</button>' +
           '<button class="ghost-btn" data-act="png" data-id="' + esc(e.id) + '" type="button">PNG 저장</button>' +
           '<button class="ghost-btn" data-act="del" data-id="' + esc(e.id) + '" type="button">삭제</button>' +
         '</div>' +
@@ -2425,11 +2479,27 @@
     var list = $('#archiveList');
     if (!list) return;
     CSTORE.list().then(function (items){
-      archiveItems = (items || []).filter(function(row){return (row.clinic||'default')===clinic;});
+      /* v43: clinic==='default' (테스트·샘플·총괄 계정)는 이 태블릿에 저장된 동의서 전체를 보여 주고,
+       *      특정 병원 계정은 본인 병원 ID 항목만 보여 준다. 다른 병원 ID 항목은 배지·한 줄 안내로 구분. */
+      var all = (items || []).filter(Boolean);
+      if (clinic === 'default'){
+        archiveItems = all;
+        setArchiveOtherNote('');
+      } else {
+        archiveItems = all.filter(function (row){ return archClinicId(row) === clinic; });
+        var others = all.filter(function (row){ return archClinicId(row) !== clinic; });
+        var ids = [];
+        others.forEach(function (row){ var c = archClinicId(row); if (ids.indexOf(c) === -1) ids.push(c); });
+        setArchiveOtherNote(others.length
+          ? '참고: 이 태블릿에 다른 병원 ID(' + ids.join(', ') + ')로 저장된 동의서 ' + others.length + '건이 있어요.'
+          : '');
+      }
       remindBackup();
       renderArchive();
+      renderReprint();   /* v43: 같은 목록을 「🖨️ 다시 출력」 탭에도 최신순으로 */
     }).catch(function (){
       list.innerHTML = '<p class="stats__empty">보관함을 읽지 못했어요.</p>';
+      renderReprint();
     });
   }
 
@@ -2466,6 +2536,7 @@
     var e = findArchive(b.dataset.id);
     if (!e) return;
     if (b.dataset.act === 'view'){ openArchiveModal(e); return; }
+    if (b.dataset.act === 'reprint'){ reprintRecord(e); return; }
     if (b.dataset.act === 'png'){ archivePng(e); return; }
     if (b.dataset.act === 'del'){
       if (!confirm('「' + (e.patientName || '이름 없음') + '」 동의서를 보관함에서 삭제할까요?')) return;
@@ -2475,8 +2546,11 @@
 
   $('#archiveClear').addEventListener('click', function (){
     if (!archiveItems.length){ toast('비울 동의서가 없어요'); return; }
-    if (!confirm('현재 병원 보관함의 동의서 ' + archiveItems.length + '건을 모두 삭제할까요? 되돌릴 수 없어요.')) return;
-    Promise.all(archiveItems.map(function(row){return CSTORE.remove(row.id);})).then(function (){ toast('현재 병원 보관함을 비웠어요'); loadArchive(); });
+    var clrMsg = clinic === 'default'
+      ? '테스트 계정(default) 보관함 — 이 태블릿에 저장된 동의서 ' + archiveItems.length + '건을 모두 삭제할까요? 되돌릴 수 없어요.'
+      : '현재 병원 보관함의 동의서 ' + archiveItems.length + '건을 모두 삭제할까요? 되돌릴 수 없어요.';
+    if (!confirm(clrMsg)) return;
+    Promise.all(archiveItems.map(function(row){return CSTORE.remove(row.id);})).then(function (){ toast('보관함을 비웠어요'); loadArchive(); });
   });
 
   $('#archiveModalClose').addEventListener('click', closeArchiveModal);
@@ -2488,6 +2562,119 @@
     CONSENT.print(archiveDocVals(archiveCurrent));
   });
   $('#archiveModalPng').addEventListener('click', function (){ archivePng(archiveCurrent); });
+
+  /* ---------------- 🖨️ v43: 다시 출력 (이 태블릿에 저장된 58mm 사전 문진표 → X6 블루투스 재출력) ----------------
+   *  저장 레코드의 printSnapshot 슽샷이 있으면 그대로, 없으면 기본 필드(courseName·items·priceText…)로 복원한다.
+   *  캔버스 렌더러는 receipt58.js(IVR58), X6 전송은 x6-ble.js(X6BLE) — 환자 화면과 같은 코드. 외부 전송 0건. */
+  function reprintX6Supported(){ return !!(window.X6BLE && typeof X6BLE.supported === 'function' && X6BLE.supported()); }
+  function reprintTimeStr(e){
+    var when = new Date(e.createdAt || 0);
+    return (e.dateStr || '') + ' ' + pad2(when.getHours()) + ':' + pad2(when.getMinutes());
+  }
+  function reprintErrText(code){
+    var map = {
+      unsupported: '이 브라우저에서는 X6 블루투스 출력을 쓸 수 없어요 — 안드로이드 Chrome에서 열어 주세요.',
+      cancelled: '프린터 선택을 취소했어요.',
+      bluetooth_off: '블루투스가 꺼져 있어요 — 태블릿 설정에서 블루투스를 켜 주세요.',
+      permission: '블루투스 권한이 필요해요 — 주소창의 권한을 허용해 주세요.',
+      gesture: '버튼을 다시 눌러 주세요.',
+      connect_failed: '프린터에 연결하지 못했어요 — X6 전원이 켜져 있고 가까이 있는지 확인해 주세요.',
+      disconnected: '프린터 연결이 끊겼어요 — 다시 눌러 주세요.',
+      busy: '아직 출력 중이에요 — 끝난 뒤에 다시 눌러 주세요.',
+      no_service: '프린터를 찾았지만 X6 형식이 아니에요.',
+      no_write: '프린터를 찾았지만 X6 형식이 아니에요.',
+      empty: '출력할 내용을 만들지 못했어요.'
+    };
+    return map[code] || '재출력하지 못했어요 — 다시 시도해 주세요.';
+  }
+  /* 기존 저장분(printSnapshot 없음) — 보관함 기본 필드로 58mm 사전 문진표를 복원(*) */
+  function reprintFallbackSpec(e){
+    var items = Array.isArray(e.items) ? e.items.filter(Boolean) : [];
+    return {
+      clinic: e.clinicName || '', title: '수액 사전 상담 접수표', when: reprintTimeStr(e),
+      rows: [['환자 성명', e.patientName || '-']], safety: null, notes: [],
+      sections: [{ k: '선택 코스', name: e.courseName || '-', comps: items.join(' · '), meta: e.packageName || '', price: e.priceText || '' }],
+      foot: '※ 원장님 진찰 후 최종 확인이 필요합니다.', foot2: '진단이 아닌 사전 상담 정리 · 접수처에서 원장님께 전달',
+      care: '', qr: '', labels: { price: '비용', unknown: '확인 미응답' }
+    };
+  }
+  function reprintHasSnapshot(e){ var ps = e && e.printSnapshot; return !!(ps && ps.spec && typeof ps.spec === 'object'); }
+  function reprintSpec(e){
+    var ps = e && e.printSnapshot;
+    if (reprintHasSnapshot(e) && (ps.spec.title || ps.spec.rows || ps.spec.sections)) return ps.spec;
+    return reprintFallbackSpec(e);
+  }
+  function reprintNoteShow(msg, kind){
+    var n = $('#reprintNote');
+    if (!n) return;
+    n.textContent = msg || '';
+    n.hidden = !msg;
+    n.className = 'reprint-note' + (kind ? ' is-' + kind : '');
+  }
+  function renderReprint(){
+    var list = $('#reprintList');
+    if (!list) return;
+    if (!reprintX6Supported()){
+      list.innerHTML = '<p class="stats__empty">이 브라우저에서는 X6 블루투스 출력을 쓸 수 없어요. 안드로이드 Chrome(태블릿)에서 열어 주세요.</p>';
+      return;
+    }
+    if (!archiveItems.length){
+      list.innerHTML = '<p class="stats__empty">아직 다시 출력할 사전 문진표가 없어요. 환자 화면에서 동의서를 저장하면 여기에 최신순으로 표시돼요.</p>';
+      return;
+    }
+    list.innerHTML = archiveItems.map(function (e){
+      var sel = (e.courseName || '') + (e.packageName ? ' · ' + e.packageName : '');
+      return '<div class="reprint-item" data-id="' + esc(e.id) + '">' +
+        '<div class="reprint-item__body">' +
+          '<div class="reprint-item__top"><b>' + esc(e.patientName || '(이름 없음)') + '</b>' +
+            '<span class="arch-item__when">' + esc(reprintTimeStr(e)) + '</span>' +
+            (reprintHasSnapshot(e) ? '' : '<span class="reprint-item__legacy">기존 저장분</span>') + '</div>' +
+          '<div class="arch-item__sel">' + esc(sel || '-') + '</div>' +
+          '<div class="arch-item__lang">' + (e.priceText ? esc(e.priceText) + ' · ' : '') + esc(langLabel(e.lang)) + archClinicLabelHtml(e) + '</div>' +
+        '</div>' +
+        '<button class="btn btn--primary reprint-item__btn" type="button" data-reprint="' + esc(e.id) + '">재출력 (X6)</button>' +
+      '</div>';
+    }).join('');
+    paintReprintBusy();
+  }
+  function paintReprintBusy(){
+    var busy = false;
+    try { busy = !!(window.X6BLE && X6BLE.getState().busy); } catch (e) {}
+    var els = document.querySelectorAll('#reprintList [data-reprint], #archiveList [data-act="reprint"]');
+    for (var i = 0; i < els.length; i++) els[i].disabled = busy;
+  }
+  if (window.X6BLE && typeof X6BLE.onChange === 'function'){
+    try { X6BLE.onChange(function (){ paintReprintBusy(); }); } catch (e) {}
+  }
+  async function reprintRecord(e){
+    if (!e) return;
+    if (!reprintX6Supported()){
+      reprintNoteShow(reprintErrText('unsupported'), 'err');
+      toast('이 브라우저에서는 X6 블루투스 출력을 쓸 수 없어요');
+      return;
+    }
+    if (!window.IVR58 || typeof IVR58.canvas !== 'function'){ reprintNoteShow(reprintErrText('empty'), 'err'); return; }
+    var cv = null;
+    try { cv = IVR58.canvas(reprintSpec(e)); } catch (err) { cv = null; }
+    if (!cv){ reprintNoteShow(reprintErrText('empty'), 'err'); return; }
+    reprintNoteShow('🖨️ ' + (e.patientName || '환자') + ' · 사전 문진표를 X6 프린터로 보내는 중…', '');
+    try {
+      await X6BLE.printCanvas(cv);
+      reprintNoteShow('✅ ' + (e.patientName || '환자') + ' · 사전 문진표를 다시 출력했어요.', 'ok');
+      toast('재출력 완료 — ' + (e.patientName || '환자'));
+    } catch (err){
+      var code = err && err.code;
+      if (code === 'cancelled') reprintNoteShow(reprintErrText('cancelled'), 'err');
+      else reprintNoteShow('⚠️ ' + reprintErrText(code || 'unknown'), 'err');
+    }
+  }
+  $('#reprintList').addEventListener('click', function (ev){
+    var b = ev.target.closest('button[data-reprint]');
+    if (!b || b.disabled) return;
+    var e = findArchive(b.getAttribute('data-reprint'));
+    if (e) reprintRecord(e);
+  });
+  $('#reprintRefresh').addEventListener('click', function (){ loadArchive(); });
 
   /* ---------------- PWA ---------------- */
   if ('serviceWorker' in navigator && location.protocol === 'https:'){
