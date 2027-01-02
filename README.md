@@ -18,6 +18,22 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
   - iPad(Safari): 공유 → 홈 화면에 추가
   - Android(Chrome): ⋮ → 앱 설치 / 홈 화면에 추가
 
+## v36 — 캐시 꼬임 수정: 스크립트 `?v=36` 버전 쿼리 · JS/HTML 네트워크 우선
+
+> 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`core.js`·`i18n.js`·`x6-ble.js`·`photos.js`·`qrcode-mini.js`·`consent-doc.js`·`consent-store.js`·`manifest.json` 무수정 (**Apps Script 재배포 불필요** — `index.html`·`admin.html`·`care.html`·`sw.js` 만 변경).
+
+| 항목 | 내용 |
+| --- | --- |
+| 증상 | 폰에서 열었을 때 `btnPrint58`·`paperLabel`·`paper80`·`paper58`·`btnThermal58`·`x6Idle`·`x6Density`·`x6Light`·`x6Normal`·`x6Dark`·`x6NotConnected`·`x6Disconnect`·`paperHint58` 같은 **i18n 키 이름이 그대로 노출**되고 버튼이 반응하지 않음 |
+| 원인 | `sw.js` 가 `navigate`(`index.html`)만 네트워크 우선으로 내려주고 `./i18n.js`·`./core.js`·`./x6-ble.js` 등은 `?v=` 없는 **캐시 우선**이라, 구버전 서비스워커 캐시가 남은 폰에서 **새 HTML + 옛 JS(v33/v34)** 가 섞여 실행됨. 없는 번역 키는 `IVI18N.t()` 가 키 문자열을 그대로 돌려줘 raw 키가 찍힘 |
+| 스크립트 버전 쿼리 | `index.html`(8종)·`admin.html`(5종)·`care.html`(1종)의 로컬 `<script src>` 에 **`?v=36`** — HTML 과 같은 버전의 JS 세트만 불러온다. 다음 버전도 `index.html`·`admin.html`·`care.html`·`sw.js` 의 숫자를 함께 올린다 |
+| `sw.js` v36 | `CACHE = 'iv-care-v36'` · `ASSETS` 를 `./config.js?v=36` … `./x6-ble.js?v=36` 로 일치 · 같은 origin 의 **`.js` / `.html` 은 네트워크 우선**(`fetch(req,{cache:'no-cache'})` 로 HTTP 캐시 `max-age=600` 재검증, 실패 시 `caches.match(req)` 폴백, 캐시 미스면 503) · `navigate` 도 `cache:'no-cache'` 로 항상 새 HTML |
+| 프리캐시 | install 은 `cache.addAll` 대신 `fetch(new Request(url,{cache:'reload'}))` 로 **HTTP 캐시를 건너뛰고** 받는다 — `addAll` 기본 모드는 GitHub Pages `max-age=600` 에 걸려 방금 배포한 새 HTML 대신 옛 HTML 을 새 캐시에 넣을 수 있음(시뮬레이션에서 확인) · `skipWaiting()` · activate 에서 옛 `iv-care-*` 캐시 삭제 · `clients.claim()` 유지 |
+| SW 등록 | `register('sw.js', { updateViaCache: 'none' })` — sw.js 갱신 확인이 HTTP 캐시에 막히지 않게 |
+| i18n 키 | 브리프 14키(`x6Btn`·`x6Idle`·`btnPrint58`·`btnThermal58`·`paperLabel`·`paper80`·`paper58`·`paperHint58`·`x6Density`·`x6Light`·`x6Normal`·`x6Dark`·`x6NotConnected`·`x6Disconnect`) 모두 **ko/en/ja/zh 4개 국어**에 실문구 존재(내용 무변경, v34·v35에서 이미 추가됨) |
+| X6 버튼 동작 | 지원 브라우저: 활성 → 클릭 시 `navigator.bluetooth.requestDevice` 호출(기기 선택 취소 시 `error/cancelled`·`busy` 해제, 고착 없음) · 미지원(인앱 브라우저·iPad Safari 등): 버튼 **비활성 + 안내 툴팁**, 버튼 자리에 `x6Unsupported` 안내 문구 표시(예외 0). **인앱 브라우저(X 닫기 버튼이 있는 Custom Tab)에서는 Chrome 에서 열어야 Web Bluetooth 가 됩니다** |
+| 검증 | `tools/verify-v36.py` — A 정적 · B/C/D 업그레이드 시뮬레이션(v35 서비스워커 + v34 `i18n.js`/`core.js` 캐시에서 raw 키 재현 → v36 배포 후 reload → `?v=36` 8종 로드 · 캐시는 `iv-care-v36` 만 · 옛 캐시 삭제 · raw 키 0 → 같은 `?v=36` URL 내용 교체 즉시 반영 → 오프라인 폴백 → 오프라인→온라인 복귀) · E i18n 14키×4개 국어 실제 번역 · X6 버튼(지원 mock/미지원) · 전체 2~3분(`V36_PARTS=A` / `B` / `E` 로 나눠 실행) |
+
 ## v35 — X6 미니 감열 프린터(FCC 2A5WI-X6) Web Bluetooth 직출력
 
 > 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`consent-doc.js`·`consent-store.js`·`admin.html`·`core.js` 무수정 (**Apps Script 재배포 불필요** — `x6-ble.js` 신규 + `index.html`·`i18n.js`·`sw.js` 변경).
@@ -358,12 +374,13 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
 | `config.js` | `window.IVC_CONFIG = { syncUrl: '…/exec' }` 단일 설정 |
 | `Code.gs` | Apps Script 백엔드 (getConfig·listClinics·login·saveConfig·logStat·getStats) |
 | `manifest.json` | PWA 매니페스트 |
-| `sw.js` | 서비스 워커 — 오프라인 캐시 (`iv-care-v35`) |
+| `sw.js` | 서비스 워커 — 오프라인 캐시 (`iv-care-v36`, JS/HTML 네트워크 우선 · 스크립트 `?v=36` 프리캐시) |
 | `icon-*.png`, `icon.svg` | 앱 아이콘 |
 | `.nojekyll` | GitHub Pages Jekyll 처리 생략 |
 | `tools/verify-v17.py` | v17 검증 — 관리자 새 병원 추가 한글 병원명 즉시 생성·자동 영문 슬러그·드롭다운 라벨·원격 저장 payload |
 | `tools/verify-v16.py` | v16 검증 — EN 추가(KO·EN·JA·ZH)·키 누락 0·금지어 0·QR lang=en·접수표/동의서 EN·관리자 EN 라벨·모바일 360px |
 | `tools/verify-v15.py` | v15 검증 — 다국어·멀티병원·QR 디코딩·동의서·보관함·개인정보 미전송·통계 |
+| `tools/verify-v36.py` | v36 검증 — `?v=36` 스크립트 태그 · sw 네트워크 우선/프리캐시 reload · v35→v36 업그레이드 시뮬레이션(raw 키 재현→0) · 오프라인 폴백 · 온라인 최신성 · i18n 14키×4개 국어 · X6 버튼 동작 |
 | `tools/verify-v35.py` | v35 검증 — X6 Web Bluetooth 직출력: CRC-8·프레임·48B LSB 인코딩·mock AE30/AE01 시퀀스·진행률·재연결·흐름 제어·20B 폴백·오류·미지원 환경·4개 국어·레이아웃 |
 | `tools/verify-v34.py` | v34 검증 — 58mm 인쇄(@page 58mm auto·폭 54mm·QR 17mm)·티니프린트 384px 순흑/순백 PNG(회색 0)·추천 수액 3가지 선택→동의서(자동 열림 0)·금액 표시 기본 ON·관리자 용지/금액 저장·4개 국어·모바일 390px |
 | `tools/verify-v33.py` | v33 검증 — 문진 칩 자동 줄바꿈(1280·1024·390·EN) · 비급여 치료 동의서(배합금기 제거) · 확인 자동 보관함 저장·중복 방지 · 패키지 동의서/접수표 바로 실행 |

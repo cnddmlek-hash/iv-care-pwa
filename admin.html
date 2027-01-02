@@ -572,11 +572,11 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="./config.js"></script>
-<script src="./core.js"></script>
-<script src="./photos.js"></script>
-<script src="./consent-doc.js"></script>
-<script src="./consent-store.js"></script>
+<script src="./config.js?v=36"></script>
+<script src="./core.js?v=36"></script>
+<script src="./photos.js?v=36"></script>
+<script src="./consent-doc.js?v=36"></script>
+<script src="./consent-store.js?v=36"></script>
 <script id="iv-admin">
 (function () {
   'use strict';
@@ -2468,7 +2468,7 @@
 
   /* ---------------- PWA ---------------- */
   if ('serviceWorker' in navigator && location.protocol === 'https:'){
-    window.addEventListener('load', function (){ navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    window.addEventListener('load', function (){ navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {}); });
   }
 
   /* ---------------- init ---------------- */

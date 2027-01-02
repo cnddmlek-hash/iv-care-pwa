@@ -88,7 +88,7 @@
   <p class="foot" id="foot"></p>
 </main>
 
-<script src="./config.js"></script>
+<script src="./config.js?v=36"></script>
 <script>
 (function () {
   'use strict';
@@ -222,7 +222,7 @@
   }
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {}); });
   }
 })();
 </script>

@@ -128,15 +128,15 @@ def git_show(ref, name):
 def part_a_static():
     print("== A. 정적 점검 — sw v35 · x6-ble.js · index.html · i18n ==")
     sw = (SRC_ROOT / "sw.js").read_text(encoding="utf-8")
-    check("var CACHE = 'iv-care-v35';" in sw, "sw.js: CACHE = iv-care-v35")
-    check("iv-care-v34" not in sw, "sw.js: iv-care-v34 문자열 없음")
-    check("offline-first app shell, v35" in sw, "sw.js: 헤더 주석 v35")
+    check("var CACHE = 'iv-care-v36';" in sw, "sw.js: CACHE = iv-care-v36 (v36 배포 후 기준)")
+    check("iv-care-v35" not in sw and "iv-care-v34" not in sw, "sw.js: iv-care-v34/v35 문자열 없음")
+    check("offline-first app shell, v36" in sw, "sw.js: 헤더 주석 v36")
     m = re.search(r"var ASSETS = \[(.*?)\];", sw, re.S)
     assets = m.group(1) if m else ""
-    for name in ["./", "./index.html", "./admin.html", "./care.html", "./config.js", "./core.js", "./photos.js",
-                 "./i18n.js", "./qrcode-mini.js", "./consent-doc.js", "./consent-store.js", "./manifest.json"]:
+    for name in ["./", "./index.html", "./admin.html", "./care.html", "./config.js?v=36", "./core.js?v=36", "./photos.js?v=36",
+                 "./i18n.js?v=36", "./qrcode-mini.js?v=36", "./consent-doc.js?v=36", "./consent-store.js?v=36", "./manifest.json"]:
         check("'%s'" % name in assets, "sw.js ASSETS: %s 유지" % name)
-    check("'./x6-ble.js'" in assets, "sw.js ASSETS: x6-ble.js 프리캐시 포함")
+    check("'./x6-ble.js?v=36'" in assets, "sw.js ASSETS: x6-ble.js?v=36 프리캐시 포함")
 
     x6 = (SRC_ROOT / "x6-ble.js").read_text(encoding="utf-8")
     for needle, label in [
@@ -178,7 +178,7 @@ def part_a_static():
 
     idx = (SRC_ROOT / "index.html").read_text(encoding="utf-8")
     for needle, label in [
-        ('<script src="./x6-ble.js"></script>', "index.html: x6-ble.js 로드"),
+        ('<script src="./x6-ble.js?v=36"></script>', "index.html: x6-ble.js?v=36 로드"),
         ("function x6ButtonHtml(kind, attrs, mini){", "index.html: x6ButtonHtml"),
         ("x6ButtonHtml('plan', actAttrs) +", "index.html: 결과 화면 ⚡ X6 버튼(선택 전 잠금 연동)"),
         ("x6ButtonHtml('check', '') +", "index.html: 사전문진 결과 ⚡ X6 버튼"),
@@ -222,7 +222,9 @@ def part_a_static():
         try:
             head = git_show(V34_REF, name)
             now = (SRC_ROOT / name).read_text(encoding="utf-8")
-            check(head == now, "%s: v34 대비 변경 없음" % name)
+            # v36: HTML 스크립트 태그의 버전 쿼리(?v=36)·sw 등록 옵션만 추가 — 내용 비교에서는 벗긴다
+            now_n = now.replace("?v=36", "").replace("register('./sw.js',{updateViaCache:'none'})", "register('./sw.js')").replace("register('sw.js', { updateViaCache: 'none' })", "register('sw.js')")
+            check(head == now_n, "%s: v34 대비 변경 없음" % name)
         except Exception as e:  # noqa: BLE001
             print("SKIP %s 비교 불가: %s" % (name, e))
 
