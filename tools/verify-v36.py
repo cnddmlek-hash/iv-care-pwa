@@ -12,7 +12,7 @@ E. i18n 14키 × 4개 국어 실제 번역(ko 한글 · en/ja/zh 한글 0) · X6
 
 usage: LD_LIBRARY_PATH=/workspace/.libdeps/root/usr/lib/x86_64-linux-gnu \\
        python3 tools/verify-v36.py [out_dir]
-       전체 실행은 약 2~3분. 셸 제한(300초)이 있으면 V36_PARTS=A,B,C 와 V36_PARTS=D,E 로 나눠 실행한다.
+       전체 실행은 약 3분. 셸 제한(300초)이 있으면 V36_PARTS=A / V36_PARTS=B(업그레이드·최신성·오프라인) / V36_PARTS=E 로 나눠 실행한다.
 """
 import http.server
 import mimetypes
