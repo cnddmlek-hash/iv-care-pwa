@@ -18,6 +18,21 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
   - iPad(Safari): 공유 → 홈 화면에 추가
   - Android(Chrome): ⋮ → 앱 설치 / 홈 화면에 추가
 
+## v40 — 환자 화면 출력 단일화(🖨️ 접수표 출력 1개) · X6 블루투스 직출력 전용 · 하단 X6 상태/진하기 박스 제거
+
+> 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`core.js`·`x6-ble.js`·`photos.js`·`qrcode-mini.js`·`consent-doc.js`·`consent-store.js`·`manifest.json` 무수정 (**Apps Script 재배포 불필요** — `index.html`·`i18n.js`·`admin.html`·`care.html`·`sw.js` 변경).
+
+| 항목 | 내용 |
+| --- | --- |
+| 출력 버튼 1개 | 환자 결과 화면의 중복 출력 버튼(`⚡ X6 블루투스 바로 출력`·`접수표 출력 (58mm)`·`58mm 이미지 저장`)을 **`🖨️ 접수표 출력` 풀폭 버튼 1개(`#resultPrint`)** 로 통합 — X6 BLE 블루투스 직출력 전용. 패키지 바(`#pkgPrint`)·사전문진 결과(`#checkResultPrint`)도 출력 버튼 1개씩으로 통일 |
+| 안드로이드 + X6 전용 | 아이패드(iPadOS)·티니프린트(Tiny Print)·`58mm 이미지 저장` 문구·버튼·폴백 안내를 환자 화면에서 모두 제거. Web Bluetooth 미지원 기기에서 버튼을 누르면 다운로드 없이 **“이 기기에서는 블루투스 출력이 안 돼요 — 안드로이드 Chrome에서 열어 주세요”** 짧은 안내(인라인+토스트)만 표시 |
+| 하단 X6 박스 제거 | `X6 미연결 — 출력 버튼을 누르면 연결해요` 카드·`진하기(연하게/보통/진하게)` 선택기·`프린터 미연결`·`연결 해제`·진단 로그·하단 58mm 안내문을 환자 화면에서 제거. 연결 중에는 버튼 라벨만 `프린터 연결 중…`/`출력 중… N%` 로 바뀌고, 오류가 났을 때만 짧은 한 줄 안내(`#resultPrintErr`)가 보인다 |
+| 진하기 보통 고정 | 부팅 시 `X6BLE.setDensity('normal')`(예전 `localStorage ivc.x6.density` 값 무시) + 출력 직전에도 `normal` 강제 |
+| 동의서 완료 화면 | 자동 저장 후 뜨는 큰 풀폭 **`🖨️ 블루투스 출력`** 버튼(88px) 유지 — 항상 `data-x6-print`(X6 직출력), `data-consent-58` 폴백 제거, 미지원 기기 클릭 시 같은 짧은 안내 |
+| 직원 가이드 | `admin.html` `#kioskGuide` 에서 아이패드(`사용법 유도`) 절 제거 — 안드로이드 `앱 고정` 가이드만 유지 |
+| 버전 | 스크립트 `?v=40`, `sw.js` `CACHE='iv-care-v40'` |
+| 검증 | `tools/verify-v40.py` — A 정적 · B 업그레이드(v39→v40)·오프라인 · K 모바일 390(X6 지원: 단일 버튼 → X6 직출력 호출 · 다운로드 0 · 동의서 자동 저장 + 큰 버튼 · `downloads/iv_v40_clean_result_mobile.png`·`downloads/iv_v40_consent_done_mobile.png`) · U Web Bluetooth 미지원(짧은 안내만) · T 태블릿 800(v39 회귀) · E 4개 국어 · G admin 키오스크 가이드 |
+
 ## v39 — 환자용 키오스크 잠금 보강 · 숨은 관리자 진입 · 전체 화면 토글 · 직원용 키오스크 가이드
 
 > 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`core.js`·`x6-ble.js`·`photos.js`·`qrcode-mini.js`·`consent-doc.js`·`consent-store.js`·`manifest.json` 무수정 (**Apps Script 재배포 불필요** — `index.html`·`i18n.js`·`admin.html`·`care.html`·`sw.js` 변경).

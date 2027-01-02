@@ -1,21 +1,21 @@
-/* 수액 AI 사전 상담 — Service Worker (offline-first app shell, v39)
- * v36~v39: HTML 은 스크립트를 ?v=39 버전 쿼리로 불러온다(ASSETS 도 같은 URL).
+/* 수액 AI 사전 상담 — Service Worker (offline-first app shell, v40)
+ * v36~v40: HTML 은 스크립트를 ?v=40 버전 쿼리로 불러온다(ASSETS 도 같은 URL).
  *      같은 origin 의 .js / .html 은 네트워크 우선 + 실패 시 캐시 폴백 —
  *      온라인일 때는 항상 최신 HTML·JS 한 세트를 받고, 오프라인에서만 캐시를 쓴다. */
-var CACHE = 'iv-care-v39';
+var CACHE = 'iv-care-v40';
 var ASSETS = [
   './',
   './index.html',
   './admin.html',
   './care.html',
-  './config.js?v=39',
-  './core.js?v=39',
-  './photos.js?v=39',
-  './i18n.js?v=39',
-  './qrcode-mini.js?v=39',
-  './consent-doc.js?v=39',
-  './consent-store.js?v=39',
-  './x6-ble.js?v=39',
+  './config.js?v=40',
+  './core.js?v=40',
+  './photos.js?v=40',
+  './i18n.js?v=40',
+  './qrcode-mini.js?v=40',
+  './consent-doc.js?v=40',
+  './consent-store.js?v=40',
+  './x6-ble.js?v=40',
   './manifest.json',
   './icon.svg',
   './icon-192.png',
@@ -26,7 +26,7 @@ var ASSETS = [
 
 /* v36: 프리캐시는 HTTP 캐시를 건너뛰고(cache:'reload') 네트워크에서 새로 받는다.
  *   addAll 의 기본 캐시 모드는 GitHub Pages 의 Cache-Control: max-age=600 에 걸려
- *   방금 배포한 새 HTML 대신 옛 HTML 을 iv-care-v39 캐시에 넣을 수 있다(옛 HTML + 새 JS 캐시 불일치). */
+ *   방금 배포한 새 HTML 대신 옛 HTML 을 iv-care-v40 캐시에 넣을 수 있다(옛 HTML + 새 JS 캐시 불일치). */
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {

@@ -584,6 +584,11 @@
   .btn--x6{flex:1 1 100%;background:linear-gradient(135deg,#2FAE93,#1F7F6B);color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(31,127,107,.24)}
   .btn--x6:hover{color:#fff}
   .btn--x6:disabled{background:#E7ECEA;background-image:none;color:#8E9591;box-shadow:none;opacity:1}
+  /* v40: 환자 결과·문진 화면 단일 출력 버튼(X6 블루투스 직출력 전용 · 풀폭) + 오류일 때만 보이는 한 줄 안내 */
+  .btn--x6.btn--print-main{min-height:58px;font-size:17px;font-weight:800;gap:8px;padding:14px 18px}
+  .btn--x6.btn--print-main .x6-print-ico{font-size:20px;line-height:1}
+  .x6-err-inline{flex:1 1 100%;margin:0;padding:9px 12px;border-radius:12px;background:#FDEDEA;color:var(--coral-d);font-size:13px;font-weight:700;line-height:1.5;word-break:keep-all}
+  .x6-err-inline[hidden]{display:none}
   .x6-panel{flex:1 1 100%;display:flex;flex-direction:column;gap:8px;min-width:0;padding:11px 12px 10px;border-radius:16px;background:#F4FAF8;border:1.5px solid rgba(89,183,162,.45)}
   .x6-head{display:flex;align-items:center;gap:7px;min-width:0}
   .x6-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#C9CFCC}
@@ -672,7 +677,7 @@
     .rc-qr svg rect{fill:transparent !important}
     .rc-care__t{font-size:9.6px;font-weight:800;line-height:1.45}
 
-    /* v34: 58mm 미니 감열지(실인쇄 48mm · 티니프린트 등) — html.paper58 일 때만 적용.
+    /* v34: 58mm 미니 감열지(실인쇄 48mm · X6 블루투스 프린터) — html.paper58 일 때만 적용.
        @page 규칙은 아래 <style id="pageStyle"> 가 size:58mm auto; margin:2mm 로 바꿔 준다. */
     html.paper58 #receiptOut{max-width:54mm;padding:0;font-size:9.4px;line-height:1.38}
     html.paper58 #receiptOut .rc-clinic{font-size:10.4px}
@@ -1004,7 +1009,6 @@
     <p class="pkg-lead" id="pkgLead">받고 싶은 패키지를 눌러 선택해 보세요. 회차 안에 원하는 항목을 골라 받는 구성이에요.</p>
     <div class="pkg-grid" id="pkgGrid" role="radiogroup" aria-label="선택별 패키지"></div>
     <div class="pkg-bar" id="pkgBar"></div>
-    <div class="x6-pkg-host" id="x6PkgHost"></div>
     <!-- v37: 패키지 화면의 배합금기 상시 각주(pkgSafeB·pkgSafeMix·pkgSafeMix2)는 환자 화면에서 제거 — 관리자 모드·의료진 출력물 전용 -->
     <p class="pkg-fine" id="pkgFine">구성·횟수·금액은 원내 기준에 따라 조정될 수 있어요. 실제 조제와 투여는 원장님 진찰 후 결정됩니다.</p>
   </div>
@@ -1050,6 +1054,7 @@
       <h3 class="cdone-title" id="cdoneTitle">동의서가 저장되었어요</h3>
       <p class="cdone-sub" id="cdoneSub"></p>
       <button type="button" class="cdone-print" id="consentBigPrint"><span class="cdone-print-ico" aria-hidden="true">🖨️</span><span class="cdone-print-t" id="consentBigPrintTxt">블루투스 출력</span></button>
+      <p class="x6-err-inline" id="consentPrintErr" role="alert" hidden></p>
       <p class="cdone-hint" id="cdoneHint"></p>
       <div class="cdone-foot">
         <span class="cdone-saved"><span aria-hidden="true">💾</span><span id="cdoneSavedTxt">동의서 저장 완료</span></span>
@@ -1060,17 +1065,17 @@
 </div>
 
 <!-- ================= shared modules ================= -->
-<!-- v36~v39: 스크립트마다 버전 쿼리(?v=39) — 서비스워커 캐시에 옛 버전 JS 가 남아 있어도
+<!-- v36~v40: 스크립트마다 버전 쿼리(?v=40) — 서비스워커 캐시에 옛 버전 JS 가 남아 있어도
      새 HTML 은 항상 같은 버전의 JS 세트만 불러온다(i18n 키 raw 노출·버튼 미동작 방지).
      버전을 올릴 때 index.html·admin.html·care.html·sw.js 의 숫자를 함께 올린다. -->
-<script src="./config.js?v=39"></script>
-<script src="./core.js?v=39"></script>
-<script src="./photos.js?v=39"></script>
-<script src="./qrcode-mini.js?v=39"></script>
-<script src="./i18n.js?v=39"></script>
-<script src="./consent-doc.js?v=39"></script>
-<script src="./consent-store.js?v=39"></script>
-<script src="./x6-ble.js?v=39"></script>
+<script src="./config.js?v=40"></script>
+<script src="./core.js?v=40"></script>
+<script src="./photos.js?v=40"></script>
+<script src="./qrcode-mini.js?v=40"></script>
+<script src="./i18n.js?v=40"></script>
+<script src="./consent-doc.js?v=40"></script>
+<script src="./consent-store.js?v=40"></script>
+<script src="./x6-ble.js?v=40"></script>
 
 <!-- ================= chat UI ================= -->
 <script id="iv-ui">
@@ -1399,9 +1404,8 @@
         '</span>' +
         '<span class="pkg-bar__act">' +
           '<button class="pkg-bar__btn pkg-bar__btn--go" id="pkgConsent" type="button">' + esc(T('pkgActConsent')) + '</button>' +
-          '<button class="pkg-bar__btn pkg-bar__btn--go" id="pkgReceipt" type="button">' + esc(T('pkgActReceipt58')) + '</button>' +
-          '<button class="pkg-bar__btn" id="pkgThermal58" type="button" title="' + esc(T('btnThermal58Tip')) + '">' + esc(T('btnThermal58Short')) + '</button>' +
-          x6ButtonHtml('package', '', true) +
+          /* v40: 패키지 화면도 출력 버튼은 딱 1개 — X6 블루투스 직출력 전용 */
+          '<button class="pkg-bar__btn pkg-bar__btn--go" id="pkgPrint" type="button" data-x6-print="package"><span aria-hidden="true">🖨️</span> <span data-x6-print-txt>' + esc(T('x6PrintReceipt')) + '</span></button>' +
           '<button class="pkg-bar__btn pkg-bar__btn--clear" id="pkgClear" type="button">' + esc(T('pkgClear')) + '</button>' +
           '<button class="pkg-bar__btn" id="pkgDone" type="button">' + esc(T('pkgDone')) + '</button>' +
         '</span>';
@@ -1410,8 +1414,6 @@
         '<span class="pkg-bar__act"><button class="pkg-bar__btn" id="pkgDone" type="button">' + esc(T('pkgDone')) + '</button></span>';
     }
     bar.innerHTML = barHtml;
-    var x6host = $('#x6PkgHost');
-    if (x6host) x6host.innerHTML = pick ? x6PanelHtml() : '';
     if (pick) x6Paint();
   }
 
@@ -1486,8 +1488,6 @@
   $('#pkgBar').addEventListener('click', function (e){
     if (e.target.closest('#pkgClear')){ pkgSel = null; renderPackages(); return; }
     if (e.target.closest('#pkgDone')){ closePackages(); return; }
-    if (e.target.closest('#pkgReceipt')){ printPackageReceipt(); return; }
-    if (e.target.closest('#pkgThermal58')){ saveThermal58('package'); return; }
     if (e.target.closest('#pkgConsent')){
       if (!pkgSel || !pkgById(pkgSel.no)) return;
       if (st.plan && !resultView.hidden){
@@ -2251,6 +2251,8 @@
       : (cfg.key ? '<p class="op__ai">' + esc(T('aiFallback')) + '</p>' : '');
 
     var actAttrs = needChoice ? ' disabled aria-disabled="true"' : '';
+    /* v40: 코스 선택 전에는 단일 출력 버튼도 잠금(data-x6-locked) — x6Paint 가 풀지 않는다 */
+    var printAttrs = needChoice ? ' disabled aria-disabled="true" data-x6-locked="1"' : '';
 
     return '' +
       '<div class="rhead">' +
@@ -2300,16 +2302,14 @@
 
       '<div class="ractions">' +
         '<button class="btn btn--primary btn--consent-go" type="button" id="openConsent"' + actAttrs + '>' + esc(T('btnConsentGo')) + '</button>' +
-        x6ButtonHtml('plan', actAttrs) +
-        '<button class="btn btn--ghost btn--print" type="button" id="printReceipt"' + actAttrs + '>' + PRINT_ICO + esc(T('btnPrint58')) + '</button>' +
-        '<button class="btn btn--ghost btn--print" type="button" id="saveThermal58" title="' + esc(T('btnThermal58Tip')) + '" aria-label="' + esc(T('btnThermal58Tip')) + '"' + actAttrs + '>' + SAVE_ICO + esc(T('btnThermal58')) + '</button>' +
+        /* v40: 환자 결과 화면 출력 버튼은 딱 1개 — X6 블루투스 직출력 전용(미지원 기기는 누르면 짧은 안내만) */
+        '<button class="btn btn--x6 btn--print-main" type="button" id="resultPrint" data-x6-print="plan"' + printAttrs + '><span class="x6-print-ico" aria-hidden="true">🖨️</span><span data-x6-print-txt>' + esc(T('x6PrintReceipt')) + '</span></button>' +
+        '<p class="x6-err-inline" id="resultPrintErr" role="alert" hidden></p>' +
         '<button class="btn btn--ghost" type="button" id="nextPatient">' + esc(T('btnNext')) + '</button>' +
         resultMenu() +
         '<button class="btn btn--ghost" type="button" id="seeChat">' + esc(T('btnSeeChat')) + '</button>' +
         '<button class="btn btn--ghost" type="button" id="copySummary"' + actAttrs + '>' + esc(T('btnCopySummary')) + '</button>' +
-        x6PanelHtml() +
       '</div>' +
-      '<p class="paper-hint" id="paperHint">' + esc(T('paperHint58')) + '</p>' +
       '<p class="legal">' + esc(T('legal')) + '</p>';
   }
 
@@ -2583,9 +2583,9 @@
     });
   }
 
-  /* ---------------- v34: 58mm 미니 감열 프린터(티니프린트 Tiny Print)용 384px 순흑/순백 PNG ----------------
+  /* ---------------- v34: 58mm 미니 감열 프린터(X6)용 384px 순흑/순백 캔버스 ----------------
    * 58mm 감열지는 실인쇄폭 48mm · 203dpi → 가로 48mm ÷ 25.4mm × 203dpi ≈ 384도트.
-   * 전용 앱(티니프린트)에 그대로 불러와 찍을 수 있도록 가로 384px 1:1(도트 매칭), 세로 자동 높이,
+   * X6 블루투스 프린터로 보내도록 가로 384px 1:1(도트 매칭), 세로 자동 높이,
    * 회색·안티앨리어싱 없이 순흑(#000)/순백(#fff) 1비트 이미지로 저장한다. */
   var THERMAL58_W = 384;
   var THERMAL58_BASE = 'iv-receipt-58mm';
@@ -2911,7 +2911,7 @@
     return { text: T('x6Idle'), cls: '' };
   }
 
-  /* ⚡ X6 출력 버튼 — Web Bluetooth 미지원(아이패드 사파리 등)이면 비활성 + 툴팁 */
+  /* ⚡ X6 출력 버튼 — v40: 환자 화면은 단일 버튼(X6 블루투스 직출력 전용) · 미지원이면 누를 때 짧은 안내 */
   function x6ButtonHtml(kind, attrs, mini){
     var ok = x6Supported();
     var locked = !ok || (!!attrs && attrs.indexOf('disabled') >= 0);
@@ -2978,14 +2978,40 @@
     for (i = 0; i < els.length; i++) els[i].hidden = !s.log.length;
     els = document.querySelectorAll('[data-x6-print]');
     for (i = 0; i < els.length; i++){
-      if (els[i].getAttribute('data-x6-locked') === '1') continue;
-      els[i].disabled = !!s.busy;
+      var pb = els[i];
+      if (pb.getAttribute('data-x6-locked') === '1') continue;
+      pb.disabled = !!s.busy;
+      /* v40: 단일 출력 버튼 라벨 — 연결 중… · 출력 중… N% (평소에는 원래 라벨) */
+      var ptxt = pb.querySelector('[data-x6-print-txt]');
+      if (ptxt){
+        if (!pb.hasAttribute('data-x6-idle')) pb.setAttribute('data-x6-idle', ptxt.textContent);
+        if (s.status === 'connecting') ptxt.textContent = T('x6Connecting');
+        else if (s.status === 'printing') ptxt.textContent = T('x6Printing', { p: s.progress || 0 });
+        else ptxt.textContent = pb.getAttribute('data-x6-idle');
+      }
     }
     paintConsentBigPrint();   /* v37: 동의서 완료 화면 큰 출력 버튼 라벨·상태 동기화 */
   }
 
+  /* v40: 오류일 때만 보이는 짧은 한 줄 안내 — 평소(대기·성공)에는 숨김 */
+  function x6ClearErr(){
+    var ids = ['resultPrintErr', 'consentPrintErr', 'checkPrintErr'];
+    for (var i = 0; i < ids.length; i++){
+      var el = document.getElementById(ids[i]);
+      if (el){ el.textContent = ''; el.hidden = true; }
+    }
+  }
+  function x6ShowErr(msg){
+    var ids = ['resultPrintErr', 'consentPrintErr', 'checkPrintErr'];
+    for (var i = 0; i < ids.length; i++){
+      var el = document.getElementById(ids[i]);
+      if (el){ el.textContent = msg; el.hidden = false; }
+    }
+  }
+
   async function x6Print(kind){
-    if (!x6Supported()){ toast(T('x6UnsupportedTip')); return; }
+    x6ClearErr();
+    if (!x6Supported()){ toast(T('x6UnsupportedTip')); x6ShowErr(T('x6UnsupportedTip')); return; }
     if (kind === 'plan'){
       if (!st.plan) return;
       if (!hasChoice()){ toast(T('recPickHint')); return; }
@@ -3000,13 +3026,18 @@
     try { cv = thermal58Canvas(spec); } catch (e) { cv = null; }
     if (!cv){ toast(T('toastImgFail')); return; }
     try {
+      /* v40: 진하기는 보통(normal) 고정 — 환자 화면에 진하기 선택기를 두지 않는다 */
+      try { if (X6BLE.getState().density !== 'normal') X6BLE.setDensity('normal'); } catch (e) {}
       await X6BLE.printCanvas(cv);
       toast(T('x6ToastDone'));
     } catch (err){
       var code = err && err.code;
       if (code === 'cancelled'){ /* 기기 선택 창을 닫음 — 조용히 */ }
-      else if (code === 'busy') toast(T('x6Err_busy'));
-      else toast(T('x6ToastFail') + ' ' + x6ErrText(code || 'unknown'));
+      else if (code === 'busy'){ toast(T('x6Err_busy')); x6ShowErr(T('x6Err_busy')); }
+      else {
+        var failMsg = T('x6ToastFail') + ' ' + x6ErrText(code || 'unknown');
+        toast(failMsg); x6ShowErr(failMsg);
+      }
     }
   }
 
@@ -3273,7 +3304,7 @@
   }
 
   /* ---------------- v37: 동의서 완료 → 자동 저장 → 어르신용 큰 블루투스 출력 버튼 ----------------
-   * 저장 성공 직후 완료 화면(#consentDone)을 보여 준다. 큰 버튼 하나로 X6 블루투스 출력(미지원 기기는 58mm 이미지 저장). */
+   * 저장 성공 직후 완료 화면(#consentDone)을 보여 준다. 큰 버튼 하나로 X6 블루투스 직출력(미지원 기기는 누르면 짧은 안내만). */
   function consentPrintKind(){ return consentPkgOnly ? 'package' : 'plan'; }
 
   function hideConsentErr(){
@@ -3287,13 +3318,13 @@
     e.hidden = false;
   }
 
-  /* 큰 출력 버튼 라벨 — 지원: 🖨️ 블루투스 출력 → 출력 중… N% → 출력 완료 · 다시 출력 / 미지원: 58mm 이미지 저장 (티니프린트) */
+  /* v40: 큰 출력 버튼 라벨 — 🖨️ 블루투스 출력 → 연결 중… → 출력 중… N% → 출력 완료 · 다시 출력 (X6 직출력 전용) */
   function paintConsentBigPrint(){
     var btn = $('#consentBigPrint');
     var txt = $('#consentBigPrintTxt');
     if (!btn || !txt) return;
     if (!x6Supported()){
-      txt.textContent = T('csDoneAlt58');
+      txt.textContent = T('csDonePrint');
       btn.classList.remove('is-printing', 'is-done');
       btn.disabled = false;
       btn.removeAttribute('aria-disabled');
@@ -3319,15 +3350,13 @@
     if (form) form.hidden = true;
     hideConsentErr();
     var btn = $('#consentBigPrint');
-    if (btn){
-      if (x6Supported()){ btn.setAttribute('data-x6-print', consentPrintKind()); btn.removeAttribute('data-consent-58'); }
-      else { btn.removeAttribute('data-x6-print'); btn.setAttribute('data-consent-58', '1'); }
-    }
+    if (btn){ btn.setAttribute('data-x6-print', consentPrintKind()); btn.removeAttribute('data-consent-58'); }
     if ($('#cdoneBadgeTxt')) $('#cdoneBadgeTxt').textContent = T('csDoneBadge');
     if ($('#cdoneTitle')) $('#cdoneTitle').textContent = T('csDoneTitle');
     if ($('#cdoneSub')) $('#cdoneSub').textContent = T('csDoneSub');
     if ($('#cdoneSavedTxt')) $('#cdoneSavedTxt').textContent = T('csDoneBadge');
-    if ($('#cdoneHint')) $('#cdoneHint').textContent = x6Supported() ? T('csDoneHintX6') : T('csDoneHint58');
+    if ($('#cdoneHint')) $('#cdoneHint').textContent = T('csDoneHintX6');
+    x6ClearErr();
     if ($('#consentDoneNext')) $('#consentDoneNext').textContent = T('btnNext');
     $('#consentDone').hidden = false;
     paintConsentBigPrint();
@@ -3344,15 +3373,10 @@
       btn.classList.remove('is-printing', 'is-done');
       btn.disabled = false; btn.removeAttribute('aria-disabled');
     }
+    x6ClearErr();
     hideConsentErr();
   }
-
-  $('#consentBigPrint').addEventListener('click', function (){
-    var btn = $('#consentBigPrint');
-    if (!btn) return;
-    /* 미지원 기기: 큰 버튼이 곧 58mm 이미지 저장(티니프린트). 지원 기기는 document 의 [data-x6-print] 핸들러가 X6 출력 */
-    if (btn.getAttribute('data-consent-58') === '1') saveThermal58(consentPrintKind());
-  });
+  /* v40: 큰 출력 버튼의 클릭은 document 의 [data-x6-print] 핸들러가 X6 직출력으로 처리한다(별도 폴백 없음). */
   $('#consentDoneNext').addEventListener('click', function (){
     closeConsent();
     nextPatient();
@@ -4016,12 +4040,11 @@
       '</section>' +
       '<div class="check-acts">' +
         '<button type="button" class="btn btn--primary" id="checkNextPatient">' + esc(T('ckNextPatient')) + '</button>' +
-        '<button type="button" class="btn btn--ghost btn--print" id="checkPrint">' + PRINT_ICO + esc(T('ckPrint58')) + '</button>' +
-        '<button type="button" class="btn btn--ghost btn--print" id="checkThermal58" title="' + esc(T('btnThermal58Tip')) + '" aria-label="' + esc(T('btnThermal58Tip')) + '">' + SAVE_ICO + esc(T('btnThermal58')) + '</button>' +
-        x6ButtonHtml('check', '') +
+        /* v40: 문진 결과 화면도 출력 버튼은 딱 1개 — X6 블루투스 직출력 전용 */
+        '<button type="button" class="btn btn--x6 btn--print-main" id="checkResultPrint" data-x6-print="check"><span class="x6-print-ico" aria-hidden="true">🖨️</span><span data-x6-print-txt>' + esc(T('x6PrintReceipt')) + '</span></button>' +
+        '<p class="x6-err-inline" id="checkPrintErr" role="alert" hidden></p>' +
         '<button type="button" class="btn btn--ghost" id="checkCopy">' + esc(T('ckCopy')) + '</button>' +
         '<button type="button" class="btn btn--ghost" id="checkHome">' + esc(T('ckHome')) + '</button>' +
-        x6PanelHtml() +
       '</div>' +
       '<p class="check-legal">' + esc(note) + '</p>';
     x6Paint();
@@ -4096,8 +4119,6 @@
       if (opt){ toggleCheckOpt(opt.dataset.opt); return; }
       if (e.target.closest('#checkPrev')){ checkStepBy(-1); return; }
       if (e.target.closest('#checkNext')){ checkNext(); return; }
-      if (e.target.closest('#checkPrint')){ printCheckReceipt(); return; }
-      if (e.target.closest('#checkThermal58')){ saveThermal58('check'); return; }
       if (e.target.closest('#checkCopy')){ openCheckSummary(); return; }
       if (e.target.closest('#checkHome')){ goHome(); return; }
       if (e.target.closest('#checkNextPatient')){ nextPatient(); return; }
@@ -4181,8 +4202,6 @@
       return;
     }
     if (t.closest('#copySummary')){ openSummary(); return; }
-    if (t.closest('#printReceipt')){ printReceipt(); return; }
-    if (t.closest('#saveThermal58')){ saveThermal58('plan'); return; }
     if (t.closest('#openConsent')){ requestConsent(); return; }
     var recBtn = t.closest('.rec-card');
     if (recBtn){ pickRec(Number(recBtn.dataset.rec)); return; }
@@ -4525,6 +4544,8 @@
   applyLang();
   showLauncher();
   initKiosk39();
+  /* v40: 환자 화면에는 진하기 선택기가 없다 — X6 출력 진하기는 보통(normal) 고정 */
+  try { if (window.X6BLE && X6BLE.getState && X6BLE.getState().density !== 'normal') X6BLE.setDensity('normal'); } catch (e) {}
   if(CLINIC!=='default' && !LS.get(lsKey('ivc.data'))){
     $('#loadingClinic').hidden=false;$('.shell').hidden=true;
     setTimeout(clinicError24,15000);
