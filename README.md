@@ -18,6 +18,21 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
   - iPad(Safari): 공유 → 홈 화면에 추가
   - Android(Chrome): ⋮ → 앱 설치 / 홈 화면에 추가
 
+## v38 — 접수표 58mm 고정 · 네모닉 저장 제거
+
+> 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`core.js`·`x6-ble.js`·`photos.js`·`qrcode-mini.js`·`consent-doc.js`·`consent-store.js`·`manifest.json` 무수정 (**Apps Script 재배포 불필요** — `index.html`·`i18n.js`·`admin.html`·`care.html`·`sw.js` 변경).
+
+| 항목 | 내용 |
+| --- | --- |
+| 접수표 58mm 고정 | `paperMode()` 가 늘 `'58'` 을 돌려준다 — 예전 `localStorage ivc.paper='80'` 이나 서버 설정 `paper:'80'` 이 남아 있어도 무시한다. `html.paper58` 클래스·`@page{size:58mm auto;margin:2mm}`·58mm 인쇄 CSS(폭 54mm)가 항상 적용된다 |
+| 용지 토글 제거 | 환자 결과·사전문진 결과의 `접수표 용지 [80mm][58mm]` 세그먼트(`paperToggleHtml`·`.paper-seg*` CSS·`[data-paper]` 클릭 처리·`setPaper`) 삭제. 버튼 라벨은 늘 `접수표 출력 (58mm)` · `58mm 접수표 인쇄` · 패키지 `접수표 출력 (58mm)` |
+| 하단 힌트 | `접수표는 58mm 감열지 고정 · 58mm 이미지 저장은 티니프린트(Tiny Print) 앱으로 불러와 출력해요` (ko/en/ja/zh) |
+| 관리자 | `접수표 용지 폭` 드롭다운을 **`58mm 고정`** 표시(`#cfgPaperFixed`)로 바꾸고 저장되는 설정 JSON `paper` 도 늘 `'58'`. `#cfgMixHint` 문구를 `…경고가 자동으로 계산됩니다. 환자 화면에는 숨기고 관리자 모드·의료진 접수표에만 표시됩니다.` 로 수정 |
+| 네모닉 제거 | 결과 화면 `네모닉 저장`(`#saveNemonic`) 버튼·`nemonicCanvas`/`memoWrap`/`saveNemonic`/`nemoFileName` 코드·i18n `btnNemo`·`toastNemoSaved`(4개 국어) 삭제. `58mm 이미지 저장`(티니프린트, `#saveThermal58`·`#checkThermal58`·`#pkgThermal58`)·`⚡ X6 블루투스 바로 출력`·동의서 완료 큰 `🖨️ 블루투스 출력` 버튼은 그대로 |
+| 유지 | v37 환자 화면 배합금기 0건(관리자·의료진 접수표·58mm PNG·X6·요약 복사에는 유지) · 동의서 완료 → 자동 저장 → 큰 출력 버튼(모바일 84px·24px) · X6 Web Bluetooth · 4개 국어 |
+| 버전 | 스크립트 `?v=38`, `sw.js` `CACHE='iv-care-v38'`, v36 캐시 규칙(네트워크 우선 · `cache:'reload'` 프리캐시 · `cache:'no-cache'`) 그대로 |
+| 검증 | `tools/verify-v38.py` — A 정적 · B 업그레이드(v37→v38)·오프라인 · M 모바일 390×844(58mm 고정·토글 0·네모닉 0·접수표 인쇄 폭 54mm·58mm PNG 384px) · E 4개 국어 · F 동의서 완료 큰 버튼 · G admin |
+
 ## v37 — 환자 화면 배합금기 경고 제거(관리자·의료진 출력물 전용) · 동의서 완료 → 자동 저장 → 큰 블루투스 출력 버튼
 
 > 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`core.js`·`x6-ble.js`·`photos.js`·`qrcode-mini.js`·`consent-doc.js`·`consent-store.js`·`manifest.json` 무수정 (**Apps Script 재배포 불필요** — `index.html`·`i18n.js`·`sw.js` 변경, `admin.html`·`care.html` 은 스크립트 `?v=37` 승격만).

@@ -537,20 +537,14 @@
     .chat,.result{scroll-behavior:auto}
   }
 
-  /* ---------- 접수표(80mm 감열지) 출력 ---------- */
+  /* ---------- 접수표(58mm 감열지 고정) 출력 ---------- */
   .btn--print{background:#fff;border-color:#2E2A26;color:var(--ink);box-shadow:var(--shadow-s);flex:none}
   .btn--print svg{width:17px;height:17px;flex:none}
   .btn--print:active{background:#F4ECE3}
   .btn--print:disabled,.btn--consent-go:disabled{opacity:.45;cursor:not-allowed}
   #receiptOut{display:none}
 
-  /* ---------- v34: 접수표 용지 폭(80mm / 58mm) · 추천 수액 3가지 선택 · 동의서 다음 단계 ---------- */
-  .paper-seg{display:inline-flex;align-items:center;flex:none;border:1.5px solid #2E2A26;border-radius:999px;overflow:hidden;background:#fff}
-  .paper-seg__l{padding:0 4px 0 10px;font-size:11px;font-weight:800;color:var(--ink-3);letter-spacing:.02em}
-  .paper-seg__b{font:inherit;font-size:12.5px;font-weight:800;line-height:1;padding:10px 11px;border:0;background:#fff;color:var(--ink);cursor:pointer}
-  .paper-seg__b + .paper-seg__b{border-left:1px solid #2E2A26}
-  .paper-seg__b.is-on{background:#2E2A26;color:#fff}
-  .paper-seg__b:focus-visible{outline:2px solid var(--coral);outline-offset:-2px}
+  /* ---------- v34~v38: 접수표 용지 58mm 고정 · 추천 수액 3가지 선택 · 동의서 다음 단계 ---------- */
   .paper-hint{flex:1 1 100%;margin:0;font-size:11.6px;color:var(--ink-3);line-height:1.5}
   .btn--consent-go{flex:1 1 100%;font-weight:800}
   .btn--consent-go:disabled{background:#EBE5DE;background-image:none;color:#8E877F;box-shadow:none}
@@ -611,7 +605,7 @@
   .x6-pkg-host .x6-panel{width:100%}
 
   @media print{
-    @page{size:80mm auto;margin:4mm}
+    @page{size:58mm auto;margin:2mm}
     html,body{
       background:#fff !important;background-image:none !important;color:#000 !important;
       color-scheme:only light !important;forced-color-adjust:none;
@@ -1054,17 +1048,17 @@
 </div>
 
 <!-- ================= shared modules ================= -->
-<!-- v36~v37: 스크립트마다 버전 쿼리(?v=37) — 서비스워커 캐시에 옛 버전 JS 가 남아 있어도
+<!-- v36~v38: 스크립트마다 버전 쿼리(?v=38) — 서비스워커 캐시에 옛 버전 JS 가 남아 있어도
      새 HTML 은 항상 같은 버전의 JS 세트만 불러온다(i18n 키 raw 노출·버튼 미동작 방지).
      버전을 올릴 때 index.html·admin.html·care.html·sw.js 의 숫자를 함께 올린다. -->
-<script src="./config.js?v=37"></script>
-<script src="./core.js?v=37"></script>
-<script src="./photos.js?v=37"></script>
-<script src="./qrcode-mini.js?v=37"></script>
-<script src="./i18n.js?v=37"></script>
-<script src="./consent-doc.js?v=37"></script>
-<script src="./consent-store.js?v=37"></script>
-<script src="./x6-ble.js?v=37"></script>
+<script src="./config.js?v=38"></script>
+<script src="./core.js?v=38"></script>
+<script src="./photos.js?v=38"></script>
+<script src="./qrcode-mini.js?v=38"></script>
+<script src="./i18n.js?v=38"></script>
+<script src="./consent-doc.js?v=38"></script>
+<script src="./consent-store.js?v=38"></script>
+<script src="./x6-ble.js?v=38"></script>
 
 <!-- ================= chat UI ================= -->
 <script id="iv-ui">
@@ -1125,7 +1119,7 @@
     if (/^mix[A-Z]/.test(id)) return id.charAt(3).toLowerCase() + id.slice(4);
     return (n && n.rule) ? String(n.rule) : '';
   }
-  /* v37: 배합금기 경고는 관리자 모드·의료진용 출력물(접수표·58mm PNG·네모닉·X6·요약 복사) 전용.
+  /* v37: 배합금기 경고는 관리자 모드·의료진용 출력물(접수표·58mm PNG·X6·요약 복사) 전용.
      환자 화면(결과 카드·추천 카드·패키지 메뉴)에서는 isMixNote 로 걸러 표시하지 않는다.
      core.js 의 mixingIssues·plan.notes(배합금기 포함) 계산 자체는 그대로 둔다. */
   function isMixNote(n){ return !!noteMixRule(n); }
@@ -1133,7 +1127,7 @@
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
 
   function defaultCfg(){
-    return { clinic: DEFAULT_CLINIC, showPrice: true, key: '', paper: '80' };
+    return { clinic: DEFAULT_CLINIC, showPrice: true, key: '', paper: '58' };
   }
 
   /* v34: 금액 표시 기본 ON — 관리자(v34)가 저장한 priceRev 2 이후에는 끄기 설정을 그대로 따른다.
@@ -1153,35 +1147,25 @@
     base.clinic = (clinic && clinic.trim()) ? clinic : DEFAULT_CLINIC;
     base.showPrice = legacyPriceVisible();
     base.key = LS.get(lsKey('ivc.geminiKey')) || '';
-    base.paper = LS.get(lsKey('ivc.paper')) === '58' ? '58' : '80';
+    base.paper = '58';   /* v38: 58mm 고정 — 예전 localStorage(ivc.paper='80') 값은 무시 */
     return base;
   }
 
-  /* v34: 접수표 용지 폭 (80mm / 58mm). 상세 스타일은 미디어 쿼리 html.paper58,
-     @page 규칙은 <style id="pageStyle"> 로 바꿔 끼운다. */
-  function paperMode(){ return cfg.paper === '58' ? '58' : '80'; }
+  /* v38: 접수표 용지는 58mm 고정 — 예전 localStorage(ivc.paper='80')·서버 설정(paper:'80')이 남아 있어도
+     80mm 로 돌아가지 않는다. 58mm 인쇄 스타일은 미디어 쿼리 html.paper58,
+     @page 규칙은 <style id="pageStyle"> 이 58mm 로 깔아 준다. */
+  function paperMode(){ return '58'; }
   function applyPaperDom(){
     try {
-      document.documentElement.classList.toggle('paper58', paperMode() === '58');
+      document.documentElement.classList.add('paper58');
       var stl = document.getElementById('pageStyle');
       if (!stl){
         stl = document.createElement('style');
         stl.id = 'pageStyle';
         document.head.appendChild(stl);
       }
-      stl.textContent = '@media print{@page{size:' + (paperMode() === '58' ? '58mm auto;margin:2mm' : '80mm auto;margin:4mm') + '}}';
+      stl.textContent = '@media print{@page{size:58mm auto;margin:2mm}}';
     } catch (e) {}
-  }
-  function setPaper(mode){
-    var m = (mode === '58') ? '58' : '80';
-    if (cfg.paper === m) return;
-    cfg.paper = m;
-    LS.set(lsKey('ivc.paper'), m);
-    applyPaperDom();
-    if (st.plan && resultView && !resultView.hidden) paintResult();
-    if (view === 'checkResult' && check) renderCheckResult();
-    if (pkgModal && !pkgModal.hidden) renderPackages();
-    toast(T('toastPaper', { w: m + 'mm' }));
   }
 
   var cfg = loadCfg();
@@ -1227,7 +1211,7 @@
     '<circle cx="8.3" cy="11.6" r=".7" fill="currentColor" stroke="none"/>' +
     '</svg>';
 
-  var NEMO_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+  var SAVE_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M12 3.6v9.8"/>' +
     '<path d="M8.2 9.9 12 13.7l3.8-3.8"/>' +
     '<path d="M5 15.4v2.8A1.8 1.8 0 0 0 6.8 20h10.4a1.8 1.8 0 0 0 1.8-1.8v-2.8"/>' +
@@ -1332,7 +1316,7 @@
       applyData(saved);
       if (saved.clinic !== undefined) cfg.clinic = (saved.clinic && String(saved.clinic).trim()) ? String(saved.clinic) : DEFAULT_CLINIC;
       if (saved.showPrice !== undefined || saved.priceRev !== undefined) cfg.showPrice = savedPriceVisible(saved);
-      if (saved.paper && LS.get(lsKey('ivc.paper')) == null) cfg.paper = saved.paper === '58' ? '58' : '80';
+      /* v38: 접수표 용지는 58mm 고정 — 저장된 paper 값과 무관 */
       return;
     }
     /* 이전 버전에서 바꾼 코스명·가격 이어받기 (default 모드만) */
@@ -1403,7 +1387,7 @@
         '</span>' +
         '<span class="pkg-bar__act">' +
           '<button class="pkg-bar__btn pkg-bar__btn--go" id="pkgConsent" type="button">' + esc(T('pkgActConsent')) + '</button>' +
-          '<button class="pkg-bar__btn pkg-bar__btn--go" id="pkgReceipt" type="button">' + esc(T(paperMode() === '58' ? 'pkgActReceipt58' : 'pkgActReceipt')) + '</button>' +
+          '<button class="pkg-bar__btn pkg-bar__btn--go" id="pkgReceipt" type="button">' + esc(T('pkgActReceipt58')) + '</button>' +
           '<button class="pkg-bar__btn" id="pkgThermal58" type="button" title="' + esc(T('btnThermal58Tip')) + '">' + esc(T('btnThermal58Short')) + '</button>' +
           x6ButtonHtml('package', '', true) +
           '<button class="pkg-bar__btn pkg-bar__btn--clear" id="pkgClear" type="button">' + esc(T('pkgClear')) + '</button>' +
@@ -2129,7 +2113,7 @@
     return (st.choice >= 0 && st.choice < recs.length) ? st.choice : -1;
   }
   function hasChoice(){ return choiceIdx() >= 0; }
-  /* 환자가 고른 코스를 st.plan.primary(선택한 수액)로 반영 — 접수표·58mm PNG·네모닉·동의서·요약이 모두 이 값을 따른다 */
+  /* 환자가 고른 코스를 st.plan.primary(선택한 수액)로 반영 — 접수표·58mm PNG·X6·동의서·요약이 모두 이 값을 따른다 */
   function syncPlanChoice(){
     if (!st.plan) return;
     var recs = recsOf(st.plan);
@@ -2164,16 +2148,6 @@
     var raw = String((c && c.price != null) ? c.price : '').trim();
     if (!raw || raw === '0' || raw === '0원') return T('priceInquiry');
     return I18N.price(LANG, raw) || T('priceInquiry');
-  }
-
-  /* 접수표 용지 폭 전환 (80mm / 58mm) */
-  function paperToggleHtml(){
-    var m = paperMode();
-    return '<span class="paper-seg" role="group" aria-label="' + esc(T('paperAria')) + '">' +
-      '<span class="paper-seg__l" aria-hidden="true">' + esc(T('paperLabel')) + '</span>' +
-      '<button type="button" class="paper-seg__b' + (m === '80' ? ' is-on' : '') + '" data-paper="80" aria-pressed="' + (m === '80') + '">' + esc(T('paper80')) + '</button>' +
-      '<button type="button" class="paper-seg__b' + (m === '58' ? ' is-on' : '') + '" data-paper="58" aria-pressed="' + (m === '58') + '" title="' + esc(T('paper58Tip')) + '">' + esc(T('paper58')) + '</button>' +
-    '</span>';
   }
 
   function recCardHtml(c, i, selected){
@@ -2315,10 +2289,8 @@
       '<div class="ractions">' +
         '<button class="btn btn--primary btn--consent-go" type="button" id="openConsent"' + actAttrs + '>' + esc(T('btnConsentGo')) + '</button>' +
         x6ButtonHtml('plan', actAttrs) +
-        '<button class="btn btn--ghost btn--print" type="button" id="printReceipt"' + actAttrs + '>' + PRINT_ICO + esc(T(paperMode() === '58' ? 'btnPrint58' : 'btnPrint')) + '</button>' +
-        paperToggleHtml() +
-        '<button class="btn btn--ghost btn--print" type="button" id="saveThermal58" title="' + esc(T('btnThermal58Tip')) + '" aria-label="' + esc(T('btnThermal58Tip')) + '"' + actAttrs + '>' + NEMO_ICO + esc(T('btnThermal58')) + '</button>' +
-        '<button class="btn btn--ghost btn--print" type="button" id="saveNemonic"' + actAttrs + '>' + NEMO_ICO + esc(T('btnNemo')) + '</button>' +
+        '<button class="btn btn--ghost btn--print" type="button" id="printReceipt"' + actAttrs + '>' + PRINT_ICO + esc(T('btnPrint58')) + '</button>' +
+        '<button class="btn btn--ghost btn--print" type="button" id="saveThermal58" title="' + esc(T('btnThermal58Tip')) + '" aria-label="' + esc(T('btnThermal58Tip')) + '"' + actAttrs + '>' + SAVE_ICO + esc(T('btnThermal58')) + '</button>' +
         '<button class="btn btn--ghost" type="button" id="nextPatient">' + esc(T('btnNext')) + '</button>' +
         resultMenu() +
         '<button class="btn btn--ghost" type="button" id="seeChat">' + esc(T('btnSeeChat')) + '</button>' +
@@ -2590,10 +2562,25 @@
     }
   }
 
-  /* ---------------- 네모닉 80×80mm 메모지 이미지 ---------------- */
-  var MEMO_FONT = "'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR','Noto Sans CJK JP','Noto Sans CJK SC',sans-serif";
+  function canvasToBlob(cv){
+    return new Promise(function (resolve){
+      try {
+        if (cv.toBlob) cv.toBlob(function (b){ resolve(b || null); }, 'image/png');
+        else resolve(null);
+      } catch (e){ resolve(null); }
+    });
+  }
 
-  function memoWrap(ctx, text, maxW){
+  /* ---------------- v34: 58mm 미니 감열 프린터(티니프린트 Tiny Print)용 384px 순흑/순백 PNG ----------------
+   * 58mm 감열지는 실인쇄폭 48mm · 203dpi → 가로 48mm ÷ 25.4mm × 203dpi ≈ 384도트.
+   * 전용 앱(티니프린트)에 그대로 불러와 찍을 수 있도록 가로 384px 1:1(도트 매칭), 세로 자동 높이,
+   * 회색·안티앨리어싱 없이 순흑(#000)/순백(#fff) 1비트 이미지로 저장한다. */
+  var THERMAL58_W = 384;
+  var THERMAL58_BASE = 'iv-receipt-58mm';
+  var THERMAL_FONT = "'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR','Noto Sans CJK JP','Noto Sans CJK SC',sans-serif";
+
+  /* 58mm 접수표 캔버스 글자 줄바꿈 (단어 단위 → 너무 길면 글자 단위) */
+  function wrapThermalText(ctx, text, maxW){
     var words = String(text == null ? '' : text).split(/\s+/).filter(function (w){ return !!w; });
     if (!words.length) return [''];
     var lines = [], cur = '';
@@ -2611,232 +2598,6 @@
     if (cur) lines.push(cur);
     return lines;
   }
-
-  /* 640×640 흰 바탕 · 검정 글자 한 장 (80×80mm 네모닉 메모지) · 하단에 주의사항 QR */
-  function nemonicCanvas(rawPlan){
-    var plan = viewPlan(rawPlan);
-    var SIZE = 640, SS = 2, PAD = 40, CW = SIZE - PAD * 2;
-    var work = document.createElement('canvas');
-    work.width = SIZE * SS; work.height = SIZE * SS;
-    var ctx = work.getContext('2d');
-    var p = plan.primary, s = plan.secondary, rp = receiptParts(plan);
-
-    /* QR 매트릭스 (실패해도 나머지는 그려진다) */
-    var qInfo = null;
-    try {
-      var qm = QRMini.matrix(careUrl(), 'M');
-      var qmod = qm.size > 57 ? 2 : 3;
-      qInfo = { m: qm, mod: qmod, total: (qm.size + 4) * qmod };
-    } catch (e) { qInfo = null; }
-
-    function setLS(v){ try { ctx.letterSpacing = v; } catch (e) {} }
-
-    function layout(scale, draw){
-      var y = PAD;
-
-      function put(text, o){
-        o = o || {};
-        var px = (o.px || 21) * scale;
-        var lh = px * (o.lh || 1.34);
-        var indent = (o.indent || 0) * scale;
-        var maxW = o.maxW || (CW - (o.indent || 0));
-        ctx.font = (o.weight || 400) + ' ' + px.toFixed(2) + 'px ' + MEMO_FONT;
-        setLS(((o.ls || 0) * scale).toFixed(2) + 'px');
-        var lines = memoWrap(ctx, text, maxW);
-        for (var i = 0; i < lines.length; i++){
-          if (draw){
-            ctx.fillStyle = '#000';
-            ctx.textAlign = (o.align === 'center') ? 'center' : 'left';
-            ctx.textBaseline = 'alphabetic';
-            ctx.fillText(lines[i], (o.align === 'center') ? SIZE / 2 : PAD + indent, y + px * 0.94);
-          }
-          y += lh;
-        }
-        setLS('0px');
-        y += (o.gap || 0) * scale;
-      }
-
-      function rule(w, before, after){
-        y += (before || 0) * scale;
-        if (draw){ ctx.fillStyle = '#000'; ctx.fillRect(PAD, y, CW, (w || 1) * scale); }
-        y += ((w || 1) + (after || 0)) * scale;
-      }
-
-      function section(label){ put(label, { px: 15.5, weight: 800, ls: 2.4, gap: 5 }); }
-
-      function box(bw, render){
-        var padD = 11, pyD = 8, top = y;
-        y = top + pyD * scale;
-        render(padD);
-        y += pyD * scale;
-        if (draw){
-          ctx.strokeStyle = '#000';
-          ctx.lineWidth = bw * scale;
-          ctx.strokeRect(PAD, top, CW, y - top);
-        }
-        y += 12 * scale;
-      }
-
-      /* 머리 */
-      put(cfg.clinic, { px: 22, weight: 800, align: 'center', gap: 3 });
-      put(T('rcTitle'), { px: 34, weight: 800, align: 'center', ls: .6, gap: 3 });
-      put(plan.atFull || plan.at, { px: 17.5, weight: 500, align: 'center', gap: 12 });
-      rule(2.4, 0, 12);
-
-      /* 기본 정보 */
-      var rows = [
-        [T('hvSymptom'), plan.tags.join(' · ') || '-'],
-        [T('hvDuration'), plan.durationLabel || T('rcUnknown')],
-        [T('hvPattern'), plan.patternLabels.join(' · ') || '-']
-      ];
-      rows.forEach(function (r, i){
-        var y0 = y;
-        put(r[0], { px: 18, weight: 800, ls: 1.2, maxW: 80 });
-        var yA = y;
-        y = y0;
-        put(r[1], { px: 21, weight: 600, indent: 84 });
-        var yB = y;
-        y = Math.max(yA, yB);
-        if (i < rows.length - 1) rule(1, 7, 7);
-      });
-      rule(2.4, 8, 12);
-
-      /* 안전 확인 */
-      section(T('hvSafety'));
-      if (plan.flagItems.length){
-        var strong = plan.flagItems.some(function (f){ return f.level === 'strong'; });
-        box(strong ? 2.6 : 1.8, function (pad){
-          put(plan.flagItems.map(function (f){ return f.label; }).join(' · '),
-            { px: 20, weight: 800, indent: pad, maxW: CW - pad * 2 });
-        });
-      } else if (plan.safetyUnknown){
-        box(2.6, function (pad){
-          put(T('hvUnknown'), { px: 20, weight: 800, indent: pad, maxW: CW - pad * 2 });
-        });
-      } else {
-        put(T('rcOk'), { px: 21, weight: 700, gap: 10 });
-      }
-
-      /* 주의 사항 */
-      plan.notes.forEach(function (n){
-        box(n.level === 'strong' ? 2.6 : 1.8, function (pad){
-          put((n.level === 'strong' ? T('rcRequired') : T('rcCaution')) + n.title,
-            { px: 19, weight: 800, indent: pad, maxW: CW - pad * 2, gap: 1.5 });
-          put(n.short || n.text, { px: 18, weight: 600, indent: pad, maxW: CW - pad * 2 });
-        });
-      });
-
-      /* 코스 */
-      section(T('badgePrimary'));
-      put(p.name, { px: 27, weight: 800, gap: 2 });
-      put(rp.comps, { px: 19.5, weight: 600 });
-      if (rp.removed) put(T('rcExcluded') + rp.removed, { px: 18, weight: 700 });
-      if (rp.badges) put(rp.badges, { px: 18, weight: 700 });
-      put(p.base + ' · ' + p.time, { px: 17, weight: 500, gap: 12 });
-
-      section(T('secK'));
-      put(s.name, { px: 23, weight: 800, gap: 2 });
-      put(rp.sLine, { px: 18.5, weight: 600, gap: 10 });
-
-      /* 꼬리 */
-      rule(3, 6, 8);
-      put(T('rcFoot'), { px: 18, weight: 800, align: 'center', gap: 3 });
-
-      /* 주의사항 QR */
-      if (qInfo){
-        y += 8 * scale;
-        if (draw){
-          var qx = Math.round((SIZE - qInfo.total) / 2);
-          ctx.fillStyle = '#000';
-          for (var r = 0; r < qInfo.m.size; r++) for (var c = 0; c < qInfo.m.size; c++){
-            if (qInfo.m.modules[r][c]) ctx.fillRect(qx + (c + 2) * qInfo.mod, Math.round(y) + (r + 2) * qInfo.mod, qInfo.mod, qInfo.mod);
-          }
-        }
-        y += qInfo.total + 5;
-        put(T('rcCareTitle') + ' · ' + T('rcCareHint'), { px: 15.5, weight: 800, align: 'center' });
-      }
-      return y + PAD;
-    }
-
-    /* 한 장에 들어가도록 글자 크기 자동 맞춤 */
-    var scale = 1.14, h = layout(scale, false);
-    for (var i = 0; i < 16 && h > SIZE; i++){
-      scale -= 0.04;
-      h = layout(scale, false);
-    }
-
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, work.width, work.height);
-    ctx.scale(SS, SS);
-    ctx.translate(0, Math.round(Math.max(0, (SIZE - h) / 2)));
-    layout(scale, true);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-
-    var out = document.createElement('canvas');
-    out.width = SIZE; out.height = SIZE;
-    var octx = out.getContext('2d');
-    octx.fillStyle = '#fff';
-    octx.fillRect(0, 0, SIZE, SIZE);
-    octx.drawImage(work, 0, 0, work.width, work.height, 0, 0, SIZE, SIZE);
-    return out;
-  }
-  window.__ivNemonicCanvas = nemonicCanvas;   /* 미리보기·검증용 */
-
-  function canvasToBlob(cv){
-    return new Promise(function (resolve){
-      try {
-        if (cv.toBlob) cv.toBlob(function (b){ resolve(b || null); }, 'image/png');
-        else resolve(null);
-      } catch (e){ resolve(null); }
-    });
-  }
-
-  /* 네모닉 안드로이드 앱은 공유 시트 대상이 아니라서, 공유 대신 파일로 바로 저장한다.
-     같은 분에 여러 번 저장해도 이름이 겹치지 않도록 시각(HHMMSS)을 파일명에 붙인다. */
-  var NEMO_BASE = 'iv-receipt-80x80';
-
-  function nemoFileName(){
-    var d = new Date();
-    function p2(n){ return (n < 10 ? '0' : '') + n; }
-    return NEMO_BASE + '-' + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds()) + '.png';
-  }
-
-  async function saveNemonic(){
-    if (!st.plan) return;
-    if (!hasChoice()){ toast(T('recPickHint')); return; }
-    var cv, blob;
-    try { cv = nemonicCanvas(st.plan); }
-    catch (e){ toast(T('toastImgFail')); return; }
-    blob = await canvasToBlob(cv);
-    if (!blob){ toast(T('toastImgFail')); return; }
-
-    var name = nemoFileName();
-    try {
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = name;
-      a.rel = 'noopener';
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function (){
-        if (a.parentNode) a.parentNode.removeChild(a);
-        try { URL.revokeObjectURL(url); } catch (e) {}
-      }, 4000);
-      toast(T('toastNemoSaved'));
-    } catch (e){
-      toast(T('toastSaveUnsupported'));
-    }
-  }
-
-  /* ---------------- v34: 58mm 미니 감열 프린터(티니프린트 Tiny Print)용 384px 순흑/순백 PNG ----------------
-   * 58mm 감열지는 실인쇄폭 48mm · 203dpi → 가로 48mm ÷ 25.4mm × 203dpi ≈ 384도트.
-   * 전용 앱(티니프린트)에 그대로 불러와 찍을 수 있도록 가로 384px 1:1(도트 매칭), 세로 자동 높이,
-   * 회색·안티앨리어싱 없이 순흑(#000)/순백(#fff) 1비트 이미지로 저장한다. */
-  var THERMAL58_W = 384;
-  var THERMAL58_BASE = 'iv-receipt-58mm';
 
   function thermal58FileName(){
     var d = new Date();
@@ -2930,9 +2691,9 @@
         var lh = Math.round(px * (o.lh || 1.36));
         var maxW = o.maxW || CW;
         var x0 = (o.x != null) ? o.x : PAD;
-        ctx.font = (o.weight || 600) + ' ' + px + 'px ' + MEMO_FONT;
+        ctx.font = (o.weight || 600) + ' ' + px + 'px ' + THERMAL_FONT;
         setLS(o.ls ? (o.ls + 'px') : '0px');
-        var lines = memoWrap(ctx, String(text == null ? '' : text), maxW);
+        var lines = wrapThermalText(ctx, String(text == null ? '' : text), maxW);
         for (var i = 0; i < lines.length; i++){
           if (draw){
             ctx.fillStyle = '#000';
@@ -4243,10 +4004,9 @@
       '</section>' +
       '<div class="check-acts">' +
         '<button type="button" class="btn btn--primary" id="checkNextPatient">' + esc(T('ckNextPatient')) + '</button>' +
-        '<button type="button" class="btn btn--ghost btn--print" id="checkPrint">' + PRINT_ICO + esc(T(paperMode() === '58' ? 'ckPrint58' : 'ckPrint')) + '</button>' +
-        '<button type="button" class="btn btn--ghost btn--print" id="checkThermal58" title="' + esc(T('btnThermal58Tip')) + '" aria-label="' + esc(T('btnThermal58Tip')) + '">' + NEMO_ICO + esc(T('btnThermal58')) + '</button>' +
+        '<button type="button" class="btn btn--ghost btn--print" id="checkPrint">' + PRINT_ICO + esc(T('ckPrint58')) + '</button>' +
+        '<button type="button" class="btn btn--ghost btn--print" id="checkThermal58" title="' + esc(T('btnThermal58Tip')) + '" aria-label="' + esc(T('btnThermal58Tip')) + '">' + SAVE_ICO + esc(T('btnThermal58')) + '</button>' +
         x6ButtonHtml('check', '') +
-        paperToggleHtml() +
         '<button type="button" class="btn btn--ghost" id="checkCopy">' + esc(T('ckCopy')) + '</button>' +
         '<button type="button" class="btn btn--ghost" id="checkHome">' + esc(T('ckHome')) + '</button>' +
         x6PanelHtml() +
@@ -4410,7 +4170,6 @@
     }
     if (t.closest('#copySummary')){ openSummary(); return; }
     if (t.closest('#printReceipt')){ printReceipt(); return; }
-    if (t.closest('#saveNemonic')){ saveNemonic(); return; }
     if (t.closest('#saveThermal58')){ saveThermal58('plan'); return; }
     if (t.closest('#openConsent')){ requestConsent(); return; }
     var recBtn = t.closest('.rec-card');
@@ -4512,7 +4271,7 @@
       ? ((d.clinic && String(d.clinic).trim()) ? String(d.clinic) : DEFAULT_CLINIC)
       : ((LS.get(lsKey('ivc.clinic')) && LS.get(lsKey('ivc.clinic')).trim()) ? LS.get(lsKey('ivc.clinic')) : DEFAULT_CLINIC);
     cfg.showPrice = savedPriceVisible(d);
-    if (d.paper && LS.get(lsKey('ivc.paper')) == null) cfg.paper = d.paper === '58' ? '58' : '80';
+    /* v38: 접수표 용지는 58mm 고정 — 원격 설정의 paper 값과 무관 */
     applyData(clone(d));
     LS.set(lsKey('ivc.data'), JSON.stringify(d));
     LS.set(lsKey('ivc.clinic'), cfg.clinic);
@@ -4567,11 +4326,6 @@
       if (saved.showPrice !== undefined || saved.priceRev !== undefined) cfg.showPrice = savedPriceVisible(saved);
     }
     refreshAfterDataChange();
-  });
-
-  document.addEventListener('click', function (e){
-    var pb = (e.target && e.target.closest) ? e.target.closest('[data-paper]') : null;
-    if (pb) setPaper(pb.dataset.paper);
   });
 
   document.addEventListener('keydown', function (e){

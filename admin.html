@@ -455,14 +455,11 @@
         </span>
       </label>
 
-      <label class="field" id="cfgPaperField" style="margin-bottom:4px">
+      <div class="field" id="cfgPaperField" style="margin-bottom:4px">
         <span class="field__k">접수표 용지 폭</span>
-        <select id="cfgPaper">
-          <option value="80">80mm · 일반 감열 영수증 용지 (기본)</option>
-          <option value="58">58mm · 미니 감열 용지 (실인쇄 48mm · 티니프린트 Tiny Print)</option>
-        </select>
-        <span class="field__d">접수표 인쇄(@page)·여백·글자 크기를 용지 폭에 맞춰 조정해요. 58mm 이미지 저장(가로 384px 흑백 PNG)은 용지 설정과 관계없이 늘 사용할 수 있고, 환자 화면에서 80mm/58mm 를 바로 바꿀 수도 있어요.</span>
-      </label>
+        <div id="cfgPaperFixed" style="display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:#F6F3EF;font-size:13px;font-weight:800;color:var(--ink)">58mm 고정 <span style="font-weight:600;color:var(--ink-3)">· 미니 감열 용지 (실인쇄 48mm · 티니프린트 Tiny Print · X6)</span></div>
+        <span class="field__d">접수표 인쇄(@page)·여백·글자 크기는 58mm 용지 고정이에요. 58mm 이미지 저장(가로 384px 흑백 PNG)과 ⚡ X6 블루투스 바로 출력은 늘 사용할 수 있어요.</span>
+      </div>
 
       <div class="field" id="homeModesField">
         <span class="field__k">첫 화면 선택지 (최소 1개는 켜져 있어야 해요)</span>
@@ -572,11 +569,11 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="./config.js?v=37"></script>
-<script src="./core.js?v=37"></script>
-<script src="./photos.js?v=37"></script>
-<script src="./consent-doc.js?v=37"></script>
-<script src="./consent-store.js?v=37"></script>
+<script src="./config.js?v=38"></script>
+<script src="./core.js?v=38"></script>
+<script src="./photos.js?v=38"></script>
+<script src="./consent-doc.js?v=38"></script>
+<script src="./consent-store.js?v=38"></script>
 <script id="iv-admin">
 (function () {
   'use strict';
@@ -706,7 +703,7 @@
 
   /* ---------------- data ---------------- */
   function defaultConfig(){
-    return clone({ clinic: DEFAULT_CLINIC, showPrice: true, priceRev: 2, paper: '80', homeModes:{ preexam:true, iv:true, obesity:true }, products: CORE.PRODUCTS, courses: CORE.COURSES,
+    return clone({ clinic: DEFAULT_CLINIC, showPrice: true, priceRev: 2, paper: '58', homeModes:{ preexam:true, iv:true, obesity:true }, products: CORE.PRODUCTS, courses: CORE.COURSES,
       conditions: CORE.CONDITIONS, patterns: CORE.PATTERNS,
       menus:[{id:"main",name:"맞춤 수액 프로그램"}], packages: CORE.PACKAGES });
   }
@@ -742,7 +739,7 @@
     /* v34: 금액 표시 기본 ON — priceRev 2 이상(v34 관리자 저장)만 끄기 설정을 따른다 */
     out.priceRev = Number(out.priceRev) >= 2 ? 2 : 0;
     out.showPrice = (out.priceRev >= 2) ? !!out.showPrice : true;
-    out.paper = (out.paper === '58') ? '58' : '80';
+    out.paper = '58';   /* v38: 접수표 용지 58mm 고정 */
     out.homeModes = normalizeHomeModes(out.homeModes);
     /* v31: 추천 증상·생활 패턴 목록 — 기존 저장 데이터에는 없으므로 없으면 기본값(CORE)으로 fallback */
     out.conditions = CORE.normalizeConditions(out.conditions);
@@ -766,7 +763,7 @@
     var c2 = LS.get(lsKey('ivc.clinic'));
     if (c2 && c2.trim()) base.clinic = c2;
     base.showPrice = LS.get(lsKey('ivc.priceRev')) === '2' ? (LS.get(lsKey('ivc.showPrice')) === '1') : true;
-    base.paper = LS.get(lsKey('ivc.paper')) === '58' ? '58' : '80';
+    base.paper = '58';   /* v38: 접수표 용지 58mm 고정 */
     return base;
   }
 
@@ -775,7 +772,7 @@
       clinic: String(draft.clinic || '').trim() || DEFAULT_CLINIC,
       showPrice: !!draft.showPrice,
       priceRev: 2,
-      paper: (draft.paper === '58') ? '58' : '80',
+      paper: '58',   /* v38: 접수표 용지 58mm 고정 */
       homeModes: normalizeHomeModes(draft.homeModes),
       themeColor: draft.themeColor || '',
       logo: draft.logo || '',
@@ -814,7 +811,7 @@
     LS.set(lsKey('ivc.clinic'), snap.clinic);
     LS.set(lsKey('ivc.showPrice'), snap.showPrice ? '1' : '0');
     LS.set(lsKey('ivc.priceRev'), '2');
-    LS.set(lsKey('ivc.paper'), snap.paper);
+    LS.set(lsKey('ivc.paper'), '58');
     draft.clinic = snap.clinic;
     draft.showPrice = snap.showPrice;
     draft.priceRev = 2;
@@ -1068,7 +1065,7 @@
     LS.set(lsKey('ivc.clinic'), base.clinic);
     LS.set(lsKey('ivc.showPrice'), '1');
     LS.set(lsKey('ivc.priceRev'), '2');
-    LS.set(lsKey('ivc.paper'), '80');
+    LS.set(lsKey('ivc.paper'), '58');
     draft = loadLocal();
     dirty = false; if (draftTimer){ clearTimeout(draftTimer); draftTimer = null; }
     hideDraftBanner();
@@ -1275,7 +1272,7 @@
     box.innerHTML =
       '<h3 class="cfg-h">환자 화면 메뉴 <small>병원별 설정</small></h3>' +
       '<p class="sec__lead">메뉴를 펼쳐 이름을 바꾸거나 패키지를 추가하세요. 숨김 또는 비어 있는 메뉴는 표시되지 않습니다. 기간은 한국 시간 기준이며 종료일을 포함합니다. 날짜를 비우면 기간 제한이 없습니다.</p>' +
-      '<p class="cfg-mix-hint" id="cfgMixHint">배합금기 자동 안내 · 같은 코스·패키지에 ATP 성분과 미네랄 계열(마그네슘·미네랄5·미네랄9 등), 또는 글루타치온과 치옥트산(티옥트산·신데렐라)을 함께 넣으면 환자 결과·접수표에 「배합금기: … 혼합 금지 → 별도 라인 분리 투여」 경고가 자동으로 표시됩니다.</p>' +
+      '<p class="cfg-mix-hint" id="cfgMixHint">배합금기 자동 안내 · 같은 코스·패키지에 ATP 성분과 미네랄 계열(마그네슘·미네랄5·미네랄9 등), 또는 글루타치온과 치옥트산(티옥트산·신데렐라)을 함께 넣으면 「배합금기: … 혼합 금지 → 별도 라인 분리 투여」 경고가 자동으로 계산됩니다. 환자 화면에는 숨기고 관리자 모드·의료진 접수표에만 표시됩니다.</p>' +
       draft.menus.map(function(m,j){
         var count = draft.packages.filter(function(g){return (g.menuId || 'main') === m.id;}).length;
         return card(m.name,'menus',j,
@@ -1329,7 +1326,6 @@
     syncSaveRemoteLabel();
     $('#cfgClinic').value = draft.clinic || '';
     $('#cfgShowPrice').checked = !!draft.showPrice;
-    $('#cfgPaper').value = (draft.paper === '58') ? '58' : '80';
     var hm = normalizeHomeModes(draft.homeModes);
     $('#cfgHomePreexam').checked = hm.preexam;
     $('#cfgHomeIv').checked = hm.iv;
@@ -1686,9 +1682,6 @@
   });
   $('#cfgShowPrice').addEventListener('change', function (){
     draft.showPrice = this.checked;
-  });
-  $('#cfgPaper').addEventListener('change', function (){
-    draft.paper = (this.value === '58') ? '58' : '80';
   });
   var HOME_TOGGLE_IDS = { cfgHomePreexam:'preexam', cfgHomeIv:'iv', cfgHomeObesity:'obesity' };
   Object.keys(HOME_TOGGLE_IDS).forEach(function (id){
