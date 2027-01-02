@@ -18,6 +18,18 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
   - iPad(Safari): 공유 → 홈 화면에 추가
   - Android(Chrome): ⋮ → 앱 설치 / 홈 화면에 추가
 
+## v42 — 동의서 완료 화면 큰 출력 버튼 문구 「🖨️ 사전 문진표 출력」 (4개 국어)
+
+> 외부 API 추가 없음 · `config.js`·`Code.gs`·`core.js`·`x6-ble.js`·`photos.js`·`qrcode-mini.js`·`consent-doc.js`·`consent-store.js`·`manifest.json` 무수정 (**Apps Script 재배포 불필요** — `i18n.js`·`index.html`·`admin.html`·`care.html`·`sw.js` 변경).
+
+| 항목 | 내용 |
+| --- | --- |
+| 큰 버튼 라벨 | 동의서 저장 완료 화면의 큰 출력 버튼 `#consentBigPrint` 문구를 **`🖨️ 블루투스 출력` → `🖨️ 사전 문진표 출력`** — ko `사전 문진표 출력` · en `Print Pre-visit Form` · ja `事前問診票を印刷` · zh `打印预问诊表` (`i18n.js` `csDonePrint`, 4개 국어 · 🖨️ 아이콘 유지) |
+| 안내 문구 | 같은 화면의 위/아래 안내도 「접수표」 → 「사전 문진표」로 통일 — `csDoneSub`(ko `아래 큰 버튼을 눌러 사전 문진표를 바로 출력하세요.`) · `csDoneHintX6`(ko `버튼을 누르면 X6 블루투스 프린터로 사전 문진표를 바로 출력해요.`) · 미사용 `csDoneAlt58` 도 같은 용어로 정리 (4개 국어) |
+| 유지 | v41(서명 화면 확인·닫기 · 결과 화면 「이 수액으로 비급여 동의서 작성」 하나 · 저장 되읽기 검증 후에만 완료) · v40 단일 출력(X6 직출력 전용) · v39 키오스크 잠금 |
+| 버전 | 스크립트 `?v=42`, `sw.js` `CACHE='iv-care-v42'` |
+| 검증 | `tools/verify-v42.py` — A 정적 · E 4개 국어 `IVI18N.t` · S 서비스워커 `iv-care-v42` 단일 캐시 · K 모바일 390(완료 화면 큰 버튼 `🖨️ 사전 문진표 출력` · 위/아래 안내 · 콘솔 에러 0 · `downloads/iv_v42_consent_done_print_label.png`) · L en/ja/zh 실제 완료 화면 |
+
 ## v41 — 동의서 서명 화면 정리(확인·닫기만) · 결과 화면은 「이 수액으로 비급여 동의서 작성」 하나 · 저장 검증 후에만 완료 · admin 보관함 확인
 
 > 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`core.js`·`x6-ble.js`·`photos.js`·`qrcode-mini.js`·`consent-doc.js`(주석만)·`manifest.json` 무수정 (**Apps Script 재배포 불필요** — `index.html`·`i18n.js`·`consent-store.js`·`admin.html`·`care.html`·`sw.js` 변경).

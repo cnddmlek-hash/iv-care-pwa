@@ -1047,12 +1047,12 @@
         <button class="btn btn--primary consent__retry" type="button" id="consentRetry"></button>
       </div>
     </div>
-    <!-- v37: 동의서 완료 → 자동 저장 → 어르신용 큰 블루투스 출력 버튼 -->
+    <!-- v37: 동의서 완료 → 자동 저장 → 어르신용 큰 출력 버튼 (v42: 「사전 문진표 출력」) -->
     <div class="consent__done" id="consentDone" hidden>
       <p class="cdone-badge"><span aria-hidden="true">✅</span><span id="cdoneBadgeTxt">동의서 저장 완료</span></p>
       <h3 class="cdone-title" id="cdoneTitle">동의서가 저장되었어요</h3>
       <p class="cdone-sub" id="cdoneSub"></p>
-      <button type="button" class="cdone-print" id="consentBigPrint"><span class="cdone-print-ico" aria-hidden="true">🖨️</span><span class="cdone-print-t" id="consentBigPrintTxt">블루투스 출력</span></button>
+      <button type="button" class="cdone-print" id="consentBigPrint"><span class="cdone-print-ico" aria-hidden="true">🖨️</span><span class="cdone-print-t" id="consentBigPrintTxt">사전 문진표 출력</span></button>
       <p class="x6-err-inline" id="consentPrintErr" role="alert" hidden></p>
       <p class="cdone-hint" id="cdoneHint"></p>
       <div class="cdone-foot">
@@ -1064,17 +1064,17 @@
 </div>
 
 <!-- ================= shared modules ================= -->
-<!-- v36~v41: 스크립트마다 버전 쿼리(?v=41) — 서비스워커 캐시에 옛 버전 JS 가 남아 있어도
+<!-- v36~v42: 스크립트마다 버전 쿼리(?v=42) — 서비스워커 캐시에 옛 버전 JS 가 남아 있어도
      새 HTML 은 항상 같은 버전의 JS 세트만 불러온다(i18n 키 raw 노출·버튼 미동작 방지).
      버전을 올릴 때 index.html·admin.html·care.html·sw.js 의 숫자를 함께 올린다. -->
-<script src="./config.js?v=41"></script>
-<script src="./core.js?v=41"></script>
-<script src="./photos.js?v=41"></script>
-<script src="./qrcode-mini.js?v=41"></script>
-<script src="./i18n.js?v=41"></script>
-<script src="./consent-doc.js?v=41"></script>
-<script src="./consent-store.js?v=41"></script>
-<script src="./x6-ble.js?v=41"></script>
+<script src="./config.js?v=42"></script>
+<script src="./core.js?v=42"></script>
+<script src="./photos.js?v=42"></script>
+<script src="./qrcode-mini.js?v=42"></script>
+<script src="./i18n.js?v=42"></script>
+<script src="./consent-doc.js?v=42"></script>
+<script src="./consent-store.js?v=42"></script>
+<script src="./x6-ble.js?v=42"></script>
 
 <!-- ================= chat UI ================= -->
 <script id="iv-ui">
@@ -3312,7 +3312,7 @@
     e.hidden = false;
   }
 
-  /* v40: 큰 출력 버튼 라벨 — 🖨️ 블루투스 출력 → 연결 중… → 출력 중… N% → 출력 완료 · 다시 출력 (X6 직출력 전용) */
+  /* v40: 큰 출력 버튼 라벨 — 🖨️ 사전 문진표 출력 → 연결 중… → 출력 중… N% → 출력 완료 · 다시 출력 (X6 직출력 전용) */
   function paintConsentBigPrint(){
     var btn = $('#consentBigPrint');
     var txt = $('#consentBigPrintTxt');
