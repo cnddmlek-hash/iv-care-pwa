@@ -18,6 +18,23 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
   - iPad(Safari): 공유 → 홈 화면에 추가
   - Android(Chrome): ⋮ → 앱 설치 / 홈 화면에 추가
 
+## v39 — 환자용 키오스크 잠금 보강 · 숨은 관리자 진입 · 전체 화면 토글 · 직원용 키오스크 가이드
+
+> 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`core.js`·`x6-ble.js`·`photos.js`·`qrcode-mini.js`·`consent-doc.js`·`consent-store.js`·`manifest.json` 무수정 (**Apps Script 재배포 불필요** — `index.html`·`i18n.js`·`admin.html`·`care.html`·`sw.js` 변경).
+
+| 항목 | 내용 |
+| --- | --- |
+| 환자 화면 링크 정리 | 환자 화면(`index.html`)에 보이는 관리자 진입 버튼·바깥 링크 없음(`<a href>` 0개 · `target="_blank"` 0 · 바깥 http(s) 링크 0 · 본문에 '관리자' 0건). 직접 `admin.html` 주소로 들어가는 것은 그대로 동작한다 |
+| 숨은 관리자 진입 | 환자 화면 맨 위 **병원명·로고(`.brand`)** 를 **2초 안에 5번 연속 탭**(`KIOSK39.ADMIN_TAPS=5`·`TAP_WINDOW_MS=2000`)하면 `admin.html?clinic=<현재 병원>` 으로 이동한다(`?clinic=` 파라미터 보존, 기본 주소는 `admin.html`). 4번 탭 · 2초를 넘긴 5탭은 이동하지 않는다 |
+| 실수 방지 | `html,body{overscroll-behavior-y:contain;overscroll-behavior-x:contain}` — 당겨서 새로고침·가장자리 스와이프 뒤로가기 차단. `html.kiosk39` 에서 롱프레스 콜아웃·텍스트 선택 최소화(`-webkit-touch-callout:none`·`user-select:none`) 하고 **입력(`input`·`textarea`·`select`)·서명 캔버스(`#sigPad`·`.sigpad`)·X6 진단 로그(`[data-x6="log"]`)는 선택·복사 허용**. `contextmenu` 캡처 차단(같은 예외만 통과) |
+| 뒤로가기 가드 | 로드 시 `history.pushState({ivcKiosk:39})` 로 가드를 걸고 `popstate` 때 다시 채운다 — 상담 중·결과·동의서 모달에서 브라우저 뒤로가기를 눌러도 다른 탭·빈 페이지로 나가지 않고 같은 화면을 유지한다. X6·동의서 흐름은 그대로(가드 동작 중에도 완주 확인) |
+| 전체 화면 보조 | 헤더 구석의 작은 **`⛶` 토글(`#btnFullscreen`)** — 지원 브라우저(안드로이드 크롬 등)에서 `requestFullscreen({navigationUI:'hide'})`/`exitFullscreen` 로 주소창·탭 바를 숨기고, 미지원이면 버튼을 숨긴다. 폰 폭(<600px)에서는 헤더가 좁아지지 않게 CSS 로 숨기고 태블릿 폭(≥600px)에서만 보인다. `aria-label` 은 `fsEnter`/`fsExit`(4개 국어) |
+| 직원용 키오스크 가이드 | `admin.html` 하단(로그인 후 `#editorView` 안) **`#kioskGuide`** 카드 — 안드로이드(`설정 → 보안 및 개인정보 보호 → 기타 보안 설정 → 앱 고정` ON → 최근 앱 → `이 앱 고정`, 해제 `뒤로 + 최근 앱` 길게 + PIN) · 아이패드(`설정 → 손쉬운 사용 → 사용법 유도` ON → 측면/홈 버튼 3번 → 시작, 해제 3번 + 암호) · 숨은 관리자 진입 방법 · `⛶ 전체 화면`/홈 화면에 추가 안내 |
+| manifest | `display: "standalone"` · `display_override: [standalone, fullscreen, minimal-ui]` 유지(무수정) |
+| i18n | 새 키 2종(`fsEnter`·`fsExit`) ko/en/ja/zh 4개 국어 (`전체 화면` / `Full screen` / `全画面` / `全屏`, `전체 화면 닫기` / `Exit full screen` / `全画面を終了` / `退出全屏`) |
+| 버전 | 스크립트 `?v=39`, `sw.js` `CACHE='iv-care-v39'`, v36 캐시 규칙(네트워크 우선 · `cache:'reload'` 프리캐시 · `cache:'no-cache'`) 그대로 |
+| 검증 | `tools/verify-v39.py` — A 정적 · B 업그레이드(v38→v39)·오프라인 · K 모바일 390(키오스크 잠금·뒤로가기 가드·v38/v37/v35 회귀 · `downloads/iv_v39_kiosk_patient_mobile.png`) · T 태블릿 800(⛶ 전체화면 진입/해제·미지원 숨김 · 숨은 관리자 진입 `?clinic=` 보존) · E 4개 국어 · G admin 키오스크 가이드(`downloads/iv_v39_kiosk_admin_guide.png`) |
+
 ## v38 — 접수표 58mm 고정 · 네모닉 저장 제거
 
 > 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`core.js`·`x6-ble.js`·`photos.js`·`qrcode-mini.js`·`consent-doc.js`·`consent-store.js`·`manifest.json` 무수정 (**Apps Script 재배포 불필요** — `index.html`·`i18n.js`·`admin.html`·`care.html`·`sw.js` 변경).

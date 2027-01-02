@@ -307,6 +307,16 @@
     .acct-pw .ghost-btn{padding:0 11px}
     .savebar #cfgSaveRemote{flex:1.35 1 calc(50% - 6px)}
   }
+  /* v39: 직원용 태블릿 키오스크 잠금 가이드 카드 */
+  .kiosk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin:10px 0 4px}
+  .kiosk-step{border:1px solid var(--line);border-radius:16px;padding:13px 14px;background:#FBF9F6}
+  .kiosk-step h3{margin:0 0 8px;font-size:14.5px;font-weight:800}
+  .kiosk-step ol{margin:0;padding-left:19px;display:flex;flex-direction:column;gap:6px;font-size:12.8px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
+  .kiosk-step li b{color:var(--ink)}
+  .kiosk-step code,.kiosk-note code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.8px;background:var(--bg-2);padding:1px 5px;border-radius:6px}
+  .kiosk-note{margin:6px 0 0;font-size:12.6px;line-height:1.65;color:var(--ink-2);word-break:keep-all}
+  .kiosk-note b{color:var(--ink)}
+  .kiosk-warn{margin:10px 0 0;padding:10px 12px;border-radius:13px;background:var(--mint-1);color:var(--mint-d);font-size:12.2px;line-height:1.55;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -534,6 +544,34 @@
       <p class="archive__note">※ 이 보관함은 이 태블릿에만 저장됩니다(외부 서버·구글 시트 전송 0건). 브라우저 데이터 삭제 시 함께 지워지므로 정기적으로 인쇄하거나 파일로 백업하세요.</p>
       <div class="arch-list" id="archiveList"></div>
     </div>
+
+    <!-- 🔒 v39: 태블릿 키오스크 잠금 가이드 (직원·간호사용 — 환자 화면에는 보이지 않음) -->
+    <div class="card" id="kioskGuide">
+      <h2 class="sec-title">🔒 태블릿 키오스크 잠금 가이드</h2>
+      <p class="sec__lead">환자가 상담 화면 밖으로 나가지 못하게 태블릿을 잠그는 방법이에요(직원·간호사용). 환자 화면에는 관리자 버튼·바깥 링크가 없고, 아래처럼 태블릿의 「앱 고정 · 사용법 유도」를 켜 두면 홈 버튼·최근 앱·앱 전환도 막혀요.</p>
+      <div class="kiosk-grid">
+        <section class="kiosk-step" id="kioskAndroid">
+          <h3>🤖 안드로이드 (갤럭시 등)</h3>
+          <ol>
+            <li><b>설정</b> → <b>보안 및 개인정보 보호</b> → <b>기타 보안 설정</b> → <b>앱 고정</b> 켜기</li>
+            <li>Chrome(또는 설치한 앱)을 연 뒤 <b>최근 앱</b> 화면 → 앱 아이콘 → <b>이 앱 고정</b></li>
+            <li>해제: <b>뒤로 가기 + 최근 앱</b> 버튼을 길게 눌러 <b>PIN</b> 입력</li>
+          </ol>
+        </section>
+        <section class="kiosk-step" id="kioskIpad">
+          <h3>🍎 아이패드 (iPadOS)</h3>
+          <ol>
+            <li><b>설정</b> → <b>손쉬운 사용</b> → <b>사용법 유도</b> 켜기</li>
+            <li>앱을 연 뒤 <b>측면 버튼(또는 홈 버튼) 3번</b> → <b>사용법 유도 시작</b></li>
+            <li>해제: <b>측면/홈 버튼 3번</b> → <b>암호</b> 입력</li>
+          </ol>
+        </section>
+      </div>
+      <h3 class="cfg-h">관리자 화면 숨은 진입</h3>
+      <p class="kiosk-note">환자 화면 맨 위 <b>병원명·로고</b>를 <b>2초 안에 5번 연속 탭</b>하면 관리자 화면으로 이동해요(지금 보고 있는 병원 주소 <code>?clinic=</code> 그대로). 환자 화면에는 관리자 진입 버튼이 보이지 않아요.</p>
+      <p class="kiosk-note">주소창까지 숨기려면 환자 화면 헤더 구석의 <b>⛶ 전체 화면</b> 버튼(지원되는 브라우저의 태블릿 화면에서 보임)을 누르거나, Chrome 메뉴 <b>→ 홈 화면에 추가</b>로 설치해 여세요. 환자 화면에서 <b>뒤로 가기</b>를 눌러도 다른 탭·빈 페이지로 넘어가지 않아요.</p>
+      <p class="kiosk-warn">※ 이 안내는 관리자 화면(직원·간호사)에만 보입니다. 환자 화면에는 보이지 않아요.</p>
+    </div>
   </section>
 
 </main>
@@ -569,11 +607,11 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="./config.js?v=38"></script>
-<script src="./core.js?v=38"></script>
-<script src="./photos.js?v=38"></script>
-<script src="./consent-doc.js?v=38"></script>
-<script src="./consent-store.js?v=38"></script>
+<script src="./config.js?v=39"></script>
+<script src="./core.js?v=39"></script>
+<script src="./photos.js?v=39"></script>
+<script src="./consent-doc.js?v=39"></script>
+<script src="./consent-store.js?v=39"></script>
 <script id="iv-admin">
 (function () {
   'use strict';
