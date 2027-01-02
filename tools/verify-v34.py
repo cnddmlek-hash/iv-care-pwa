@@ -78,9 +78,9 @@ def git_show(ref, name):
 def part_a_static():
     print("== A. 정적 점검 ==")
     sw = (SRC_ROOT / "sw.js").read_text(encoding="utf-8")
-    check("var CACHE = 'iv-care-v36';" in sw, "sw.js: CACHE = iv-care-v36 (v36 배포 후 기준)")
+    check("var CACHE = 'iv-care-v37';" in sw, "sw.js: CACHE = iv-care-v37 (v37 배포 후 기준)")
     check(all(("iv-care-v%d" % _v) not in sw for _v in (33, 34, 35)), "sw.js: 이전 캐시(v33~v35) 문자열 없음")
-    check("offline-first app shell, v36" in sw, "sw.js: 헤더 주석 v36")
+    check("offline-first app shell, v37" in sw, "sw.js: 헤더 주석 v37")
 
     idx = (SRC_ROOT / "index.html").read_text(encoding="utf-8")
     for needle, label in [
@@ -151,8 +151,8 @@ def part_a_static():
         try:
             head = git_show(V33_REF, name)
             now = (SRC_ROOT / name).read_text(encoding="utf-8")
-            # v36: HTML 스크립트 태그의 버전 쿼리(?v=36)만 추가 — 내용 비교에서는 벗긴다
-            now_n = now.replace("?v=36", "").replace("register('./sw.js',{updateViaCache:'none'})", "register('./sw.js')").replace("register('sw.js', { updateViaCache: 'none' })", "register('sw.js')")
+            # v36: HTML 스크립트 태그의 버전 쿼리(?v=37)만 추가 — 내용 비교에서는 벗긴다
+            now_n = now.replace("?v=37", "").replace("register('./sw.js',{updateViaCache:'none'})", "register('./sw.js')").replace("register('sw.js', { updateViaCache: 'none' })", "register('sw.js')")
             check(head == now_n, f"{name}: v33 대비 변경 없음")
         except Exception as e:  # noqa: BLE001
             print(f"SKIP {name} 비교 불가: {e}")

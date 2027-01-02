@@ -18,6 +18,21 @@ AI 상담원과 대화하듯 증상을 말하면, 원장님·간호사가 확인
   - iPad(Safari): 공유 → 홈 화면에 추가
   - Android(Chrome): ⋮ → 앱 설치 / 홈 화면에 추가
 
+## v37 — 환자 화면 배합금기 경고 제거(관리자·의료진 출력물 전용) · 동의서 완료 → 자동 저장 → 큰 블루투스 출력 버튼
+
+> 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`core.js`·`x6-ble.js`·`photos.js`·`qrcode-mini.js`·`consent-doc.js`·`consent-store.js`·`manifest.json` 무수정 (**Apps Script 재배포 불필요** — `index.html`·`i18n.js`·`sw.js` 변경, `admin.html`·`care.html` 은 스크립트 `?v=37` 승격만).
+
+| 항목 | 내용 |
+| --- | --- |
+| 환자 화면 배합금기 제거 | 결과 화면 「확인해 주세요」의 `🛑 배합금기 — …` 경고 카드, 추천 수액 카드의 `⚠️ 배합금기` 배지, `사전 요약` 주의 표시, 패키지 메뉴의 상시 각주(`pkgSafeB`·`pkgSafeMix`·`pkgSafeMix2`)·카드 경고(`pkg-card__mix`)·선택 바 경고(`pkg-bar__mix`)를 표시하지 않는다. `isMixNote()` 로 `plan.notes` 중 배합금기(`mix*`)만 걸러 내고, 배합금기뿐이면 `확인해 주세요` 머리말도 내지 않는다(빈 카드 금지). 임신·당뇨·알레르기 등 다른 환자용 주의사항은 그대로 |
+| 유지되는 곳 | `core.js` 의 `mixingIssues`·`buildPlan` 배합금기 안전 계산은 무변경 · `admin.html` 관리자 모드(안내 각주·코스/패키지 경고·토글) · 의료진용 출력물 — 80mm 접수표(`rcNotes`)·패키지 접수표·58mm PNG/X6/네모닉 캔버스·요약 복사(`plainSummary`) |
+| 동의서 자동 저장 | 추천 3가지 중 하나 선택 → `이 수액으로 비급여 동의서 작성` → 확인(체크·성명·서명)을 누르면 기존 `IVCONSENT_STORE.save()` 로 **바로 자동 저장**(별도 저장 클릭 없음). 실패하면 조용히 넘기지 않고 한 줄 안내(`csSaveErrInline`) + `다시 시도` 버튼(`#consentRetry`) |
+| 동의서 완료 화면 | 저장 성공 직후 모달이 완료 화면(`#consentDone`)으로 바뀐다 — `✅ 동의서 저장 완료` 배지 · `동의서가 저장되었어요` · **풀폭 큰 출력 버튼**(`#consentBigPrint`, 높이 84~96px · 글자 24~25px 굵게 · 진한 청록 바탕 흰 글씨) · `💾 동의서 저장 완료` · `다음 환자분 · 처음으로`(`#consentDoneNext`) |
+| 큰 출력 버튼 | X6 지원(안드로이드·PC/맥 크롬): `🖨️ 블루투스 출력` → 누르면 기존 `x6Print('plan'|'package')` 실행, `출력 중… N%` → `출력 완료 · 다시 출력`. 미지원(인앱·아이패드): 같은 큰 버튼이 `🖨️ 58mm 이미지 저장 (티니프린트)` 로 바뀌어 58mm PNG 저장을 실행하고 안내 문구를 보여 준다. 패키지 전용 동의서면 패키지 접수표를 출력 |
+| i18n | 새 키 10종(`csDoneBadge`·`csDoneTitle`·`csDoneSub`·`csDonePrint`·`csDonePrinted`·`csDoneAlt58`·`csDoneHintX6`·`csDoneHint58`·`csSaveErrInline`·`csRetry`) ko/en/ja/zh 4개 국어 |
+| 버전 | 스크립트 `?v=37`, `sw.js` `CACHE='iv-care-v37'`, v36 캐시 규칙(네트워크 우선 · `cache:'reload'` 프리캐시 · `cache:'no-cache'`) 그대로 |
+| 검증 | `tools/verify-v37.py` — A 정적 · B 업그레이드(v36→v37)·최신성·오프라인 · E i18n 14키·X6 버튼 · M 환자 화면 배합금기 0건/출력물 유지 · F 동의서 완료·자동 저장·큰 버튼(지원/미지원/실패 재시도) · G admin 배합금기 유지 |
+
 ## v36 — 캐시 꼬임 수정: 스크립트 `?v=36` 버전 쿼리 · JS/HTML 네트워크 우선
 
 > 외부 API 추가 없음 · `config.js`·`Code.gs`·`server-v25/ClinicServerV25.gs`·`core.js`·`i18n.js`·`x6-ble.js`·`photos.js`·`qrcode-mini.js`·`consent-doc.js`·`consent-store.js`·`manifest.json` 무수정 (**Apps Script 재배포 불필요** — `index.html`·`admin.html`·`care.html`·`sw.js` 만 변경).

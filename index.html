@@ -726,12 +726,33 @@
   /* v33: 환자용 메인 「확인」 버튼 — 누르면 태블릿 보관함에 자동 저장 */
   .consent__acts .btn--consent-ok{flex:1 1 100%;font-size:15px;font-weight:800;padding:14px 16px}
   .consent__acts .btn--print{background:var(--coral-1);border-color:rgba(var(--coral-rgb),.5);color:var(--coral-d)}
+  /* v37: 자동 저장 실패 한 줄 안내 + 다시 시도 */
+  .consent__err{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--rose-1);border:1.5px solid rgba(184,72,63,.4)}
+  .consent__err-t{flex:1 1 160px;font-size:13.5px;font-weight:800;color:var(--rose);line-height:1.45}
+  .consent__err .consent__retry{flex:none;min-height:48px;padding:10px 18px;font-size:15px;font-weight:900}
+  /* v37: 동의서 완료 화면 — 어르신도 보기 쉬운 큰 블루투스 출력 버튼 */
+  .consent__done{padding:6px 0 2px;text-align:center}
+  .cdone-badge{display:inline-flex;align-items:center;gap:8px;margin:0 auto 12px;padding:9px 18px;border-radius:99px;background:var(--mint-1);color:var(--mint-d);font-size:17px;font-weight:900;line-height:1.2}
+  .cdone-title{margin:0 0 6px;font-size:27px;font-weight:900;letter-spacing:-.3px;color:var(--ink);line-height:1.3}
+  .cdone-sub{margin:0 0 16px;font-size:16px;font-weight:700;color:var(--ink-2);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+  .cdone-print{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:88px;padding:18px 14px;border:0;border-radius:24px;background:#1E6B5A;color:#fff;font-family:inherit;font-size:25px;font-weight:900;letter-spacing:-.2px;line-height:1.25;word-break:keep-all;cursor:pointer;box-shadow:0 12px 26px rgba(30,107,90,.34);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .1s,background .15s}
+  .cdone-print:active{transform:scale(.985)}
+  .cdone-print.is-printing{background:#8A5A12;box-shadow:0 12px 26px rgba(138,90,18,.34)}
+  .cdone-print.is-done{background:#23735F}
+  .cdone-print-ico{font-size:32px;line-height:1}
+  .cdone-print-t{display:inline-block}
+  .cdone-hint{margin:11px 0 0;font-size:14.5px;font-weight:700;color:var(--ink-2);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+  .cdone-foot{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:18px;padding-top:15px;border-top:1.5px dashed var(--line)}
+  .cdone-saved{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:900;color:var(--mint-d)}
+  .cdone-next{min-height:58px;font-size:17.5px;font-weight:900;border-radius:16px;color:var(--ink);background:#FFFDFB;border:1.5px solid #D9CEC2}
   @media (max-width:560px){
     .modal--consent{padding:6px}
     .modal--consent .modal__panel{padding:14px 12px 12px;border-radius:20px}
     .consent__doc{max-height:38vh}
     .sigpad canvas{height:150px}
     .consent__acts .btn{flex:1 1 100%}
+    .cdone-title{font-size:25px}
+    .cdone-print{min-height:84px;font-size:24px}
   }
 
   @media (min-width:700px){.pkg-grid:has(> .pkg-card:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -978,9 +999,7 @@
     <div class="pkg-grid" id="pkgGrid" role="radiogroup" aria-label="선택별 패키지"></div>
     <div class="pkg-bar" id="pkgBar"></div>
     <div class="x6-pkg-host" id="x6PkgHost"></div>
-    <div class="pkg-safe"><span aria-hidden="true">⚠️</span><span><b id="pkgSafeB">배합금기 주의</b> · <span id="pkgSafeT">신데렐라(치옥트산)와 비타민C는 한 수액에 섞지 않고 분리해 단독으로 투여해요. 조제 전 원장님이 확인합니다.</span></span></div>
-    <div class="pkg-safe pkg-safe--mix" id="pkgSafeMix"><span aria-hidden="true">⚠️</span><span><b id="pkgMixB">배합금기 주의</b> · <span id="pkgMixT">ATP 성분과 미네랄 계열(마그네슘·미네랄5·미네랄9 등)은 혼합 금지예요. 한 수액에 섞지 않고 별도 라인으로 따로 맞으셔야 합니다.</span></span></div>
-    <div class="pkg-safe pkg-safe--mix" id="pkgSafeMix2"><span aria-hidden="true">⚠️</span><span><b id="pkgMix2B">배합금기 주의</b> · <span id="pkgMix2T">글루타치온(백옥)과 치옥트산(티옥트산·신데렐라)은 혼합 금지예요. 한 수액에 섞지 않고 별도 라인으로 따로 맞으셔야 합니다.</span></span></div>
+    <!-- v37: 패키지 화면의 배합금기 상시 각주(pkgSafeB·pkgSafeMix·pkgSafeMix2)는 환자 화면에서 제거 — 관리자 모드·의료진 출력물 전용 -->
     <p class="pkg-fine" id="pkgFine">구성·횟수·금액은 원내 기준에 따라 조정될 수 있어요. 실제 조제와 투여는 원장님 진찰 후 결정됩니다.</p>
   </div>
 </div>
@@ -1013,22 +1032,39 @@
         <button class="btn btn--ghost" type="button" id="consentPng"></button>
         <button class="btn btn--ghost" type="button" id="consentClose2"></button>
       </div>
+      <!-- v37: 자동 저장 실패 시 한 줄 안내 + 다시 시도 -->
+      <div class="consent__err" id="consentSaveErr" hidden role="alert">
+        <span class="consent__err-t" id="consentSaveErrTxt"></span>
+        <button class="btn btn--primary consent__retry" type="button" id="consentRetry"></button>
+      </div>
+    </div>
+    <!-- v37: 동의서 완료 → 자동 저장 → 어르신용 큰 블루투스 출력 버튼 -->
+    <div class="consent__done" id="consentDone" hidden>
+      <p class="cdone-badge"><span aria-hidden="true">✅</span><span id="cdoneBadgeTxt">동의서 저장 완료</span></p>
+      <h3 class="cdone-title" id="cdoneTitle">동의서가 저장되었어요</h3>
+      <p class="cdone-sub" id="cdoneSub"></p>
+      <button type="button" class="cdone-print" id="consentBigPrint"><span class="cdone-print-ico" aria-hidden="true">🖨️</span><span class="cdone-print-t" id="consentBigPrintTxt">블루투스 출력</span></button>
+      <p class="cdone-hint" id="cdoneHint"></p>
+      <div class="cdone-foot">
+        <span class="cdone-saved"><span aria-hidden="true">💾</span><span id="cdoneSavedTxt">동의서 저장 완료</span></span>
+        <button type="button" class="btn btn--ghost cdone-next" id="consentDoneNext">다음 환자분 · 처음으로</button>
+      </div>
     </div>
   </div>
 </div>
 
 <!-- ================= shared modules ================= -->
-<!-- v36: 스크립트마다 버전 쿼리(?v=36) — 서비스워커 캐시에 옛 버전 JS 가 남아 있어도
+<!-- v36~v37: 스크립트마다 버전 쿼리(?v=37) — 서비스워커 캐시에 옛 버전 JS 가 남아 있어도
      새 HTML 은 항상 같은 버전의 JS 세트만 불러온다(i18n 키 raw 노출·버튼 미동작 방지).
      버전을 올릴 때 index.html·admin.html·care.html·sw.js 의 숫자를 함께 올린다. -->
-<script src="./config.js?v=36"></script>
-<script src="./core.js?v=36"></script>
-<script src="./photos.js?v=36"></script>
-<script src="./qrcode-mini.js?v=36"></script>
-<script src="./i18n.js?v=36"></script>
-<script src="./consent-doc.js?v=36"></script>
-<script src="./consent-store.js?v=36"></script>
-<script src="./x6-ble.js?v=36"></script>
+<script src="./config.js?v=37"></script>
+<script src="./core.js?v=37"></script>
+<script src="./photos.js?v=37"></script>
+<script src="./qrcode-mini.js?v=37"></script>
+<script src="./i18n.js?v=37"></script>
+<script src="./consent-doc.js?v=37"></script>
+<script src="./consent-store.js?v=37"></script>
+<script src="./x6-ble.js?v=37"></script>
 
 <!-- ================= chat UI ================= -->
 <script id="iv-ui">
@@ -1089,6 +1125,10 @@
     if (/^mix[A-Z]/.test(id)) return id.charAt(3).toLowerCase() + id.slice(4);
     return (n && n.rule) ? String(n.rule) : '';
   }
+  /* v37: 배합금기 경고는 관리자 모드·의료진용 출력물(접수표·58mm PNG·네모닉·X6·요약 복사) 전용.
+     환자 화면(결과 카드·추천 카드·패키지 메뉴)에서는 isMixNote 로 걸러 표시하지 않는다.
+     core.js 의 mixingIssues·plan.notes(배합금기 포함) 계산 자체는 그대로 둔다. */
+  function isMixNote(n){ return !!noteMixRule(n); }
 
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
 
@@ -1331,11 +1371,7 @@
         var x = CORE.PRODUCTS.filter(function (q){ return q.id === id; })[0];
         return x ? '<li class="pkg-item">' + esc(I18N.product(LANG, x.name)) + '</li>' : '';
       }).join('');
-      /* v29·v30: 패키지 선택 항목에 배합금기 성분이 함께 있으면 규칙마다 혼합 금지 안내 */
-      var mixList = CORE.mixingIssues(p.items);
-      var mixHtml = mixList.map(function (m){
-        return '<div class="pkg-card__mix" data-mix="' + esc(m.id) + '">⚠️ ' + esc(mixShort(m.id)) + '</div>';
-      }).join('');
+      /* v37: 패키지 카드의 배합금기 경고(mixHtml)는 환자 화면에서 표시하지 않는다(관리자·의료진 출력물 전용) */
       var plans = p.plans.map(function (pl, i){
         return '<div class="pkg-plan' + (onPlan === i ? ' is-on' : '') + '" data-plan="' + i + '">' +
           '<span class="pkg-plan__n">' + esc(I18N.label(LANG, pl.label)) + '</span>' +
@@ -1351,7 +1387,6 @@
         '</div>' +
         '<ul class="pkg-items">' + items + '</ul>' +
         (pi.legend ? '<p class="pkg-legend">' + esc(pi.legend) + '</p>' : '') +
-        mixHtml +
         '<div class="pkg-price">' + plans + '</div>' +
       '</div>';
     }).join('');
@@ -1362,13 +1397,10 @@
     if (pick){
       var pl = pick.plans[pkgSel.plan] || pick.plans[0];
       var ppi = packageText(pick);
-      var pickMix = CORE.mixingIssues(pick.items);
-      var pickMixHtml = pickMix.map(function (m){
-        return '<span class="pkg-bar__mix" data-mix="' + esc(m.id) + '">⚠️ ' + esc(mixShort(m.id)) + '</span>';
-      }).join('');
+      /* v37: 선택 바의 배합금기 경고(pickMixHtml)는 환자 화면에서 표시하지 않는다 */
       barHtml += '<span class="pkg-bar__pick"><b>' + esc(T('pkgSelectedVal', { no: packageNumber(pick), name: ppi.name })) + '</b> · ' + esc(I18N.label(LANG, pl.label)) +
         (cfg.showPrice ? ' · ' + esc(I18N.price(LANG, pl.price)) : '') +
-        pickMixHtml + '</span>' +
+        '</span>' +
         '<span class="pkg-bar__act">' +
           '<button class="pkg-bar__btn pkg-bar__btn--go" id="pkgConsent" type="button">' + esc(T('pkgActConsent')) + '</button>' +
           '<button class="pkg-bar__btn pkg-bar__btn--go" id="pkgReceipt" type="button">' + esc(T(paperMode() === '58' ? 'pkgActReceipt58' : 'pkgActReceipt')) + '</button>' +
@@ -2150,8 +2182,7 @@
       ? '<span class="pills">' + c.removed.map(function (r){ return '<span class="pill pill--off">' + esc(T('removedFmt', { name: r })) + '</span>'; }).join('') + '</span>' : '';
     var badges = c.badges.length
       ? '<span class="pills">' + c.badges.map(function (b){ return '<span class="pill pill--warn">' + esc(b) + '</span>'; }).join('') + '</span>' : '';
-    var mix = (c.mixing && c.mixing.length)
-      ? '<span class="pills">' + c.mixing.map(function (m){ return '<span class="pill pill--strong" data-mix="' + esc(m.id) + '">⚠️ ' + esc(mixShort(m.id)) + '</span>'; }).join('') + '</span>' : '';
+    /* v37: 추천 카드의 배합금기 배지(pill)는 환자 화면에서 표시하지 않는다 */
     var price = cfg.showPrice
       ? '<span class="rec-card__price"><span class="price-label">' + esc(T('priceLabel')) + '</span><span class="price">' + esc(recPriceText(c)) + '</span></span>' : '';
     return '<button type="button" class="rec-card' + (selected ? ' is-on' : '') + '" role="radio" aria-checked="' + (selected ? 'true' : 'false') + '" data-rec="' + i + '">' +
@@ -2161,7 +2192,7 @@
       '<span class="rec-card__blurb">' + esc(c.blurb) + '</span>' +
       '<span class="rec-card__comps">' + esc(comps) + '</span>' +
       '<span class="rec-card__meta">' + esc(c.base) + ' · ' + esc(c.time) + '</span>' +
-      removed + badges + mix + price +
+      removed + badges + price +
     '</button>';
   }
 
@@ -2195,10 +2226,11 @@
       '</div>' +
     '</div>';
 
-    var notes = plan.notes.length
-      ? '<p class="notes__k">' + esc(T('notesK')) + '</p>' + plan.notes.map(function (n){
-          var mr = noteMixRule(n);
-          return '<div class="note note--' + n.level + '"' + (mr ? ' data-mix="' + esc(mr) + '"' : '') + '>' +
+    /* v37: 「확인해 주세요」 카드에는 배합금기가 아닌 환자용 주의사항만 — 배합금기뿐이면 머리말도 내지 않는다(빈 카드 금지) */
+    var uiNotes = plan.notes.filter(function (n){ return !isMixNote(n); });
+    var notes = uiNotes.length
+      ? '<p class="notes__k">' + esc(T('notesK')) + '</p>' + uiNotes.map(function (n){
+          return '<div class="note note--' + n.level + '">' +
             '<span aria-hidden="true">' + (n.level === 'strong' ? '🛑' : '⚠️') + '</span>' +
             '<span><b>' + esc(n.title) + '</b>' + esc(n.text) + '</span></div>';
         }).join('')
@@ -2214,8 +2246,9 @@
         }).join('') + '</div>'
       : (plan.safetyUnknown ? '<span class="pill pill--warn">' + esc(T('hvUnknown')) + '</span>' : '<span class="hv__ok">' + esc(T('hvOkNone')) + '</span>');
 
-    var noteTxt = plan.notes.length
-      ? '<div class="hv__chips">' + plan.notes.map(function (n){
+    /* v37: 사전 요약(hv)의 주의 표시에도 배합금기 항목은 넣지 않는다 */
+    var noteTxt = uiNotes.length
+      ? '<div class="hv__chips">' + uiNotes.map(function (n){
           return '<span class="pill ' + (n.level === 'strong' ? 'pill--strong' : 'pill--warn') + '">' + esc(n.title) + '</span>';
         }).join('') + '</div>'
       : '<span class="hv__empty">' + esc(T('hvNoIssue')) + '</span>';
@@ -3175,6 +3208,7 @@
       if (els[i].getAttribute('data-x6-locked') === '1') continue;
       els[i].disabled = !!s.busy;
     }
+    paintConsentBigPrint();   /* v37: 동의서 완료 화면 큰 출력 버튼 라벨·상태 동기화 */
   }
 
   async function x6Print(kind){
@@ -3409,6 +3443,7 @@
     consentSavedFp = '';
     consentSaving = false;
     consentPkgOnly = false;
+    hideConsentDone();   /* v37: 완료 화면·오류 안내도 초기화 */
     var cbtn = $('#consentConfirm'); if (cbtn) cbtn.disabled = false;
     sigHasInk = false; sigDown = false; sigLast = null;
     var ne = $('#consentName'); if (ne) ne.value = '';
@@ -3438,6 +3473,14 @@
     updateConsentPreview();
     $('#consentDoc').scrollTop = 0;
     $('#consentModal .modal__panel').scrollTop = 0;
+    /* v37: 이미 저장한 동의서(같은 내용)면 바로 완료 화면 — 큰 블루투스 출력 버튼 */
+    var curVals = consentVals();
+    if (curVals && consentSavedFp && consentSavedFp === consentFingerprint(curVals)){
+      showConsentDone();
+      try { $('#consentBigPrint').focus({preventScroll:true}); } catch (e) {}
+      return;
+    }
+    hideConsentDone();
     $('#consentClose').focus({preventScroll:true});
     setTimeout(function (){
       sizeSigPad();
@@ -3455,6 +3498,95 @@
     if (!consentModal || consentModal.hidden) return;
     consentModal.hidden = true;
   }
+
+  /* ---------------- v37: 동의서 완료 → 자동 저장 → 어르신용 큰 블루투스 출력 버튼 ----------------
+   * 저장 성공 직후 완료 화면(#consentDone)을 보여 준다. 큰 버튼 하나로 X6 블루투스 출력(미지원 기기는 58mm 이미지 저장). */
+  function consentPrintKind(){ return consentPkgOnly ? 'package' : 'plan'; }
+
+  function hideConsentErr(){
+    var e = $('#consentSaveErr'); if (e) e.hidden = true;
+  }
+  function showConsentErr(){
+    var e = $('#consentSaveErr');
+    if (!e) return;
+    if ($('#consentSaveErrTxt')) $('#consentSaveErrTxt').textContent = T('csSaveErrInline');
+    if ($('#consentRetry')) $('#consentRetry').textContent = T('csRetry');
+    e.hidden = false;
+  }
+
+  /* 큰 출력 버튼 라벨 — 지원: 🖨️ 블루투스 출력 → 출력 중… N% → 출력 완료 · 다시 출력 / 미지원: 58mm 이미지 저장 (티니프린트) */
+  function paintConsentBigPrint(){
+    var btn = $('#consentBigPrint');
+    var txt = $('#consentBigPrintTxt');
+    if (!btn || !txt) return;
+    if (!x6Supported()){
+      txt.textContent = T('csDoneAlt58');
+      btn.classList.remove('is-printing', 'is-done');
+      btn.disabled = false;
+      btn.removeAttribute('aria-disabled');
+      return;
+    }
+    var s = X6BLE.getState();
+    var label = T('csDonePrint');
+    if (s.status === 'printing') label = T('x6Printing', { p: s.progress || 0 });
+    else if (s.status === 'connecting') label = T('x6Connecting');
+    else if (s.status === 'done') label = T('csDonePrinted');
+    txt.textContent = label;
+    btn.classList.toggle('is-printing', s.status === 'printing' || s.status === 'connecting');
+    btn.classList.toggle('is-done', s.status === 'done');
+    btn.disabled = !!s.busy;
+    if (btn.disabled) btn.setAttribute('aria-disabled', 'true'); else btn.removeAttribute('aria-disabled');
+  }
+
+  function showConsentDone(){
+    if (!consentModal) return;
+    var lead = $('#consentLead'), doc = $('#consentDoc'), form = $('#consentModal .consent__form');
+    if (lead) lead.hidden = true;
+    if (doc) doc.hidden = true;
+    if (form) form.hidden = true;
+    hideConsentErr();
+    var btn = $('#consentBigPrint');
+    if (btn){
+      if (x6Supported()){ btn.setAttribute('data-x6-print', consentPrintKind()); btn.removeAttribute('data-consent-58'); }
+      else { btn.removeAttribute('data-x6-print'); btn.setAttribute('data-consent-58', '1'); }
+    }
+    if ($('#cdoneBadgeTxt')) $('#cdoneBadgeTxt').textContent = T('csDoneBadge');
+    if ($('#cdoneTitle')) $('#cdoneTitle').textContent = T('csDoneTitle');
+    if ($('#cdoneSub')) $('#cdoneSub').textContent = T('csDoneSub');
+    if ($('#cdoneSavedTxt')) $('#cdoneSavedTxt').textContent = T('csDoneBadge');
+    if ($('#cdoneHint')) $('#cdoneHint').textContent = x6Supported() ? T('csDoneHintX6') : T('csDoneHint58');
+    if ($('#consentDoneNext')) $('#consentDoneNext').textContent = T('btnNext');
+    $('#consentDone').hidden = false;
+    paintConsentBigPrint();
+    try { $('#consentModal .modal__panel').scrollTop = 0; } catch (e) {}
+  }
+  function hideConsentDone(){
+    var d = $('#consentDone'); if (d) d.hidden = true;
+    var lead = $('#consentLead'); if (lead) lead.hidden = false;
+    var doc = $('#consentDoc'); if (doc) doc.hidden = false;
+    var form = $('#consentModal .consent__form'); if (form) form.hidden = false;
+    var btn = $('#consentBigPrint');
+    if (btn){
+      btn.removeAttribute('data-x6-print'); btn.removeAttribute('data-consent-58');
+      btn.classList.remove('is-printing', 'is-done');
+      btn.disabled = false; btn.removeAttribute('aria-disabled');
+    }
+    hideConsentErr();
+  }
+
+  $('#consentBigPrint').addEventListener('click', function (){
+    var btn = $('#consentBigPrint');
+    if (!btn) return;
+    /* 미지원 기기: 큰 버튼이 곧 58mm 이미지 저장(티니프린트). 지원 기기는 document 의 [data-x6-print] 핸들러가 X6 출력 */
+    if (btn.getAttribute('data-consent-58') === '1') saveThermal58(consentPrintKind());
+  });
+  $('#consentDoneNext').addEventListener('click', function (){
+    closeConsent();
+    nextPatient();
+  });
+  $('#consentRetry').addEventListener('click', function (){
+    var c = $('#consentConfirm'); if (c) c.click();
+  });
 
   $('#consentClose').addEventListener('click', closeConsent);
   $('#consentClose2').addEventListener('click', closeConsent);
@@ -3500,7 +3632,7 @@
     var fp = consentFingerprint(v);
     if (consentSavedFp === fp){
       toast(T('csAlreadySaved'));
-      closeConsent();
+      showConsentDone();   /* v37: 이미 저장된 동의서도 완료 화면(큰 블루투스 출력 버튼)으로 */
       return;
     }
     consentSaving = true;
@@ -3525,15 +3657,19 @@
       if (btn) btn.disabled = false;
       if (res && res.ok){
         consentSavedFp = fp;
+        hideConsentErr();
         toast(T('csSavedDone'));
-        setTimeout(function (){ if (consentModal && !consentModal.hidden) closeConsent(); }, 650);
+        /* v37: 별도 저장 클릭 없이 — 저장 성공 직후 완료 화면 + 큰 블루투스 출력 버튼 */
+        showConsentDone();
       } else {
         toast(T('csSaveFail'));
+        showConsentErr();   /* v37: 실패를 삼키지 않고 한 줄 안내 + 다시 시도 버튼 */
       }
     }).catch(function (){
       consentSaving = false;
       if (btn) btn.disabled = false;
       toast(T('csSaveFail'));
+      showConsentErr();
     });
   });
 
@@ -3717,12 +3853,7 @@
       $('#pkgKicker').textContent = T('pkgKicker');
       $('#pkgTitle').textContent = T('pkgTitle');
       $('#pkgLead').textContent = T('pkgLead');
-      $('#pkgSafeB').textContent = T('pkgSafeB');
-      $('#pkgSafeT').textContent = T('pkgSafeT');
-      if ($('#pkgMixB')) $('#pkgMixB').textContent = T('pkgSafeB');
-      if ($('#pkgMixT')) $('#pkgMixT').textContent = T('pkgMixT');
-      if ($('#pkgMix2B')) $('#pkgMix2B').textContent = T('pkgSafeB');
-      if ($('#pkgMix2T')) $('#pkgMix2T').textContent = T('pkgMixT2');
+      /* v37: 패키지 화면 배합금기 상시 각주(pkgSafeB·pkgSafeMix·pkgSafeMix2) 제거에 맞춰 참조도 삭제 */
       $('#pkgFine').textContent = T('pkgFine');
       $('#pkgClose').setAttribute('aria-label', T('closeAria'));
       $('#pkgGrid').setAttribute('aria-label', T('pkgAria'));
